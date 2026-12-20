@@ -342,7 +342,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0–M7 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the Field Archive encyclopedia is available, and the Ashworks Laboratory supports custom fictional projects and sandbox loadouts. The next step is M8: art, audio, polish, and onboarding. The measured spend through M7 verification is **25.67 MXN**; see `docs/cost-ledger.json`.
+M0–M7 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the Field Archive encyclopedia is available, and the Ashworks Laboratory supports custom fictional projects and sandbox loadouts. M8 (art, audio, polish, and onboarding) is implemented and awaiting verification. The measured spend through M8 implementation is **26.95 MXN**; see `docs/cost-ledger.json`.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

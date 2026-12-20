@@ -20,6 +20,7 @@
 - M5 modes and scenarios: Historical Campaign with scripted event order and pinned seed; Alternate History with weighted events; Sandbox overrides for player pools, stability, clock, and campaign length, validated, clamped, logged, and persisted; Observer mode with engine auto-run and pause control; all four modes selectable in setup with mode-specific hints; Age of Ashes epilogue label. 84 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA started every mode, verified the historical event sequence and pinned seed, applied sandbox industry/clock/turn overrides and played the five-turn sandbox to an ending, watched Observer auto-run to turn 30 without input, paused the observer clock, and found no console errors at desktop width. CI run `50591955532` passed, including the batch; the live page was checked after deployment and matches the local M5 bundles.
 - M6 encyclopedia: 60 codex entries across eight sections and 12,646 words; expanded technology, event, and bloc entries; new concept entries for Biological and Chemical Lore and The Age of Ashes; Historical / Historically inspired / Original AFOW taxonomy; searchable and filterable Field Archive overlay with section/classification filters, related-entry navigation, procedural dossier art, title and in-game access; archive links from regions, research projects, and events; validation of section count and word range. 85 Vitest tests pass, build and lint pass with no warnings, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA searched the archive, filtered by classification and section, followed related links, opened the archive from the title and war room, followed region/research/event archive links, and checked the codex at desktop and narrow widths with no console errors. CI run `50593387240` passed, including the batch; the live page was checked after deployment and matches the local M6 bundles.
 - M7 laboratory: five modular slots with four options each, eight presets, custom project editor, live SVG schematic preview, abstract Reach/Subtlety/Resilience/Restraint statistics, save/copy JSON/duplicate/delete, visible fictional disclaimer, title and in-game access, and Sandbox loadout selection. A custom project was created, saved, duplicated, copied, and used in Sandbox; a manual sandbox field overrode the loadout; the project name was persisted and reported in the banner and field log. 91 Vitest tests pass, build and lint pass with no warnings, validation passes, the 30-turn headless run ends at `peace-worth-keeping` with fingerprint `586e1210`, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA covered the laboratory at desktop and narrow widths with no console errors. CI run `50594468185` passed, including the batch; the live page was checked after deployment and matches the local M7 bundles.
+- M8 art, audio, polish, and onboarding implementation (verification pending): Field Manual with quick start, modes, keyboard reference, display/audio settings, and fiction notice; persistent reduced-motion and synthesized-sound preferences with audio off by default; Web Audio cues for clicks, turns, events, and endings; global `?` shortcut; dialog focus trapping and restoration; first-turn onboarding callout; selected-region pulse, dossier accent, emblem depth, and screen transitions. 95 Vitest tests pass, build and lint pass with no warnings, validation passes, and the 30-turn headless run and 100-campaign batch complete with 0 failures. Browser QA covered the Field Manual from the title, setup, and war room, keyboard open/close, focus trapping, settings persistence, reduced-motion CSS, synthesized sound with no console errors, onboarding dismissal, keyboard region activation, and layouts at 1280×720 and 1920×1080 with no horizontal overflow.
 
 ## Measured cost
 
@@ -28,21 +29,22 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 25.67 MXN |
-| Remaining | 274.33 MXN |
+| Measured spend so far | 26.95 MXN |
+| Remaining | 273.05 MXN |
 | M2 spend | 8.44 MXN |
 | M3 spend | 1.92 MXN |
 | M4 spend | 1.00 MXN |
 | M5 spend | 1.03 MXN |
 | M6 spend | 1.94 MXN |
 | M7 spend | 1.15 MXN |
+| M8 spend so far | 1.28 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 25.67 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, the M4 implementation, browser QA, and verification, the M5 implementation, browser QA, and verification, the M6 implementation, browser QA, and verification, and the M7 implementation, browser QA, and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 26.95 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, the M4 implementation, browser QA, and verification, the M5 implementation, browser QA, and verification, the M6 implementation, browser QA, and verification, the M7 implementation, browser QA, and verification, and the M8 implementation and browser QA at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Build M8: visual pass, tutorial/help, keyboard navigation, reduced motion, contrast, minimal synthesized audio off by default, and 1280×720 / 1920×1080 layout checks.
+Commit and push the M8 implementation, wait for CI, verify the live build, then record the verification cost and mark M8 done. M9 (balance, QA, release) is next.
 
 ## Blockers
 

@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 25.67,
-    "remaining_mxn": 274.33,
-    "milestone_remaining_mxn": 224.33,
+    "spent_mxn": 26.95,
+    "remaining_mxn": 273.05,
+    "milestone_remaining_mxn": 223.05,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -246,7 +246,7 @@
       "id": "M8",
       "title": "Art, audio, polish, onboarding",
       "cost_cap_mxn": 20,
-      "spent_mxn": 0,
+      "spent_mxn": 1.28,
       "status": "in_progress",
       "depends_on": ["M5", "M7"],
       "deliverables": [

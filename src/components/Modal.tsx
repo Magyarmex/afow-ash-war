@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 interface ModalProps {
   title: string
@@ -10,15 +10,56 @@ interface ModalProps {
 
 export function Modal({ title, eyebrow, onClose, children, className }: ModalProps) {
   const titleId = useId()
+  const dialogRef = useRef<HTMLElement>(null)
+  const onCloseRef = useRef(onClose)
 
   useEffect(() => {
-    if (!onClose) return
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const previousFocus = document.activeElement as HTMLElement | null
+    if (!dialog.contains(document.activeElement)) {
+      const firstFocusable = dialog.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      ;(firstFocusable ?? dialog).focus()
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onCloseRef.current?.()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null)
+      if (focusable.length === 0) {
+        event.preventDefault()
+        dialog.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      if (previousFocus && document.contains(previousFocus)) previousFocus.focus()
+    }
+  }, [])
 
   return (
     <div
@@ -28,6 +69,8 @@ export function Modal({ title, eyebrow, onClose, children, className }: ModalPro
       }}
     >
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         className={className ? `modal ${className}` : 'modal'}
         role="dialog"
         aria-modal="true"

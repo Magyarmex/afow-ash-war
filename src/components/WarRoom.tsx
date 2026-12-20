@@ -5,6 +5,7 @@ import { calculateEconomy } from '../engine/economy'
 import { advanceObserver } from '../engine/ai'
 import { militaryPower } from '../engine/state'
 import { endTurn } from '../engine/turn'
+import { playCue } from '../ui/audio'
 import type {
   GameState,
   Indicators,
@@ -45,6 +46,7 @@ interface WarRoomProps {
   onChange: (next: GameState) => void
   onExit: () => void
   onNewOperation: () => void
+  onOpenHelp: () => void
   saveError: string | null
 }
 
@@ -76,6 +78,7 @@ export function WarRoom({
   onChange,
   onExit,
   onNewOperation,
+  onOpenHelp,
   saveError,
 }: WarRoomProps) {
   const [selectedRegionId, setSelectedRegionId] = useState<RegionId | null>(() => {
@@ -89,6 +92,13 @@ export function WarRoom({
   const [codexOpen, setCodexOpen] = useState(false)
   const [codexEntryId, setCodexEntryId] = useState<string | null>(null)
   const [labOpen, setLabOpen] = useState(false)
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return window.localStorage.getItem('afow:onboarding') !== 'seen'
+    } catch {
+      return true
+    }
+  })
 
   const player = game.blocs[game.playerBloc]
   const economy = calculateEconomy(game, game.playerBloc)
@@ -109,6 +119,15 @@ export function WarRoom({
     return () => window.clearTimeout(timer)
   }, [game, observerPaused, onChange])
 
+  const pendingEvent = game.events.pending[0] ?? null
+  useEffect(() => {
+    if (pendingEvent) playCue('event')
+  }, [pendingEvent])
+
+  useEffect(() => {
+    if (game.phase === 'ended') playCue('warning')
+  }, [game.phase])
+
   const regionGroups = useMemo(() => {
     const grouped = new Map<RegionGroup, RegionState[]>()
     for (const region of Object.values(game.regions)) {
@@ -126,6 +145,7 @@ export function WarRoom({
     try {
       setActionError(null)
       onChange(endTurn(game))
+      playCue('turn')
     } catch (caught) {
       setActionError(caught instanceof Error ? caught.message : 'The turn could not be resolved.')
     }
@@ -134,6 +154,15 @@ export function WarRoom({
   const openCodex = (entryId?: string | null) => {
     setCodexEntryId(entryId ?? null)
     setCodexOpen(true)
+  }
+
+  const dismissOnboarding = () => {
+    try {
+      window.localStorage.setItem('afow:onboarding', 'seen')
+    } catch {
+      // The manual remains available even when the browser refuses storage.
+    }
+    setShowOnboarding(false)
   }
 
   return (
@@ -167,6 +196,9 @@ export function WarRoom({
           </button>
           <button type="button" className="game-nav__item" onClick={() => setLabOpen(true)}>
             Laboratory
+          </button>
+          <button type="button" className="game-nav__item" onClick={onOpenHelp}>
+            Field Manual
           </button>
         </nav>
 
@@ -271,6 +303,26 @@ export function WarRoom({
         <p className="game-alert" role="alert">
           {actionError ?? `Autosave failed: ${saveError}`}
         </p>
+      ) : null}
+      {showOnboarding && game.turn === 1 && game.phase === 'orders' ? (
+        <div className="game-alert game-alert--info onboarding-alert" role="status">
+          <span>
+            New command? The Field Manual explains the turn loop, map controls, keyboard shortcuts,
+            and display settings.
+          </span>
+          <span className="onboarding-alert__actions">
+            <button type="button" className="stamp-button" onClick={onOpenHelp}>
+              Open manual
+            </button>
+            <button
+              type="button"
+              className="stamp-button stamp-button--ghost"
+              onClick={dismissOnboarding}
+            >
+              Dismiss
+            </button>
+          </span>
+        </div>
       ) : null}
       {game.flags['nuclear-winter'] ? (
         <p className="game-alert game-alert--warning" role="status">

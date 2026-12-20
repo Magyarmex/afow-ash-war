@@ -307,12 +307,28 @@
       "cost_mxn": 0.1,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M7 implementation measurement to the verified CI and live-build measurement. CI run 50594468185 passed, including the 100-campaign batch; the live page references the same JS and CSS bundles as the local dist."
+    },
+    {
+      "id": "M8-polish",
+      "milestone": "M8",
+      "date": "2026-12-20",
+      "description": "M8 art, audio, polish, and onboarding: Field Manual overlay with quick start, modes, keyboard reference, settings, and fiction notice; persistent reduced-motion and synthesized-sound preferences; Web Audio cues with sound off by default; global ? shortcut; focus trap and focus restoration in dialogs; onboarding callout; map selection pulse, dossier accent, emblem shadow, and screen transitions; title, setup, and war-room layout checks at 1280×720 and 1920×1080; 95 Vitest tests",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 86241,
+      "output_tokens": 40548,
+      "cached_input_tokens": 16659328,
+      "total_tokens": 16786117,
+      "cost_mxn": 1.28,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M7-verify measurement to the M8 implementation and browser-QA measurement. M8 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 25.67,
-  "remaining_mxn": 274.33,
-  "milestone_envelope_spent_mxn": 25.67,
-  "milestone_envelope_remaining_mxn": 224.33,
+  "total_spent_mxn": 26.95,
+  "remaining_mxn": 273.05,
+  "milestone_envelope_spent_mxn": 26.95,
+  "milestone_envelope_remaining_mxn": 223.05,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

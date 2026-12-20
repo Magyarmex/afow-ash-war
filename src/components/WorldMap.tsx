@@ -99,7 +99,7 @@ export function WorldMap({ state, selectedRegionId, onSelectRegion }: WorldMapPr
     <svg
       className="war-map"
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-      role="img"
+      role="group"
       aria-label="World map with forty-eight selectable regions"
     >
       <title>AFOW world map. Select a region on the map or in the region index.</title>
@@ -170,6 +170,7 @@ export function WorldMap({ state, selectedRegionId, onSelectRegion }: WorldMapPr
               onClick={() => select(marker.id)}
             >
               <circle className="map-marker__hit" r="10" />
+              <circle className="map-marker__pulse" r="7.5" />
               <circle className="map-marker__ring" r="6.5" />
               <circle className="map-marker__dot" r="2.7" />
               <title>{`${region.name} — ${blocShortName(owner)}`}</title>

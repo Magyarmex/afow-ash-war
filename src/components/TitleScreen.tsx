@@ -17,9 +17,15 @@ interface TitleScreenProps {
   onNewOperation: () => void
   onContinue: () => void
   savedGame: GameState | null
+  onOpenHelp: () => void
 }
 
-export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScreenProps) {
+export function TitleScreen({
+  onNewOperation,
+  onContinue,
+  savedGame,
+  onOpenHelp,
+}: TitleScreenProps) {
   const [codexOpen, setCodexOpen] = useState(false)
   const [labOpen, setLabOpen] = useState(false)
 
@@ -77,6 +83,13 @@ export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScre
               onClick={() => setLabOpen(true)}
             >
               Ashworks Lab
+            </button>
+            <button
+              type="button"
+              className="operation-button operation-button--secondary"
+              onClick={onOpenHelp}
+            >
+              Field Manual
             </button>
           </div>
           <p className="title-screen__note" role="status" aria-live="polite">

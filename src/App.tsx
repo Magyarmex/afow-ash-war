@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { GameSetup } from './components/GameSetup'
 import { TitleScreen } from './components/TitleScreen'
 import { WarRoom } from './components/WarRoom'
 import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
 import { createGame } from './engine/state'
+import { playCue } from './ui/audio'
+import { applyPreferences, loadPreferences } from './ui/preferences'
 import type {
   GameMode,
   GameState,
@@ -14,6 +16,10 @@ import './App.css'
 import './styles/game.css'
 
 type Screen = 'title' | 'setup' | 'game'
+
+const HelpOverlay = lazy(() =>
+  import('./components/HelpOverlay').then((module) => ({ default: module.HelpOverlay })),
+)
 
 function loadSavedOperation(): GameState | null {
   try {
@@ -34,6 +40,44 @@ function App() {
   const [gameKey, setGameKey] = useState(0)
   const [savedGame, setSavedGame] = useState<GameState | null>(loadSavedOperation)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
+
+  useEffect(() => {
+    try {
+      applyPreferences(loadPreferences(window.localStorage))
+    } catch {
+      applyPreferences({ reducedMotion: false, sound: false })
+    }
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '?' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      event.preventDefault()
+      setHelpOpen((current) => !current)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target?.closest('button, [role="button"]')) playCue('click')
+    }
+    window.addEventListener('click', onClick)
+    return () => window.removeEventListener('click', onClick)
+  }, [])
 
   const updateGame = (next: GameState) => {
     setGame(next)
@@ -68,21 +112,21 @@ function App() {
     setScreen('game')
   }
 
+  let content
   if (screen === 'game' && game) {
-    return (
+    content = (
       <WarRoom
         key={gameKey}
         game={game}
         onChange={updateGame}
         onExit={() => setScreen('title')}
         onNewOperation={() => setScreen('setup')}
+        onOpenHelp={() => setHelpOpen(true)}
         saveError={saveError}
       />
     )
-  }
-
-  if (screen === 'setup') {
-    return (
+  } else if (screen === 'setup') {
+    content = (
       <GameSetup
         onBack={() => setScreen('title')}
         onStart={startNewOperation}
@@ -90,14 +134,26 @@ function App() {
         onContinue={continueOperation}
       />
     )
+  } else {
+    content = (
+      <TitleScreen
+        onNewOperation={() => setScreen('setup')}
+        onContinue={continueOperation}
+        savedGame={savedGame}
+        onOpenHelp={() => setHelpOpen(true)}
+      />
+    )
   }
 
   return (
-    <TitleScreen
-      onNewOperation={() => setScreen('setup')}
-      onContinue={continueOperation}
-      savedGame={savedGame}
-    />
+    <>
+      {content}
+      {helpOpen ? (
+        <Suspense fallback={null}>
+          <HelpOverlay onClose={() => setHelpOpen(false)} />
+        </Suspense>
+      ) : null}
+    </>
   )
 }
 
