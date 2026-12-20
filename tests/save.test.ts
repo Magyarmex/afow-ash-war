@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { applyEconomy } from '../src/engine/economy'
+import {
+  deleteSave,
+  deserializeSave,
+  exportSave,
+  hasSave,
+  importSave,
+  loadFromStorage,
+  SAVE_KEY,
+  saveToStorage,
+  serializeSave,
+  type SaveStorage,
+} from '../src/engine/save'
+import { startResearch } from '../src/engine/research'
+import { createGame } from '../src/engine/state'
+
+class MemoryStorage implements SaveStorage {
+  private readonly data = new Map<string, string>()
+
+  getItem(key: string): string | null {
+    return this.data.get(key) ?? null
+  }
+
+  setItem(key: string, value: string): void {
+    this.data.set(key, value)
+  }
+
+  removeItem(key: string): void {
+    this.data.delete(key)
+  }
+}
+
+describe('save/load', () => {
+  it('round-trips the same state', () => {
+    const game = startResearch(applyEconomy(createGame({ seed: 'SAVE' })), 'conv-logistics')
+    const json = serializeSave(game, '2026-12-19T00:00:00.000Z')
+    const loaded = deserializeSave(json)
+
+    expect(loaded).toEqual(game)
+    expect(loaded.rngState).toBe(game.rngState)
+    expect(loaded.blocs.atlantic.currentResearch).toBe('conv-logistics')
+  })
+
+  it('supports export/import aliases', () => {
+    const game = createGame({ seed: 'SAVE' })
+    const exported = exportSave(game, '2026-12-19T00:00:00.000Z')
+
+    expect(importSave(exported)).toEqual(game)
+  })
+
+  it('rejects malformed, unsupported, and incomplete saves', () => {
+    expect(() => deserializeSave('{')).toThrow()
+    expect(() => deserializeSave('null')).toThrow()
+
+    const game = createGame({ seed: 'SAVE' })
+    const envelope = JSON.parse(serializeSave(game, '2026-12-19T00:00:00.000Z')) as Record<
+      string,
+      unknown
+    >
+
+    expect(() => deserializeSave(JSON.stringify({ ...envelope, format: 'other' }))).toThrow()
+    expect(() => deserializeSave(JSON.stringify({ ...envelope, version: 99 }))).toThrow()
+    expect(() => deserializeSave(JSON.stringify({ format: 'afow-save', version: 1 }))).toThrow()
+    expect(() =>
+      deserializeSave(JSON.stringify({ ...envelope, state: { ...(envelope.state as object), seed: 1 } })),
+    ).toThrow()
+  })
+
+  it('saves, loads, and deletes through a storage adapter', () => {
+    const storage = new MemoryStorage()
+    const game = createGame({ seed: 'SAVE' })
+
+    expect(hasSave(storage)).toBe(false)
+    expect(loadFromStorage(storage)).toBeNull()
+
+    saveToStorage(storage, game)
+    expect(hasSave(storage)).toBe(true)
+    expect(storage.getItem(SAVE_KEY)).not.toBeNull()
+    expect(loadFromStorage(storage)).toEqual(game)
+
+    deleteSave(storage)
+    expect(hasSave(storage)).toBe(false)
+    expect(loadFromStorage(storage)).toBeNull()
+  })
+})

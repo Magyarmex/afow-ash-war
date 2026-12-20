@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0 complete — live shell. M1 (engine core and data model) is next.**
+**M0 complete — live shell. M1 (engine core and data model) is implemented and awaiting final CI verification.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
@@ -23,9 +23,12 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 npm install
 npm run dev
 npm run build
+npm test
+npm run validate
+npm run simulate
 ```
 
-The production build is a static site; GitHub Pages serves it from the `dist` artifact.
+The production build is a static site; GitHub Pages serves it from the `dist` artifact. `npm run validate` checks the content graph, and `npm run simulate` runs a deterministic 30-turn headless campaign.
 
 ## Documentation
 

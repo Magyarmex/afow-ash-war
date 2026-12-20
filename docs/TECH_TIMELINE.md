@@ -101,8 +101,10 @@ Historical entries give the world depth. Original AFOW entries are the main cont
 | Conventional war | Autonomous systems, railguns, drones, hypersonics, advanced naval/aerospace |
 | Strategic war | Legacy fission/thermonuclear plus advanced nuclear, orbital strike, layered defence |
 | Diplomacy | Blocs, neutrals, political capital, ceasefire, deterrence |
-| Collapse | Six indicators: economy, infrastructure, food, health, stability, environment |
+| Collapse | Six indicators: electricity, food, medical, trade, government, orbital |
 | Endings | Victory vs civilization survival; Age of Ashes; Midnight |
+
+The visual references sometimes label the six indicators Power, Food, Medical, Industry, Stability, and Orbital. Those are display aliases; the canonical state keys are the six in the table.
 
 ## The archive layer
 

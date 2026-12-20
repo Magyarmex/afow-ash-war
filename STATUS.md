@@ -1,6 +1,6 @@
 # Status
 
-**Current milestone:** M1 — Engine core and data model (ready to start)
+**Current milestone:** M1 — Engine core and data model (in progress)
 **Last completed:** M0 — Foundation, docs, live shell (done)
 
 ## Done
@@ -21,15 +21,15 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 6.05 MXN |
-| Remaining | 293.95 MXN |
+| Measured spend so far | 9.80 MXN |
+| Remaining | 290.20 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 6.05 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, and the visual-reference title-screen revision at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 9.80 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, and the M1 engine/data implementation at the current DeepSeek rates. The M1 entry is an in-progress measurement; commit, push, CI, and final verification are still pending. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Start M1: define the engine core and data model, add the seeded RNG and 30-turn headless simulation, add Vitest tests, and validate content references. Use the workflow in [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md).
+Finish M1 verification: run build, tests, content validation, and the seeded 30-turn headless run; commit and push; confirm CI is green. Then record the final M1 cost and mark M1 done.
 
 ## Blockers
 
@@ -37,4 +37,4 @@ None.
 
 ## Harness note
 
-The DSH goal for this project is currently paused. Resume it in the DSH interface to allow automatic continuation rounds. The work itself is documented and can be continued by any DeepSeek agent from `docs/AGENT_WORKFLOW.md`.
+The DSH goal for this project is active and armed for automatic continuation rounds. The work is also documented so any DeepSeek agent can continue from `docs/AGENT_WORKFLOW.md`.

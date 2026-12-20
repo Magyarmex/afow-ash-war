@@ -1,0 +1,353 @@
+/**
+ * AFOW: The Ash War — core simulation types.
+ *
+ * Everything in GameState is JSON-serializable. No React, no DOM, no
+ * functions. The UI reads and writes state through the engine.
+ */
+
+export type BlocId = 'atlantic' | 'union' | 'shanghai' | 'neutral'
+export type PlayableBlocId = 'atlantic' | 'union' | 'shanghai'
+export type RegionId = string
+export type TechId = string
+export type EventId = string
+export type CodexId = string
+
+export type GameMode = 'historical' | 'alternate' | 'sandbox' | 'observer'
+export type GamePhase = 'orders' | 'event' | 'ended'
+
+export type GameEndingId =
+  | 'peace-worth-keeping'
+  | 'cost-of-victory'
+  | 'victory-in-the-ashes'
+  | 'midnight'
+  | 'age-of-ashes'
+  | 'fragile-continuation'
+
+export type TechBranch = 'conventional' | 'strategic' | 'orbital' | 'defense'
+
+export type RegionGroup =
+  | 'north-america'
+  | 'south-america'
+  | 'europe'
+  | 'middle-east'
+  | 'africa'
+  | 'eurasia'
+  | 'south-asia'
+  | 'east-asia'
+  | 'oceania'
+
+export type Terrain = 'plains' | 'coastal' | 'mountain' | 'desert' | 'arctic' | 'urban'
+
+export type CodexClassification = 'Historical' | 'Historically inspired' | 'Original AFOW'
+export type CodexCategory = 'technology' | 'event' | 'bloc' | 'region' | 'concept' | 'system'
+export type EventCategory =
+  | 'crisis'
+  | 'domestic'
+  | 'diplomatic'
+  | 'technological'
+  | 'military'
+  | 'environmental'
+
+export interface Indicators {
+  electricity: number
+  food: number
+  medical: number
+  trade: number
+  government: number
+  orbital: number
+}
+
+export interface ClockState {
+  /** Minutes to midnight. 0 means midnight. */
+  doomsday: number
+  /** 0–100. Strategic pressure and the perceived risk of escalation. */
+  escalation: number
+  /** 0–100. Global war weariness. */
+  warExhaustion: number
+  /** 0–100. Influence of the fictional Peace Battalion. */
+  peaceBattalion: number
+}
+
+export interface BlocDefinition {
+  id: BlocId
+  name: string
+  shortName: string
+  playable: boolean
+  color: string
+  doctrine: string
+  startingIndustry: number
+  startingResearch: number
+  startingPolitical: number
+  startingStability: number
+  startingConventional: number
+  startingStrategic: number
+  startingDefense: number
+  startingOrbital: number
+  description: string
+  codexId: CodexId
+}
+
+export interface EconomyAllocation {
+  /** All five shares are percentages of industrial capacity and must sum to 100. */
+  conventional: number
+  strategic: number
+  infrastructure: number
+  civilDefense: number
+  research: number
+}
+
+export interface BlocState {
+  id: BlocId
+  industry: number
+  research: number
+  political: number
+  stability: number
+  conventional: number
+  strategic: number
+  defense: number
+  orbital: number
+  industryBonus: number
+  researchBonus: number
+  currentResearch: TechId | null
+  researchProgress: number
+  researched: TechId[]
+  relations: Record<BlocId, number>
+  allocation: EconomyAllocation
+}
+
+export interface RegionDefinition {
+  id: RegionId
+  name: string
+  group: RegionGroup
+  owner: BlocId
+  population: number
+  industry: number
+  research: number
+  food: number
+  stability: number
+  infrastructure: number
+  strategicValue: number
+  terrain: Terrain
+  adjacent: RegionId[]
+  description: string
+}
+
+export interface RegionState extends RegionDefinition {
+  garrison: number
+  fortification: number
+  /** 0 = unaligned; positive values lean toward the current player. M3 defines the full model. */
+  alignment: number
+}
+
+export interface TechEffect {
+  conventional?: number
+  strategic?: number
+  defense?: number
+  orbital?: number
+  industryBonus?: number
+  researchBonus?: number
+  stability?: number
+  doomsday?: number
+  escalation?: number
+  warExhaustion?: number
+  peaceBattalion?: number
+  indicators?: Partial<Indicators>
+}
+
+export interface TechDefinition {
+  id: TechId
+  name: string
+  branch: TechBranch
+  tier: 1 | 2 | 3 | 4
+  cost: number
+  prerequisites: TechId[]
+  description: string
+  effect: TechEffect
+  codexId: CodexId
+  classification: CodexClassification
+}
+
+export interface EventTrigger {
+  turn?: number
+  minTurn?: number
+  maxTurn?: number
+  bloc?: PlayableBlocId
+  minDoomsday?: number
+  maxDoomsday?: number
+  minEscalation?: number
+  maxEscalation?: number
+  minWarExhaustion?: number
+  maxWarExhaustion?: number
+  minStability?: number
+  maxStability?: number
+  requiresTech?: TechId
+  requiresFlag?: string
+  requiresOwner?: { regionId: RegionId; owner: BlocId }
+}
+
+export interface BlocDelta {
+  industry?: number
+  research?: number
+  political?: number
+  stability?: number
+  conventional?: number
+  strategic?: number
+  defense?: number
+  orbital?: number
+  industryBonus?: number
+  researchBonus?: number
+}
+
+export interface GlobalDelta {
+  doomsday?: number
+  escalation?: number
+  warExhaustion?: number
+  peaceBattalion?: number
+  indicators?: Partial<Indicators>
+}
+
+export interface RegionEffect {
+  regionId: RegionId
+  stability?: number
+  infrastructure?: number
+  food?: number
+  owner?: BlocId
+  alignment?: number
+  garrison?: number
+  fortification?: number
+}
+
+export interface EventEffects {
+  bloc?: BlocDelta
+  global?: GlobalDelta
+  regions?: RegionEffect[]
+  flags?: string[]
+}
+
+export interface EventChoice {
+  id: string
+  label: string
+  description: string
+  effects: EventEffects
+  resultText: string
+}
+
+export interface EventDefinition {
+  id: EventId
+  title: string
+  category: EventCategory
+  trigger: EventTrigger
+  body: string
+  choices: EventChoice[]
+  codexId: CodexId
+  weight: number
+  repeatable?: boolean
+}
+
+export interface EventHistoryEntry {
+  turn: number
+  eventId: EventId
+  choiceId: string
+}
+
+export interface LogEntry {
+  turn: number
+  kind: 'system' | 'economy' | 'research' | 'event' | 'clock' | 'ending'
+  bloc?: BlocId
+  message: string
+}
+
+export interface Ending {
+  id: GameEndingId
+  title: string
+  /** 0–100. The player's relative military position. */
+  militaryVictory: number
+  /** 0–100. The average of the six civilization indicators. */
+  civilizationSurvival: number
+  summary: string
+}
+
+export interface CodexEntry {
+  id: CodexId
+  title: string
+  category: CodexCategory
+  classification: CodexClassification
+  summary: string
+  body: string
+  tags: string[]
+  related: CodexId[]
+}
+
+export interface GameState {
+  version: number
+  seed: string
+  rngState: number
+  turn: number
+  maxTurns: number
+  phase: GamePhase
+  mode: GameMode
+  playerBloc: PlayableBlocId
+  blocs: Record<BlocId, BlocState>
+  regions: Record<RegionId, RegionState>
+  clock: ClockState
+  indicators: Indicators
+  events: {
+    seen: EventId[]
+    pending: EventId[]
+    history: EventHistoryEntry[]
+  }
+  log: LogEntry[]
+  ending: Ending | null
+  flags: Record<string, boolean>
+}
+
+export interface CreateGameOptions {
+  seed?: string
+  playerBloc?: PlayableBlocId
+  mode?: GameMode
+  maxTurns?: number
+}
+
+export interface SaveEnvelope {
+  format: 'afow-save'
+  version: number
+  savedAt: string
+  state: GameState
+}
+
+export interface EconomyReport {
+  blocId: BlocId
+  industryIncome: number
+  researchIncome: number
+  politicalIncome: number
+  industryTotal: number
+  researchTotal: number
+  conventionalGain: number
+  strategicGain: number
+  defenseGain: number
+  infrastructureGain: number
+  civilDefenseGain: number
+}
+
+export interface ResearchResult {
+  blocId: BlocId
+  techId: TechId | null
+  completed: boolean
+  progress: number
+  spent: number
+}
+
+export interface ContentCounts {
+  blocs: number
+  playableBlocs: number
+  regions: number
+  techs: number
+  events: number
+  codexEntries: number
+}
+
+export interface ContentValidationResult {
+  ok: boolean
+  errors: string[]
+  counts: ContentCounts
+}

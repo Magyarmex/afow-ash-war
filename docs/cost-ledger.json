@@ -83,12 +83,28 @@
       "cost_mxn": 0.3,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the post-reference measurement to the verified live revision."
+    },
+    {
+      "id": "M1-engine",
+      "milestone": "M1",
+      "date": "2026-12-19",
+      "description": "M1 engine core and data model: seeded RNG, state, economy, research, events, turn loop, endings, save/load, 3 playable blocs plus neutral, 48 regions, 36 technologies, 18 events, 58 codex entries, content validation, 43 Vitest tests, and a deterministic 30-turn headless simulation",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 1070134,
+      "output_tokens": 831273,
+      "cached_input_tokens": 57821568,
+      "total_tokens": 59722975,
+      "cost_mxn": 3.75,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M0-visual-verify measurement to the pre-commit M1 measurement. M1 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 6.05,
-  "remaining_mxn": 293.95,
-  "milestone_envelope_spent_mxn": 6.05,
-  "milestone_envelope_remaining_mxn": 243.95,
+  "total_spent_mxn": 9.8,
+  "remaining_mxn": 290.2,
+  "milestone_envelope_spent_mxn": 9.8,
+  "milestone_envelope_remaining_mxn": 240.2,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

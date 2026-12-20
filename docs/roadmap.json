@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 6.05,
-    "remaining_mxn": 293.95,
-    "milestone_remaining_mxn": 243.95,
+    "spent_mxn": 9.8,
+    "remaining_mxn": 290.2,
+    "milestone_remaining_mxn": 240.2,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -110,12 +110,12 @@
       "id": "M1",
       "title": "Engine core and data model",
       "cost_cap_mxn": 25,
-      "spent_mxn": 0,
-      "status": "pending",
+      "spent_mxn": 3.75,
+      "status": "in_progress",
       "depends_on": ["M0"],
       "deliverables": [
         "pure TypeScript engine in src/engine: state, rng, economy, research, turn, save",
-        "data schemas for 3 blocs, 48 regions, ~36 techs, ~18 events",
+        "data schemas for 3 playable blocs plus neutral, 48 regions, 36 techs, 18 events",
         "seeded RNG and deterministic 30-turn headless run",
         "versioned localStorage save/load with export/import",
         "Vitest tests and a headless simulation script",

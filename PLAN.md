@@ -232,24 +232,23 @@ scripts/         headless balance runs
 
 The visual reference board in `docs/reference/` shows the target density and layouts for these screens: dark strategic command, paper research/encyclopedia, paper diplomacy/region, and dark Age of Ashes epilogue. Use it for M2–M8; replace real flags and insignia with original AFOW marks.
 
-### State model (planning sketch)
+### State model (M1 implementation)
 
 ```
 GameState {
-  seed, turn, maxTurns, phase, mode, playerBloc,
-  blocs: BlocState[], regions: RegionState[], neutrals: NeutralState[],
-  tech: { researched: string[], current?: string, progress: number },
-  resources: { industry, research, political, ... },
-  clock: { doomsday: number, warExhaustion: number, peaceBattalion: number },
+  version, seed, rngState, turn, maxTurns, phase, mode, playerBloc,
+  blocs: Record<BlocId, BlocState>,
+  regions: Record<RegionId, RegionState>,
+  clock: { doomsday, escalation, warExhaustion, peaceBattalion },
   indicators: { electricity, food, medical, trade, government, orbital },
-  events: { seen: string[], pending: string[] },
-  orders: PlayerOrders,
+  events: { seen: EventId[], pending: EventId[], history: EventHistoryEntry[] },
   log: LogEntry[],
-  ending?: Ending,
+  ending: Ending | null,
+  flags: Record<string, boolean>,
 }
 ```
 
-This is a planning sketch, not final code. The engine will define the concrete types, and the UI will never own simulation rules.
+The concrete types live in `src/engine/types.ts`. Each `BlocState` carries resources, force pools, one current research project, the researched list, relations, and a five-way allocation. Each `RegionState` carries the region definition plus garrison, fortification, and alignment. The engine is pure TypeScript and never imports React; the UI will call engine functions and never own simulation rules.
 
 ## 6. Content plan
 
