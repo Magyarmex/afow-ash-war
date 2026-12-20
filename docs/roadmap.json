@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 24.3,
-    "remaining_mxn": 275.7,
-    "milestone_remaining_mxn": 225.7,
+    "spent_mxn": 24.52,
+    "remaining_mxn": 275.48,
+    "milestone_remaining_mxn": 225.48,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M6",
+  "current_milestone": "M7",
   "gates": [
     {
       "id": "G0",
@@ -209,8 +209,8 @@
       "id": "M6",
       "title": "Encyclopedia",
       "cost_cap_mxn": 30,
-      "spent_mxn": 1.72,
-      "status": "in_progress",
+      "spent_mxn": 1.94,
+      "status": "done",
       "depends_on": ["M4"],
       "deliverables": [
         "50-60 entries, 12k-18k words, 8 sections",
@@ -228,7 +228,7 @@
       "title": "WMD laboratory",
       "cost_cap_mxn": 15,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M6"],
       "gate_after": "G2",
       "deliverables": [
