@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 22.58,
-    "remaining_mxn": 277.42,
-    "milestone_remaining_mxn": 227.42,
+    "spent_mxn": 24.3,
+    "remaining_mxn": 275.7,
+    "milestone_remaining_mxn": 225.7,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -209,7 +209,7 @@
       "id": "M6",
       "title": "Encyclopedia",
       "cost_cap_mxn": 30,
-      "spent_mxn": 0,
+      "spent_mxn": 1.72,
       "status": "in_progress",
       "depends_on": ["M4"],
       "deliverables": [

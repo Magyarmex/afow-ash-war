@@ -7,9 +7,10 @@ import { Modal } from './Modal'
 interface EventModalProps {
   game: GameState
   onChange: (next: GameState) => void
+  onOpenCodex?: (entryId: string) => void
 }
 
-export function EventModal({ game, onChange }: EventModalProps) {
+export function EventModal({ game, onChange, onOpenCodex }: EventModalProps) {
   const [error, setError] = useState<string | null>(null)
   const eventId = game.events.pending[0]
   if (game.phase !== 'event' || !eventId) return null
@@ -42,6 +43,15 @@ export function EventModal({ game, onChange }: EventModalProps) {
           </button>
         ))}
       </div>
+      {onOpenCodex ? (
+        <button
+          type="button"
+          className="archive-link"
+          onClick={() => onOpenCodex(event.codexId)}
+        >
+          Open archive file
+        </button>
+      ) : null}
       {error ? (
         <p className="form-error" role="alert">
           {error}

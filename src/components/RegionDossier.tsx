@@ -14,6 +14,7 @@ interface RegionDossierProps {
   game: GameState
   regionId: RegionId | null
   onSelectRegion: (regionId: RegionId) => void
+  onOpenCodex?: (entryId?: string | null) => void
 }
 
 function StatBar({
@@ -38,7 +39,12 @@ function StatBar({
   )
 }
 
-export function RegionDossier({ game, regionId, onSelectRegion }: RegionDossierProps) {
+export function RegionDossier({
+  game,
+  regionId,
+  onSelectRegion,
+  onOpenCodex,
+}: RegionDossierProps) {
   const region = regionId ? game.regions[regionId] : null
   if (!region) {
     return (
@@ -155,6 +161,15 @@ export function RegionDossier({ game, regionId, onSelectRegion }: RegionDossierP
           })}
         </div>
       </div>
+      {onOpenCodex ? (
+        <button
+          type="button"
+          className="dossier-archive-button"
+          onClick={() => onOpenCodex(`bloc:${owner}`)}
+        >
+          Open field archive: {blocName(owner)}
+        </button>
+      ) : null}
     </section>
   )
 }

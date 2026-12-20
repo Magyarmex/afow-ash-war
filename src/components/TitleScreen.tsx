@@ -1,9 +1,14 @@
+import { lazy, Suspense, useState } from 'react'
 import type { GameState } from '../engine/types'
 import { blocName } from '../ui/format'
 import { BlocEmblems } from './BlocEmblems'
 import { CommandCenter } from './CommandCenter'
 import { FeatureStrip } from './FeatureStrip'
 import { WarGlobe } from './WarGlobe'
+
+const CodexOverlay = lazy(() =>
+  import('./CodexOverlay').then((module) => ({ default: module.CodexOverlay })),
+)
 
 interface TitleScreenProps {
   onNewOperation: () => void
@@ -12,6 +17,8 @@ interface TitleScreenProps {
 }
 
 export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScreenProps) {
+  const [codexOpen, setCodexOpen] = useState(false)
+
   return (
     <main className="title-screen">
       <header className="title-bar">
@@ -53,6 +60,13 @@ export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScre
                 Continue Operation
               </button>
             ) : null}
+            <button
+              type="button"
+              className="operation-button operation-button--secondary"
+              onClick={() => setCodexOpen(true)}
+            >
+              Field Archive
+            </button>
             <p className="title-screen__note" role="status" aria-live="polite">
               {savedGame
                 ? `Saved operation: turn ${savedGame.turn} of ${savedGame.maxTurns}, ${blocName(savedGame.playerBloc)}. Stored in this browser.`
@@ -66,6 +80,11 @@ export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScre
 
       <CommandCenter />
       <FeatureStrip />
+      {codexOpen ? (
+        <Suspense fallback={null}>
+          <CodexOverlay onClose={() => setCodexOpen(false)} />
+        </Suspense>
+      ) : null}
     </main>
   )
 }

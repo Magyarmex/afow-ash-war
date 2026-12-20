@@ -54,6 +54,15 @@ export type CivilizationOutcome = 'resilient' | 'fractured' | 'collapsed'
 
 export type CodexClassification = 'Historical' | 'Historically inspired' | 'Original AFOW'
 export type CodexCategory = 'technology' | 'event' | 'bloc' | 'region' | 'concept' | 'system'
+export type CodexSection =
+  | 'Nations and Alliances'
+  | 'Conventional Warfare'
+  | 'Nuclear Programs'
+  | 'Orbital Warfare'
+  | 'Biological and Chemical Lore'
+  | 'Strategic and Civil Defense'
+  | 'The Seven Months'
+  | 'The Age of Ashes'
 export type EventCategory =
   | 'crisis'
   | 'domestic'
@@ -313,6 +322,7 @@ export interface CodexEntry {
   id: CodexId
   title: string
   category: CodexCategory
+  section: CodexSection
   classification: CodexClassification
   summary: string
   body: string
@@ -402,6 +412,8 @@ export interface ContentCounts {
   techs: number
   events: number
   codexEntries: number
+  codexSections: number
+  codexWords: number
 }
 
 export interface ContentValidationResult {

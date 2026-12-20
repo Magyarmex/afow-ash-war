@@ -8,6 +8,7 @@ interface ResearchModalProps {
   game: GameState
   onChange: (next: GameState) => void
   onClose: () => void
+  onOpenCodex?: (entryId: string) => void
 }
 
 const EFFECT_LABELS: Record<Exclude<keyof TechEffect, 'indicators'>, string> = {
@@ -53,7 +54,7 @@ function effectEntries(tech: TechDefinition): string[] {
   return entries
 }
 
-export function ResearchModal({ game, onChange, onClose }: ResearchModalProps) {
+export function ResearchModal({ game, onChange, onClose, onOpenCodex }: ResearchModalProps) {
   const [error, setError] = useState<string | null>(null)
   const bloc = game.blocs[game.playerBloc]
   const currentTech = bloc.currentResearch ? TECH_BY_ID[bloc.currentResearch] : null
@@ -106,6 +107,15 @@ export function ResearchModal({ game, onChange, onClose }: ResearchModalProps) {
             <p className="tech-card__progress">
               {bloc.researchProgress} / {currentTech.cost} research points
             </p>
+            {onOpenCodex ? (
+              <button
+                type="button"
+                className="archive-link"
+                onClick={() => onOpenCodex(currentTech.codexId)}
+              >
+                Open archive file
+              </button>
+            ) : null}
           </div>
         </section>
       ) : (
@@ -132,6 +142,15 @@ export function ResearchModal({ game, onChange, onClose }: ResearchModalProps) {
                   </ul>
                   <div className="tech-card__footer">
                     <span className="tech-card__cost">{tech.cost} points</span>
+                    {onOpenCodex ? (
+                      <button
+                        type="button"
+                        className="archive-link"
+                        onClick={() => onOpenCodex(tech.codexId)}
+                      >
+                        Archive
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="stamp-button"

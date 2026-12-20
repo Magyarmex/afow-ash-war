@@ -1,6 +1,6 @@
 import type { ContentValidationResult, TechId } from '../engine/types'
 import { BLOCS } from './blocs'
-import { CODEX_ENTRIES } from './codex'
+import { CODEX_CLASSIFICATIONS, CODEX_ENTRIES, CODEX_SECTIONS } from './codex'
 import { EVENTS } from './events'
 import { REGIONS } from './regions'
 import { TECHS } from './techs'
@@ -17,6 +17,17 @@ function duplicates(ids: string[]): string[] {
   return [...repeated]
 }
 
+function wordCount(entries: typeof CODEX_ENTRIES): number {
+  return entries.reduce(
+    (total, entry) =>
+      total +
+      `${entry.title} ${entry.summary} ${entry.body}`
+        .split(/\s+/)
+        .filter(Boolean).length,
+    0,
+  )
+}
+
 export function validateContent(): ContentValidationResult {
   const errors: string[] = []
 
@@ -27,6 +38,8 @@ export function validateContent(): ContentValidationResult {
     techs: TECHS.length,
     events: EVENTS.length,
     codexEntries: CODEX_ENTRIES.length,
+    codexSections: new Set(CODEX_ENTRIES.map((entry) => entry.section)).size,
+    codexWords: wordCount(CODEX_ENTRIES),
   }
 
   if (counts.blocs !== 4) errors.push(`Expected 4 bloc definitions, found ${counts.blocs}`)
@@ -34,7 +47,13 @@ export function validateContent(): ContentValidationResult {
   if (counts.regions !== 48) errors.push(`Expected 48 regions, found ${counts.regions}`)
   if (counts.techs !== 36) errors.push(`Expected 36 technologies, found ${counts.techs}`)
   if (counts.events !== 18) errors.push(`Expected 18 events, found ${counts.events}`)
-  if (counts.codexEntries !== 58) errors.push(`Expected 58 codex entries, found ${counts.codexEntries}`)
+  if (counts.codexEntries !== 60) errors.push(`Expected 60 codex entries, found ${counts.codexEntries}`)
+  if (counts.codexSections !== 8) {
+    errors.push(`Expected 8 codex sections, found ${counts.codexSections}`)
+  }
+  if (counts.codexWords < 12000 || counts.codexWords > 18000) {
+    errors.push(`Expected 12,000–18,000 codex words, found ${counts.codexWords}`)
+  }
 
   const blocIds = new Set(BLOCS.map((bloc) => bloc.id))
   const regionIds = new Set(REGIONS.map((region) => region.id))
@@ -182,6 +201,12 @@ export function validateContent(): ContentValidationResult {
     if (!entry.title.trim()) errors.push(`Codex ${entry.id} has an empty title`)
     if (!entry.summary.trim()) errors.push(`Codex ${entry.id} has an empty summary`)
     if (!entry.body.trim()) errors.push(`Codex ${entry.id} has an empty body`)
+    if (!CODEX_SECTIONS.includes(entry.section)) {
+      errors.push(`Codex ${entry.id} has unknown section ${entry.section}`)
+    }
+    if (!CODEX_CLASSIFICATIONS.includes(entry.classification)) {
+      errors.push(`Codex ${entry.id} has unknown classification ${entry.classification}`)
+    }
     for (const related of entry.related) {
       if (!codexIds.has(related)) errors.push(`Codex ${entry.id} references missing related entry ${related}`)
     }

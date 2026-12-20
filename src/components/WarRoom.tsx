@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { PLAYABLE_BLOCS } from '../data/blocs'
 import { TECH_BY_ID } from '../data/techs'
 import { calculateEconomy } from '../engine/economy'
@@ -32,6 +32,10 @@ import { OrderPanel } from './OrderPanel'
 import { RegionDossier } from './RegionDossier'
 import { ResearchModal } from './ResearchModal'
 import { WorldMap } from './WorldMap'
+
+const CodexOverlay = lazy(() =>
+  import('./CodexOverlay').then((module) => ({ default: module.CodexOverlay })),
+)
 
 interface WarRoomProps {
   game: GameState
@@ -79,6 +83,8 @@ export function WarRoom({
   const [modal, setModal] = useState<ModalKind>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [observerPaused, setObserverPaused] = useState(false)
+  const [codexOpen, setCodexOpen] = useState(false)
+  const [codexEntryId, setCodexEntryId] = useState<string | null>(null)
 
   const player = game.blocs[game.playerBloc]
   const economy = calculateEconomy(game, game.playerBloc)
@@ -121,6 +127,11 @@ export function WarRoom({
     }
   }
 
+  const openCodex = (entryId?: string | null) => {
+    setCodexEntryId(entryId ?? null)
+    setCodexOpen(true)
+  }
+
   return (
     <main className="game-root">
       <header className="game-topbar">
@@ -146,6 +157,9 @@ export function WarRoom({
           </button>
           <button type="button" className="game-nav__item" onClick={() => setModal('log')}>
             Field Log
+          </button>
+          <button type="button" className="game-nav__item" onClick={() => openCodex()}>
+            Field Archive
           </button>
         </nav>
 
@@ -365,6 +379,7 @@ export function WarRoom({
             game={game}
             regionId={selectedRegionId}
             onSelectRegion={setSelectedRegionId}
+            onOpenCodex={openCodex}
           />
           {game.mode === 'observer' ? (
             <section className="orders">
@@ -461,15 +476,36 @@ export function WarRoom({
       </footer>
 
       {modal === 'research' ? (
-        <ResearchModal game={game} onChange={onChange} onClose={() => setModal(null)} />
+        <ResearchModal
+          game={game}
+          onChange={onChange}
+          onClose={() => setModal(null)}
+          onOpenCodex={(entryId) => {
+            setModal(null)
+            openCodex(entryId)
+          }}
+        />
       ) : null}
       {modal === 'allocation' ? (
         <AllocationModal game={game} onChange={onChange} onClose={() => setModal(null)} />
       ) : null}
       {modal === 'log' ? <LogModal game={game} onClose={() => setModal(null)} /> : null}
-      {game.phase === 'event' ? <EventModal game={game} onChange={onChange} /> : null}
+      {game.phase === 'event' ? (
+        <EventModal game={game} onChange={onChange} onOpenCodex={openCodex} />
+      ) : null}
       {game.phase === 'ended' ? (
         <EndingModal game={game} onTitle={onExit} onNewOperation={onNewOperation} />
+      ) : null}
+      {codexOpen ? (
+        <Suspense fallback={null}>
+          <CodexOverlay
+            initialEntryId={codexEntryId}
+            onClose={() => {
+              setCodexOpen(false)
+              setCodexEntryId(null)
+            }}
+          />
+        </Suspense>
       ) : null}
     </main>
   )

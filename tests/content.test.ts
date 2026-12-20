@@ -20,8 +20,12 @@ describe('AFOW content model', () => {
       regions: 48,
       techs: 36,
       events: 18,
-      codexEntries: 58,
+      codexEntries: 60,
+      codexSections: 8,
+      codexWords: result.counts.codexWords,
     })
+    expect(result.counts.codexWords).toBeGreaterThanOrEqual(12000)
+    expect(result.counts.codexWords).toBeLessThanOrEqual(18000)
   })
 
   it('has three playable blocs plus a neutral bloc', () => {
@@ -72,5 +76,14 @@ describe('AFOW content model', () => {
     for (const bloc of BLOCS) {
       expect(codexIds.has(bloc.codexId)).toBe(true)
     }
+  })
+
+  it('covers all eight encyclopedia sections and classifications', () => {
+    expect(new Set(CODEX_ENTRIES.map((entry) => entry.section)).size).toBe(8)
+    expect(CODEX_ENTRIES.some((entry) => entry.classification === 'Historical')).toBe(true)
+    expect(CODEX_ENTRIES.some((entry) => entry.classification === 'Historically inspired')).toBe(
+      true,
+    )
+    expect(CODEX_ENTRIES.some((entry) => entry.classification === 'Original AFOW')).toBe(true)
   })
 })
