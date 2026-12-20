@@ -9,6 +9,18 @@ import type {
 } from './types'
 import { BLOC_BY_ID, PLAYABLE_BLOCS } from '../data/blocs'
 import { cloneState } from './state'
+import {
+  ASSAULT_MIN_GARRISON,
+  DEPLOY_STRENGTH,
+  attackStrength,
+  findAssaultTarget,
+  resolveAssaultInPlace,
+} from './combat'
+import {
+  ALIGNMENT_THRESHOLD,
+  OVERTURE_ALIGNMENT_GAIN,
+  addAlignmentInPlace,
+} from './diplomacy'
 
 export const MAX_ORDERS_PER_TURN = 2
 export const MAX_FORTIFICATION = 6
@@ -50,10 +62,26 @@ export const ORDERS: OrderDefinition[] = [
   {
     id: 'diplomatic-overture',
     name: 'Diplomatic overture',
-    description: 'Open quiet channels with a neutral region.',
-    effect: '+5 alignment (max 100)',
+    description: 'Open quiet channels with a neutral region and build influence.',
+    effect: `+${OVERTURE_ALIGNMENT_GAIN} alignment; joins your bloc at ${ALIGNMENT_THRESHOLD}`,
     cost: 4,
     target: 'neutral',
+  },
+  {
+    id: 'deploy',
+    name: 'Deploy forces',
+    description: 'Move conventional strength from the field pool into this region.',
+    effect: `+${DEPLOY_STRENGTH} garrison from the field pool (max 8)`,
+    cost: 1,
+    target: 'owned',
+  },
+  {
+    id: 'assault',
+    name: 'Conventional assault',
+    description: 'Commit garrison strength against the weakest adjacent rival region.',
+    effect: `Commit 1 garrison; requires ${ASSAULT_MIN_GARRISON} garrison; capture on success`,
+    cost: 4,
+    target: 'owned',
   },
 ]
 
@@ -66,9 +94,40 @@ for (const order of ORDERS) {
 }
 
 const AI_PRIORITY: Record<PlayableBlocId, OrderType[]> = {
-  atlantic: ['fortify', 'industrial-grant', 'civil-defense', 'garrison'],
-  union: ['industrial-grant', 'garrison', 'fortify', 'civil-defense'],
-  shanghai: ['civil-defense', 'industrial-grant', 'fortify', 'garrison'],
+  atlantic: [
+    'assault',
+    'deploy',
+    'diplomatic-overture',
+    'fortify',
+    'industrial-grant',
+    'civil-defense',
+    'garrison',
+  ],
+  union: [
+    'assault',
+    'deploy',
+    'industrial-grant',
+    'fortify',
+    'diplomatic-overture',
+    'civil-defense',
+    'garrison',
+  ],
+  shanghai: [
+    'assault',
+    'deploy',
+    'civil-defense',
+    'fortify',
+    'industrial-grant',
+    'diplomatic-overture',
+    'garrison',
+  ],
+}
+
+function hasRivalNeighbour(state: GameState, regionId: RegionId, blocId: PlayableBlocId) {
+  return state.regions[regionId]?.adjacent.some((adjacentId) => {
+    const adjacent = state.regions[adjacentId]
+    return adjacent !== undefined && adjacent.owner !== 'neutral' && adjacent.owner !== blocId
+  })
 }
 
 export function canIssueOrder(
@@ -104,6 +163,7 @@ export function canIssueOrder(
     return { ok: false, reason: `Not enough political capital (${order.cost} required).` }
   }
 
+  const attackerId = blocId as PlayableBlocId
   switch (orderType) {
     case 'fortify':
       if (region.fortification >= MAX_FORTIFICATION) {
@@ -125,8 +185,30 @@ export function canIssueOrder(
         return { ok: false, reason: 'The regional garrison is already at maximum.' }
       }
       break
+    case 'deploy':
+      if (bloc.conventional < DEPLOY_STRENGTH) {
+        return {
+          ok: false,
+          reason: `Not enough conventional strength in the field pool (${DEPLOY_STRENGTH} required).`,
+        }
+      }
+      if (region.garrison > MAX_GARRISON - DEPLOY_STRENGTH) {
+        return { ok: false, reason: 'This garrison has no room for a deployment.' }
+      }
+      break
+    case 'assault':
+      if (region.garrison < ASSAULT_MIN_GARRISON) {
+        return {
+          ok: false,
+          reason: `At least ${ASSAULT_MIN_GARRISON} garrison strength is needed to assault.`,
+        }
+      }
+      if (!findAssaultTarget(state, regionId, attackerId)) {
+        return { ok: false, reason: 'No adjacent rival region can be assaulted from here.' }
+      }
+      break
     case 'diplomatic-overture':
-      if (region.alignment >= 100) {
+      if (region.alignments[attackerId] >= 100) {
         return { ok: false, reason: 'This region is already fully aligned.' }
       }
       break
@@ -143,7 +225,9 @@ export function applyOrder(
 ): GameState {
   const check = canIssueOrder(state, orderType, regionId, blocId)
   if (!check.ok) throw new Error(check.reason ?? 'Order cannot be issued')
+  if (blocId === 'neutral') throw new Error('Neutral states do not issue orders')
 
+  const attackerId = blocId as PlayableBlocId
   const order = ORDER_BY_ID[orderType]
   const next = cloneState(state)
   const bloc = next.blocs[blocId]
@@ -163,8 +247,18 @@ export function applyOrder(
     case 'garrison':
       region.garrison += 1
       break
+    case 'deploy':
+      bloc.conventional = Math.max(0, bloc.conventional - DEPLOY_STRENGTH)
+      region.garrison += DEPLOY_STRENGTH
+      break
+    case 'assault': {
+      const targetId = findAssaultTarget(next, regionId, attackerId)
+      if (!targetId) throw new Error('No adjacent rival region can be assaulted from here')
+      resolveAssaultInPlace(next, attackerId, regionId, targetId)
+      break
+    }
     case 'diplomatic-overture':
-      region.alignment = Math.min(100, region.alignment + 5)
+      addAlignmentInPlace(next, regionId, attackerId, OVERTURE_ALIGNMENT_GAIN)
       break
   }
 
@@ -192,7 +286,7 @@ export function issueOrder(
 
 function sortOwned(
   state: GameState,
-  blocId: BlocId,
+  blocId: PlayableBlocId,
   orderType: OrderType,
 ): RegionId[] {
   const owned = Object.values(state.regions).filter((region) => region.owner === blocId)
@@ -238,24 +332,66 @@ function sortOwned(
             a.id.localeCompare(b.id),
         )
         .map((region) => region.id)
+    case 'deploy':
+      return owned
+        .filter((region) => region.garrison <= MAX_GARRISON - DEPLOY_STRENGTH)
+        .sort(
+          (a, b) =>
+            Number(hasRivalNeighbour(state, b.id, blocId)) -
+              Number(hasRivalNeighbour(state, a.id, blocId)) ||
+            b.strategicValue - a.strategicValue ||
+            a.garrison - b.garrison ||
+            a.id.localeCompare(b.id),
+        )
+        .map((region) => region.id)
+    case 'assault':
+      return owned
+        .filter((region) => findAssaultTarget(state, region.id, blocId) !== null)
+        .sort(
+          (a, b) =>
+            attackStrength(state, blocId, b.id) - attackStrength(state, blocId, a.id) ||
+            b.strategicValue - a.strategicValue ||
+            a.id.localeCompare(b.id),
+        )
+        .map((region) => region.id)
     case 'diplomatic-overture':
-      return []
+      return Object.values(state.regions)
+        .filter((region) => region.owner === 'neutral')
+        .filter((region) => region.alignments[blocId] < 100)
+        .sort(
+          (a, b) =>
+            b.alignments[blocId] - a.alignments[blocId] ||
+            b.strategicValue - a.strategicValue ||
+            a.id.localeCompare(b.id),
+        )
+        .map((region) => region.id)
   }
 }
 
-export function resolveAiOrders(state: GameState): GameState {
+export interface AiOrderOptions {
+  /** Also choose one order for the player's bloc. Used by AI-vs-AI batches. */
+  includePlayer?: boolean
+}
+
+export function resolveAiOrders(
+  state: GameState,
+  options: AiOrderOptions = {},
+): GameState {
   let next = cloneState(state)
 
   for (const bloc of PLAYABLE_BLOCS) {
-    if (bloc.id === next.playerBloc) continue
-    const priorities = AI_PRIORITY[bloc.id as PlayableBlocId]
+    if (!options.includePlayer && bloc.id === next.playerBloc) continue
+    const blocId = bloc.id as PlayableBlocId
+    const priorities = [...AI_PRIORITY[blocId]]
+    // Every third turn the AI turns from the front to the conference table.
+    if (next.turn % 3 === 0) priorities.unshift('diplomatic-overture')
 
     for (const orderType of priorities) {
-      const regionId = sortOwned(next, bloc.id, orderType)[0]
+      const regionId = sortOwned(next, blocId, orderType)[0]
       if (!regionId) continue
-      const check = canIssueOrder(next, orderType, regionId, bloc.id)
+      const check = canIssueOrder(next, orderType, regionId, blocId)
       if (!check.ok) continue
-      next = applyOrder(next, bloc.id, orderType, regionId)
+      next = applyOrder(next, blocId, orderType, regionId)
       break
     }
   }

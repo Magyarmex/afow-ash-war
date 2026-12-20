@@ -78,7 +78,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
           <h1 className="setup-title">Open a new command</h1>
           <p className="setup-lead">
             Choose the bloc you will lead. The war room opens at 11:30 on the Doomsday Clock; the
-            first five turns are yours to shape.
+            thirty weekly turns are yours to shape.
           </p>
 
           {savedGame ? (
@@ -220,9 +220,10 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
             ))}
           </dl>
           <div className="setup-brief__guide">
-            <p className="section-kicker">First five turns</p>
+            <p className="section-kicker">Opening moves</p>
             <ol>
               <li>Select a region and issue up to two orders per turn.</li>
+              <li>Deploy from the conventional pool, then assault adjacent rivals.</li>
               <li>Choose a research project so the bureau is never idle.</li>
               <li>Adjust industrial allocation when the war shifts.</li>
               <li>End the turn; resolve any event that arrives.</li>

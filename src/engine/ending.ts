@@ -1,8 +1,19 @@
-import type { Ending, GameEndingId, GameState } from './types'
+import type { Ending, GameEndingId, GameState, PlayableBlocId } from './types'
 import { BLOCS } from '../data/blocs'
 import { clamp, cloneState, computeCivilizationIndex, militaryPower } from './state'
 
 const PLAYABLE_BLOCS = BLOCS.filter((bloc) => bloc.playable).map((bloc) => bloc.id)
+
+/** A bloc that controls this many regions has won the conventional war outright. */
+export const DECISIVE_REGION_COUNT = 34
+
+export function dominantBloc(state: GameState): PlayableBlocId | null {
+  for (const blocId of PLAYABLE_BLOCS) {
+    const count = Object.values(state.regions).filter((region) => region.owner === blocId).length
+    if (count >= DECISIVE_REGION_COUNT) return blocId as PlayableBlocId
+  }
+  return null
+}
 
 export function computeMilitaryVictory(state: GameState): number {
   const powers = PLAYABLE_BLOCS.map((blocId) => militaryPower(state, blocId))
@@ -18,11 +29,16 @@ export function computeEnding(state: GameState): Ending {
   let id: GameEndingId
   let title: string
   let summary: string
+  const dominant = dominantBloc(state)
 
   if (state.clock.doomsday <= 0) {
     id = 'midnight'
     title = 'Midnight'
     summary = 'The Doomsday Clock reached midnight. The war became the age of ashes.'
+  } else if (dominant !== null && dominant !== state.playerBloc) {
+    id = 'strategic-defeat'
+    title = 'Strategic Defeat'
+    summary = 'A rival bloc controls the map. Your command remains, but the conventional war is lost.'
   } else if (militaryVictory >= 55 && civilizationSurvival < 40) {
     id = 'victory-in-the-ashes'
     title = 'Victory in the Ashes'

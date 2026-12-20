@@ -20,6 +20,8 @@ export type OrderType =
   | 'industrial-grant'
   | 'civil-defense'
   | 'garrison'
+  | 'deploy'
+  | 'assault'
   | 'diplomatic-overture'
 
 export type GameEndingId =
@@ -29,6 +31,7 @@ export type GameEndingId =
   | 'midnight'
   | 'age-of-ashes'
   | 'fragile-continuation'
+  | 'strategic-defeat'
 
 export type TechBranch = 'conventional' | 'strategic' | 'orbital' | 'defense'
 
@@ -44,6 +47,8 @@ export type RegionGroup =
   | 'oceania'
 
 export type Terrain = 'plains' | 'coastal' | 'mountain' | 'desert' | 'arctic' | 'urban'
+
+export type AlignmentMap = Record<PlayableBlocId, number>
 
 export type CodexClassification = 'Historical' | 'Historically inspired' | 'Original AFOW'
 export type CodexCategory = 'technology' | 'event' | 'bloc' | 'region' | 'concept' | 'system'
@@ -142,8 +147,8 @@ export interface RegionDefinition {
 export interface RegionState extends RegionDefinition {
   garrison: number
   fortification: number
-  /** 0 = unaligned; positive values lean toward the current player. M3 defines the full model. */
-  alignment: number
+  /** Per-bloc influence in a neutral region. An owner is decided when a bloc reaches the alignment threshold. */
+  alignments: AlignmentMap
 }
 
 export interface TechEffect {
@@ -259,7 +264,16 @@ export interface EventHistoryEntry {
 
 export interface LogEntry {
   turn: number
-  kind: 'system' | 'economy' | 'research' | 'event' | 'clock' | 'ending' | 'order'
+  kind:
+    | 'system'
+    | 'economy'
+    | 'research'
+    | 'event'
+    | 'clock'
+    | 'ending'
+    | 'order'
+    | 'combat'
+    | 'diplomacy'
   bloc?: BlocId
   message: string
 }

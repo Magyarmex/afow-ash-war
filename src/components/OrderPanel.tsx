@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MAX_ORDERS_PER_TURN, ORDERS, canIssueOrder, issueOrder } from '../engine/orders'
+import { findAssaultTarget } from '../engine/combat'
 import type { GameState, OrderType, RegionId } from '../engine/types'
 import { blocShortName } from '../ui/format'
 
@@ -42,6 +43,21 @@ function OrderIcon({ type }: { type: OrderType }) {
           <path d="M11 20v-2c0-2.6 2.2-4.5 5-4.5s5 1.9 5 4.5v2" />
         </svg>
       )
+    case 'deploy':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v11M8 10l4 4 4-4" />
+          <path d="M4 17v3h16v-3" />
+        </svg>
+      )
+    case 'assault':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20 20 4M14 4h6v6" />
+          <path d="M4 4h6v6" />
+          <path d="M4 20 10 14" />
+        </svg>
+      )
     case 'diplomatic-overture':
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -58,6 +74,10 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
   const region = regionId ? game.regions[regionId] : null
   const remaining = Math.max(0, MAX_ORDERS_PER_TURN - game.ordersThisTurn)
   const player = game.blocs[game.playerBloc]
+  const assaultTarget =
+    region && region.owner === game.playerBloc
+      ? findAssaultTarget(game, region.id, game.playerBloc)
+      : null
 
   const submit = (orderType: OrderType) => {
     if (!regionId) return
@@ -114,6 +134,9 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
                 <div className="order-row__meta">
                   <span>{order.effect}</span>
                   <span>{order.cost} political</span>
+                  {order.id === 'assault' && assaultTarget ? (
+                    <span>Target: {game.regions[assaultTarget]?.name}</span>
+                  ) : null}
                 </div>
               </div>
               <button

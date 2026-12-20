@@ -67,7 +67,7 @@ describe('region orders', () => {
     const game = createGame({ seed: 'ORDERS' })
     const next = issueOrder(game, 'diplomatic-overture', 'caribbean')
 
-    expect(next.regions.caribbean.alignment).toBe(5)
+    expect(next.regions.caribbean.alignments.atlantic).toBe(5)
     expect(next.blocs.atlantic.political).toBe(game.blocs.atlantic.political - 4)
   })
 

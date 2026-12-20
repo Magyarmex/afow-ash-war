@@ -96,7 +96,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
       adjacent: [...region.adjacent],
       garrison: 1,
       fortification: 0,
-      alignment: 0,
+      alignments: { atlantic: 0, union: 0, shanghai: 0 },
     }
   }
 
@@ -140,8 +140,16 @@ export function computeCivilizationIndex(state: GameState): number {
 
 export function militaryPower(state: GameState, blocId: BlocId): number {
   const bloc = state.blocs[blocId]
-  const ownedRegions = Object.values(state.regions).filter((region) => region.owner === blocId).length
+  const ownedRegions = Object.values(state.regions).filter((region) => region.owner === blocId)
+  const garrisons = ownedRegions.reduce((sum, region) => sum + region.garrison, 0)
+  const fortifications = ownedRegions.reduce((sum, region) => sum + region.fortification, 0)
   return Math.round(
-    bloc.conventional + bloc.strategic + bloc.defense + bloc.orbital + ownedRegions * 4,
+    bloc.conventional +
+      bloc.strategic +
+      bloc.defense +
+      bloc.orbital +
+      ownedRegions.length * 4 +
+      garrisons * 2 +
+      fortifications,
   )
 }

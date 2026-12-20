@@ -61,6 +61,28 @@ describe('save/load', () => {
     expect(loaded.ordersThisTurn).toBe(0)
   })
 
+  it('migrates the M2 single alignment value into per-bloc influence', () => {
+    const game = createGame({ seed: 'SAVE' })
+    const envelope = JSON.parse(
+      serializeSave(game, '2026-12-19T00:00:00.000Z'),
+    ) as Record<string, unknown>
+    const state = envelope.state as {
+      regions: Record<string, Record<string, unknown>>
+    }
+    const caribbean = state.regions.caribbean
+    if (!caribbean) throw new Error('Missing Caribbean region')
+    delete caribbean.alignments
+    caribbean.alignment = 7
+
+    const loaded = deserializeSave(JSON.stringify(envelope))
+    expect(loaded.regions.caribbean.alignments).toEqual({
+      atlantic: 7,
+      union: 0,
+      shanghai: 0,
+    })
+    expect('alignment' in loaded.regions.caribbean).toBe(false)
+  })
+
   it('rejects malformed, unsupported, and incomplete saves', () => {
     expect(() => deserializeSave('{')).toThrow()
     expect(() => deserializeSave('null')).toThrow()

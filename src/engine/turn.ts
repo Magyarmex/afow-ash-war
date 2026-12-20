@@ -3,7 +3,7 @@ import { BLOCS } from '../data/blocs'
 import { applyEconomyInPlace } from './economy'
 import { advanceResearch, autoStartResearch } from './research'
 import { selectEvent } from './events'
-import { finalizeGameInPlace } from './ending'
+import { dominantBloc, finalizeGameInPlace } from './ending'
 import { cloneState } from './state'
 import { resolveAiOrders } from './orders'
 
@@ -25,6 +25,7 @@ export function endTurn(state: GameState): GameState {
 
   let current = cloneState(state)
   current = resolveAiOrders(current)
+  if (dominantBloc(current)) return finalizeGameInPlace(current)
   const reports = applyEconomyInPlace(current)
 
   const aiBlocs = PLAYABLE_IDS.filter((blocId) => blocId !== current.playerBloc)

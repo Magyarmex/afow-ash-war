@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   computeEnding,
   computeMilitaryVictory,
+  dominantBloc,
   finalizeGame,
 } from '../src/engine/ending'
 import { createGame } from '../src/engine/state'
@@ -80,5 +81,15 @@ describe('endings', () => {
     expect(ended.log.some((entry) => entry.kind === 'ending')).toBe(true)
     expect(game.phase).toBe('orders')
     expect(game.ending).toBeNull()
+  })
+
+  it('ends the conventional war when a bloc controls a decisive number of regions', () => {
+    const game = createGame({ seed: 'ENDING' })
+    for (const region of Object.values(game.regions)) {
+      region.owner = 'union'
+    }
+
+    expect(dominantBloc(game)).toBe('union')
+    expect(computeEnding(game).id).toBe('strategic-defeat')
   })
 })

@@ -1,10 +1,11 @@
+import { PLAYABLE_BLOCS } from '../data/blocs'
 import type { GameState, RegionId } from '../engine/types'
+import { alignmentOf } from '../engine/diplomacy'
 import {
   blocName,
   ownerClass,
   regionCode,
   regionGroupLabel,
-  signed,
   stabilityLabel,
 } from '../ui/format'
 import { BlocEmblem, type Bloc } from './BlocEmblems'
@@ -53,6 +54,7 @@ export function RegionDossier({ game, regionId, onSelectRegion }: RegionDossierP
   }
 
   const owner = region.owner
+  const playerAlignment = alignmentOf(game, region.id, game.playerBloc)
 
   return (
     <section className="dossier">
@@ -102,12 +104,9 @@ export function RegionDossier({ game, regionId, onSelectRegion }: RegionDossierP
         <StatBar label="Food" value={region.food} tone="tone-sage" />
         <StatBar label="Infrastructure" value={region.infrastructure} tone="tone-amber" />
         <StatBar label="Stability" value={region.stability} tone="tone-sage" />
-        <StatBar
-          label="Alignment"
-          value={Math.abs(region.alignment)}
-          displayValue={signed(region.alignment)}
-          tone="tone-paper"
-        />
+        {owner === 'neutral' ? (
+          <StatBar label="Your alignment" value={playerAlignment} tone="tone-paper" />
+        ) : null}
       </div>
 
       <div className="dossier__garrison">
@@ -120,10 +119,21 @@ export function RegionDossier({ game, regionId, onSelectRegion }: RegionDossierP
           <strong>{region.fortification} / 6</strong>
         </div>
         <div>
-          <span>Alignment</span>
-          <strong>{region.alignment > 0 ? `+${region.alignment}` : region.alignment}</strong>
+          <span>{owner === 'neutral' ? 'Status' : 'Sovereign'}</span>
+          <strong>{owner === 'neutral' ? 'Neutral' : blocName(owner)}</strong>
         </div>
       </div>
+
+      {owner === 'neutral' ? (
+        <div className="dossier__influence">
+          {PLAYABLE_BLOCS.map((bloc) => (
+            <div key={bloc.id}>
+              <span>{bloc.shortName}</span>
+              <strong>{region.alignments[bloc.id as keyof typeof region.alignments]}</strong>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       <div className="dossier__adjacent">
         <p className="section-kicker">Borders</p>

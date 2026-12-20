@@ -12,6 +12,7 @@ import { EVENTS, EVENT_BY_ID } from '../data/events'
 import { clamp, cloneState, MAX_DOOMSDAY } from './state'
 import { pickOne } from './rng'
 import { finalizeGameInPlace } from './ending'
+import { addAlignmentInPlace, emptyAlignments } from './diplomacy'
 
 function applyBlocDelta(state: GameState, blocId: BlocId, delta: BlocDelta): void {
   const bloc = state.blocs[blocId]
@@ -85,7 +86,7 @@ function applyRegionEffect(state: GameState, effect: RegionEffect): void {
     region.food = Math.round(clamp(region.food + effect.food, 0, 100))
   }
   if (effect.alignment !== undefined) {
-    region.alignment = Math.round(clamp(region.alignment + effect.alignment, -100, 100))
+    addAlignmentInPlace(state, effect.regionId, state.playerBloc, effect.alignment)
   }
   if (effect.garrison !== undefined) {
     region.garrison = Math.max(0, region.garrison + effect.garrison)
@@ -95,6 +96,7 @@ function applyRegionEffect(state: GameState, effect: RegionEffect): void {
   }
   if (effect.owner !== undefined) {
     region.owner = effect.owner
+    region.alignments = emptyAlignments()
   }
 }
 

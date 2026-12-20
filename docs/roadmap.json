@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 18.63,
-    "remaining_mxn": 281.37,
-    "milestone_remaining_mxn": 231.37,
+    "spent_mxn": 20.37,
+    "remaining_mxn": 279.63,
+    "milestone_remaining_mxn": 229.63,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -152,7 +152,7 @@
       "id": "M3",
       "title": "Conventional war, diplomacy, AI",
       "cost_cap_mxn": 35,
-      "spent_mxn": 0,
+      "spent_mxn": 1.74,
       "status": "in_progress",
       "depends_on": ["M2"],
       "deliverables": [

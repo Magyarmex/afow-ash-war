@@ -1,4 +1,4 @@
-import type { GameState, SaveEnvelope } from './types'
+import type { GameState, RegionState, SaveEnvelope } from './types'
 import { GAME_VERSION } from './state'
 
 export const SAVE_FORMAT = 'afow-save'
@@ -69,18 +69,29 @@ function isRegionState(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (!isString(value.id) || !isString(value.owner)) return false
   if (!Array.isArray(value.adjacent) || !value.adjacent.every(isString)) return false
-  return hasNumbers(value, [
-    'population',
-    'industry',
-    'research',
-    'food',
-    'stability',
-    'infrastructure',
-    'strategicValue',
-    'garrison',
-    'fortification',
-    'alignment',
-  ])
+  if (
+    !hasNumbers(value, [
+      'population',
+      'industry',
+      'research',
+      'food',
+      'stability',
+      'infrastructure',
+      'strategicValue',
+      'garrison',
+      'fortification',
+    ])
+  ) {
+    return false
+  }
+  if (isRecord(value.alignments)) {
+    const alignments = value.alignments
+    return ['atlantic', 'union', 'shanghai'].every((blocId) =>
+      isNumber(alignments[blocId]),
+    )
+  }
+  // M2 saves stored a single player-facing alignment value.
+  return isNumber(value.alignment)
 }
 
 function isGameState(value: unknown): value is GameState {
@@ -174,6 +185,20 @@ export function deserializeSave(json: string): GameState {
   const state = parsed.state as GameState & { ordersThisTurn?: number }
   // M1 saves predate the per-turn order counter. Treat them as a fresh turn.
   if (state.ordersThisTurn === undefined) state.ordersThisTurn = 0
+  // M2 saves stored one player-facing alignment. M3 uses per-bloc influence.
+  for (const region of Object.values(state.regions)) {
+    const legacy = region as RegionState & { alignment?: number }
+    if (!legacy.alignments) {
+      legacy.alignments = { atlantic: 0, union: 0, shanghai: 0 }
+      if (typeof legacy.alignment === 'number') {
+        legacy.alignments[state.playerBloc] = Math.max(
+          0,
+          Math.min(100, Math.round(legacy.alignment)),
+        )
+      }
+    }
+    delete (legacy as unknown as { alignment?: number }).alignment
+  }
   return state
 }
 

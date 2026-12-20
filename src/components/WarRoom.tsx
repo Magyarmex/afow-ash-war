@@ -178,6 +178,11 @@ export function WarRoom({
           <small>+{economy.politicalIncome} / turn</small>
         </div>
         <div className="hud-stat">
+          <span>Conventional</span>
+          <strong>{player.conventional}</strong>
+          <small>field pool</small>
+        </div>
+        <div className="hud-stat">
           <span>Stability</span>
           <strong>{player.stability}%</strong>
           <small>{stabilityLabel(player.stability)}</small>

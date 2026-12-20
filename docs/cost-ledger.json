@@ -147,12 +147,28 @@
       "cost_mxn": 0.19,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M2 implementation measurement to the verified CI and live-build measurement. CI run 50588241597 passed; the live page references the same JS and CSS bundles as the local dist."
+    },
+    {
+      "id": "M3-conventional-war",
+      "milestone": "M3",
+      "date": "2026-12-20",
+      "description": "M3 conventional war, diplomacy, and AI: deploy and assault orders, seeded conventional combat with terrain and fortification defense, per-bloc neutral alignment and overture-driven region accession, AI deployment/assault/diplomacy selection, decisive-control ending, AI-vs-AI batch runner, save migration for M2 alignments, M3 HUD and dossier UI, 69 Vitest tests, 100-campaign batch, and browser QA through a full 30-turn campaign",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 309860,
+      "output_tokens": 56881,
+      "cached_input_tokens": 16253056,
+      "total_tokens": 16619797,
+      "cost_mxn": 1.74,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M2-verify measurement to the M3 implementation and browser-QA measurement. M3 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 18.63,
-  "remaining_mxn": 281.37,
-  "milestone_envelope_spent_mxn": 18.63,
-  "milestone_envelope_remaining_mxn": 231.37,
+  "total_spent_mxn": 20.37,
+  "remaining_mxn": 279.63,
+  "milestone_envelope_spent_mxn": 20.37,
+  "milestone_envelope_remaining_mxn": 229.63,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }
