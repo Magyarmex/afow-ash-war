@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M3 complete — live shell, deterministic engine, playable map/command interface, and conventional war/diplomacy/AI. M4 (strategic layer and collapse) is in progress.**
+**M0–M4 complete — live shell, deterministic engine, playable map/command interface, conventional war/diplomacy/AI, and strategic exchange/collapse. M5 (modes and scenarios) is in progress.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.

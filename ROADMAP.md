@@ -25,8 +25,8 @@
 | M1 | Engine core and data model | 25 | M0 | done |
 | M2 | Map and command interface | 30 | M1 | done |
 | M3 | Conventional war, diplomacy, AI | 35 | M2 | done |
-| M4 | Strategic layer and collapse | 35 | M3 | in_progress |
-| M5 | Modes and scenarios | 20 | M4 | pending |
+| M4 | Strategic layer and collapse | 35 | M3 | done |
+| M5 | Modes and scenarios | 20 | M4 | in_progress |
 | M6 | Encyclopedia | 30 | M4 | pending |
 | M7 | WMD laboratory | 15 | M6 | pending |
 | M8 | Art, audio, polish, onboarding | 20 | M5, M7 | pending |

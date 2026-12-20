@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 21.45,
-    "remaining_mxn": 278.55,
-    "milestone_remaining_mxn": 228.55,
+    "spent_mxn": 21.55,
+    "remaining_mxn": 278.45,
+    "milestone_remaining_mxn": 228.45,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M4",
+  "current_milestone": "M5",
   "gates": [
     {
       "id": "G0",
@@ -171,8 +171,8 @@
       "id": "M4",
       "title": "Strategic layer and collapse",
       "cost_cap_mxn": 35,
-      "spent_mxn": 0.9,
-      "status": "in_progress",
+      "spent_mxn": 1,
+      "status": "done",
       "depends_on": ["M3"],
       "gate_after": "G1",
       "deliverables": [
@@ -192,7 +192,7 @@
       "title": "Modes and scenarios",
       "cost_cap_mxn": 20,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M4"],
       "deliverables": [
         "Historical Campaign, Alternate History, Sandbox, Observer, Age of Ashes epilogue",
