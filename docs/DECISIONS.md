@@ -1,0 +1,24 @@
+# Decisions
+
+Decisions recorded here are settled. Agents should not re-litigate them unless the owner changes them.
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-001 | Slogan: **Win the war. Keep the world.** | Captures the central distinction between military victory and civilization survival. |
+| D-002 | Political frame: alternate 1983. Technological frame: 2076–2096 hard sci-fi, unevenly distributed. Visual frame: a 1983 command archive. | The owner's direction: retrofuturistic hard sci-fi 50–70 years after 2026, viewed through a 1983 archive. The 1983 frame is not a hardware level. |
+| D-003 | Total budget: **300 MXN**. Milestones: 250 MXN. Reserve: 50 MXN. | The owner's funding. Cost is the clock; no human timelines. |
+| D-004 | Primary model: DeepSeek V4.1 Flash 1214. GPT-6.3 Astra only at G1 and G3, cap 25 MXN per review. | Cost discipline. GPT-6.3 Astra is the expensive line. |
+| D-005 | Single-player 1.0. Multiplayer, accounts, and backend are out of scope. | The plan's 1.0 scope; static GitHub Pages. |
+| D-006 | No paid assets, custom domain, or paid services. Original procedural art, open fonts, `github.io` URL. | Budget and originality. |
+| D-007 | 30 weekly turns; 3 playable blocs; ~48 regions; ~36 techs; ~18 events; 50–60 codex entries; 5 modes; 5-slot lab. | The recommended 1.0 scope in `PLAN.md`. |
+| D-008 | Pure TypeScript engine in `src/engine`; React UI; SVG map; localStorage saves. | Testable simulation, static deployment, no backend. |
+| D-009 | No real weapon specifications, no real bio/chem design, no real targeting data. All systems fictional and abstract. | Safety and the source document's fiction. |
+| D-010 | Original bloc emblems and system names. No real flags, insignia, or current-day weapon names for 2076 systems. | Originality and legal caution. |
+| D-011 | The title screen uses a paper Doomsday Clock dossier at 11:57 as its hero element. | The Clock is the game's signature motif; paper archive + 2076 hardware. |
+| D-012 | The codex classifies entries as Historical, Historically inspired, or Original AFOW. | Keeps the world's history legible and prevents fictional systems from being presented as real. |
+| D-013 | GitHub Pages deploys from `main` via GitHub Actions. | Static hosting, no server. |
+| D-014 | The repository is public; the original source docx is not included. | The plan and assessment summarize the source; the raw draft is the owner's unpublished material. |
+
+## Open questions
+
+- None blocking M0. The next design questions (exact region list, event set, ending thresholds) are for M1–M4 and should be resolved in favor of the plan.

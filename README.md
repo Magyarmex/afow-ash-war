@@ -1,0 +1,55 @@
+# AFOW: The Ash War
+
+> **Win the war. Keep the world.**
+
+A single-player browser strategy game and interactive military encyclopedia set in an alternate 1983, fought with late-twenty-first-century hardware. The player commands one of three blocs through the seven-month Ash War, balancing military victory against the survival of the systems that sustain an advanced civilization.
+
+The visual language is a **1983 command archive looking at 2076–2096 technology**: paper dossiers, CRT terminals, analog instruments, and hard-sci-fi systems. The technology is not 1980s hardware. The archive is.
+
+## Status
+
+**M0 — Foundation, documentation, and live shell.**
+
+- Repository scaffold: Vite + React + TypeScript.
+- Live target: <https://magyarmex.github.io/afow-ash-war/>.
+- Budget: **300 MXN total**. The project is measured in cost, not human timelines.
+- Primary build agent: DeepSeek V4.1 Flash 1214. Minimal oversight: GPT-6.3 Astra and the project owner.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+The production build is a static site; GitHub Pages serves it from the `dist` artifact.
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [PLAN.md](PLAN.md) | Game identity, 1.0 scope, design, content, architecture, art direction, testing, risks, and definition of done |
+| [ROADMAP.md](ROADMAP.md) | Cost-based milestones, acceptance criteria, gates, and budget rules |
+| [AGENTS.md](AGENTS.md) | Operating contract for the DeepSeek agent workflow |
+| [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) | The executable agent loop: select, build, verify, measure, commit |
+| [docs/COST_MODEL.md](docs/COST_MODEL.md) | Token rates, MXN budget, measurement method, and stop rules |
+| [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md) | The 1983 archive / 2076 hardware visual system |
+| [docs/TECH_TIMELINE.md](docs/TECH_TIMELINE.md) | What "2076–2096 hard sci-fi" means for the setting and content |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions already made, so agents do not re-litigate them |
+| [docs/ASSESSMENT.md](docs/ASSESSMENT.md) | Scale, cost, and revenue background |
+| [STATUS.md](STATUS.md) | Current milestone, budget, and next action |
+| [docs/roadmap.json](docs/roadmap.json) | Machine-readable roadmap state |
+| [docs/cost-ledger.json](docs/cost-ledger.json) | Measured cost ledger |
+
+## Cost measurement
+
+```bash
+node scripts/cost-report.mjs
+```
+
+The script reads the current DSH session log and reports token usage and cost at the current DeepSeek rates. See [docs/COST_MODEL.md](docs/COST_MODEL.md).
+
+## Ownership
+
+All original AFOW content, including the setting, names, text, art, and code, is © 2026 Magyarmex. No license is granted yet. Third-party dependencies retain their own licenses.

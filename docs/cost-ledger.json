@@ -1,0 +1,46 @@
+{
+  "currency": "MXN",
+  "budget_total_mxn": 300,
+  "reserve_mxn": 50,
+  "milestone_envelope_mxn": 250,
+  "entries": [
+    {
+      "id": "P0-planning",
+      "milestone": "M0",
+      "date": "2026-12-19",
+      "description": "Concept review, scale and cost analysis, plan, repo scaffold, documentation, and title screen foundation",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 479875,
+      "output_tokens": 250715,
+      "cached_input_tokens": 16977152,
+      "total_tokens": 17707742,
+      "cost_mxn": 3.12,
+      "source": "scripts/cost-report.mjs",
+      "note": "Measured at the time of recording; the session continues and the final M0 cost will be higher."
+    },
+    {
+      "id": "M0-foundation",
+      "milestone": "M0",
+      "date": "2026-12-19",
+      "description": "M0 foundation: Vite scaffold, repository documentation, roadmap, agent workflow, cost report, title screen, and Pages workflow",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 126075,
+      "output_tokens": 63162,
+      "cached_input_tokens": 10101504,
+      "total_tokens": 10290741,
+      "cost_mxn": 1.11,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the P0-planning measurement to the pre-commit M0 measurement."
+    }
+  ],
+  "total_spent_mxn": 4.23,
+  "remaining_mxn": 295.77,
+  "milestone_envelope_spent_mxn": 4.23,
+  "milestone_envelope_remaining_mxn": 245.77,
+  "reserve_spent_mxn": 0,
+  "reserve_remaining_mxn": 50
+}

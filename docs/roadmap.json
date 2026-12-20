@@ -1,0 +1,282 @@
+{
+  "project": "AFOW: The Ash War",
+  "version": "1.0.0",
+  "updated": "2026-12-19",
+  "budget": {
+    "currency": "MXN",
+    "total_mxn": 300,
+    "milestone_envelope_mxn": 250,
+    "reserve_mxn": 50,
+    "spent_mxn": 4.23,
+    "remaining_mxn": 295.77,
+    "milestone_remaining_mxn": 245.77,
+    "reserve_remaining_mxn": 50
+  },
+  "pricing": {
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "primary_provider": "DeepInfra",
+    "input_usd_per_million": 0.098,
+    "output_usd_per_million": 0.294,
+    "cached_input_usd_per_million": 0.003,
+    "mxn_per_usd": 18.18,
+    "review_model": "GPT-6.3 Astra",
+    "review_input_usd_per_million": 8.0,
+    "review_cached_input_usd_per_million": 0.4,
+    "review_output_usd_per_million": 40.0,
+    "prices_checked": "2026-12-19",
+    "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
+  },
+  "current_milestone": "M0",
+  "gates": [
+    {
+      "id": "G0",
+      "after": "M0",
+      "name": "Foundation and live shell",
+      "review": "agent self-check",
+      "evidence": [
+        "npm run build passes",
+        "GitHub Actions is green",
+        "live URL loads the title screen",
+        "cost ledger has a measured entry"
+      ]
+    },
+    {
+      "id": "G1",
+      "after": "M4",
+      "name": "Playable vertical slice",
+      "review": "GPT-6.3 Astra (cap 25 MXN) + owner",
+      "evidence": [
+        "full 30-turn campaign is playable",
+        "conventional and strategic layers work",
+        "collapse and endings work",
+        "tests pass"
+      ]
+    },
+    {
+      "id": "G2",
+      "after": "M7",
+      "name": "Content complete",
+      "review": "agent self-check + owner spot check",
+      "evidence": [
+        "50-60 codex entries are browsable and linked",
+        "lab projects can be created and used in sandbox",
+        "all modes start and end"
+      ]
+    },
+    {
+      "id": "G3",
+      "after": "M9",
+      "name": "Release candidate",
+      "review": "GPT-6.3 Astra (cap 25 MXN) + owner",
+      "evidence": [
+        "100 AI-vs-AI runs complete",
+        "full human playthrough reaches an ending",
+        "live site loads the final build",
+        "release notes and disclaimers are present"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Foundation, docs, live shell",
+      "cost_cap_mxn": 15,
+      "spent_mxn": 4.23,
+      "status": "in_progress",
+      "depends_on": [],
+      "gate_after": "G0",
+      "deliverables": [
+        "Vite + React + TypeScript scaffold",
+        "PLAN.md, ROADMAP.md, AGENTS.md, STATUS.md, docs/*",
+        "docs/roadmap.json and docs/cost-ledger.json",
+        "scripts/cost-report.mjs",
+        "title screen in the 1983 archive / 2076 hardware style",
+        "GitHub Actions Pages workflow",
+        "first push to Magyarmex/afow-ash-war"
+      ],
+      "acceptance": [
+        "npm run build passes",
+        "the live URL loads the title screen",
+        "CI is green",
+        "the cost ledger has a measured entry",
+        "roadmap and status agree"
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "Engine core and data model",
+      "cost_cap_mxn": 25,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M0"],
+      "deliverables": [
+        "pure TypeScript engine in src/engine: state, rng, economy, research, turn, save",
+        "data schemas for 3 blocs, 48 regions, ~36 techs, ~18 events",
+        "seeded RNG and deterministic 30-turn headless run",
+        "versioned localStorage save/load with export/import",
+        "Vitest tests and a headless simulation script",
+        "content validation for IDs and references"
+      ],
+      "acceptance": [
+        "npm run build and npm test pass",
+        "a seeded 30-turn headless run completes",
+        "save/load round-trips the same state",
+        "content validation passes"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Map and command interface",
+      "cost_cap_mxn": 30,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M1"],
+      "deliverables": [
+        "SVG world map with 48 clickable regions",
+        "HUD: turn, bloc, industry, research, political capital, Doomsday Clock",
+        "region dossier, order panel, end-turn flow",
+        "mode select and setup skeleton",
+        "title-to-game navigation"
+      ],
+      "acceptance": [
+        "the first five turns are playable against the AI",
+        "region selection, orders, and end turn work",
+        "no console errors; build passes"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Conventional war, diplomacy, AI",
+      "cost_cap_mxn": 35,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M2"],
+      "deliverables": [
+        "conventional unit pools, deployment, combat, fortification",
+        "neutral alignment and diplomacy",
+        "AI order selection",
+        "event system, win/lose conditions, full 30-turn campaign loop"
+      ],
+      "acceptance": [
+        "a full 30-turn campaign can be played to an ending",
+        "AI-vs-AI batches complete without crashes",
+        "tests cover combat, diplomacy, and turn resolution"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Strategic layer and collapse",
+      "cost_cap_mxn": 35,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M3"],
+      "gate_after": "G1",
+      "deliverables": [
+        "strategic warheads, delivery, interception, orbital and defence systems",
+        "Doomsday Clock, war exhaustion, nuclear-winter effects",
+        "six collapse indicators; three civilization outcomes; epilogues",
+        "end report"
+      ],
+      "acceptance": [
+        "a nuclear exchange can trigger collapse and the midnight ending",
+        "the end report distinguishes victory from survival",
+        "tests cover escalation and collapse thresholds"
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "Modes and scenarios",
+      "cost_cap_mxn": 20,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M4"],
+      "deliverables": [
+        "Historical Campaign, Alternate History, Sandbox, Observer, Age of Ashes epilogue",
+        "setup screens and mode-specific defaults",
+        "observer auto-run and sandbox overrides"
+      ],
+      "acceptance": [
+        "every mode starts and reaches an end state",
+        "observer runs without player input",
+        "sandbox overrides apply and are reported"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Encyclopedia",
+      "cost_cap_mxn": 30,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M4"],
+      "deliverables": [
+        "50-60 entries, 12k-18k words, 8 sections",
+        "search, filters, cross-links, dossier art, classification labels",
+        "Historical / Historically inspired / Original AFOW taxonomy"
+      ],
+      "acceptance": [
+        "every entry is browsable and searchable",
+        "cross-links resolve; content validation passes",
+        "the codex works at desktop and narrow widths"
+      ]
+    },
+    {
+      "id": "M7",
+      "title": "WMD laboratory",
+      "cost_cap_mxn": 15,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M6"],
+      "gate_after": "G2",
+      "deliverables": [
+        "fictional modular laboratory: 5 slots, 3-4 options per slot",
+        "6-8 presets; custom projects; save, copy, sandbox integration",
+        "abstract game stats only; disclaimers"
+      ],
+      "acceptance": [
+        "a custom project can be created, saved, copied, and used in sandbox",
+        "no real technical specifications or actionable design data",
+        "presets and disclaimers are visible"
+      ]
+    },
+    {
+      "id": "M8",
+      "title": "Art, audio, polish, onboarding",
+      "cost_cap_mxn": 20,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M5", "M7"],
+      "deliverables": [
+        "visual pass: map, dossier cards, emblems, transitions",
+        "tutorial/help, keyboard navigation, reduced motion, contrast",
+        "minimal synthesized audio, off by default",
+        "1280x720 and 1920x1080 layout checks"
+      ],
+      "acceptance": [
+        "the interface is cohesive and usable by keyboard",
+        "reduced-motion mode works",
+        "the game is playable at both target resolutions"
+      ]
+    },
+    {
+      "id": "M9",
+      "title": "Balance, QA, release",
+      "cost_cap_mxn": 25,
+      "spent_mxn": 0,
+      "status": "pending",
+      "depends_on": ["M8"],
+      "gate_after": "G3",
+      "deliverables": [
+        "100 AI-vs-AI batch runs; balance fixes",
+        "full human playthrough and bug fixes",
+        "save compatibility checks and performance pass",
+        "final deploy, release notes, live verification"
+      ],
+      "acceptance": [
+        "100 AI-vs-AI runs complete without crashes",
+        "a full human campaign reaches an ending",
+        "the live site loads the final build",
+        "release notes and disclaimers are present"
+      ]
+    }
+  ]
+}

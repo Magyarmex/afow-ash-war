@@ -1,0 +1,54 @@
+:root {
+  --ink: #0d0f0d;
+  --ink-2: #151815;
+  --paper: #e7dfc8;
+  --paper-2: #d6ccb2;
+  --amber: #d49a3a;
+  --red: #b43b2c;
+  --red-deep: #7e241d;
+  --sage: #7f9384;
+  --blue: #4e6e8e;
+  --gold: #b88a3d;
+  --line: rgba(231, 223, 200, 0.18);
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --serif: 'Spectral', Georgia, 'Times New Roman', serif;
+
+  font-family: var(--serif);
+  color: var(--paper);
+  background: var(--ink);
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button {
+  font: inherit;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
