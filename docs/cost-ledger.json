@@ -179,12 +179,28 @@
       "cost_mxn": 0.18,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M3 implementation measurement to the verified CI and live-build measurement. CI run 50589736150 passed, including the 100-campaign batch; the live page references the same JS and CSS bundles as the local dist."
+    },
+    {
+      "id": "M4-strategic-layer",
+      "milestone": "M4",
+      "date": "2026-12-20",
+      "description": "M4 strategic layer and collapse: strategic-strike order with warhead and political costs, defence/orbital/fortification interception, region and indicator damage, nuclear winter, Doomsday Clock and war-exhaustion pressure, civilization outcomes and epilogues, midnight as collapse, ending-report fields, M3 ending-save migration, strategic HUD/dossier/order UI, 78 Vitest tests, 100-campaign AI batch, and browser QA of a strategic strike, nuclear-winter warning, midnight ending report, and mobile layout",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 145520,
+      "output_tokens": 35452,
+      "cached_input_tokens": 8276352,
+      "total_tokens": 8457324,
+      "cost_mxn": 0.90,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M3-verify measurement to the M4 implementation and browser-QA measurement. M4 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 20.55,
-  "remaining_mxn": 279.45,
-  "milestone_envelope_spent_mxn": 20.55,
-  "milestone_envelope_remaining_mxn": 229.45,
+  "total_spent_mxn": 21.45,
+  "remaining_mxn": 278.55,
+  "milestone_envelope_spent_mxn": 21.45,
+  "milestone_envelope_remaining_mxn": 228.55,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

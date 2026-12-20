@@ -8,6 +8,12 @@ interface EndingModalProps {
   onNewOperation: () => void
 }
 
+const OUTCOME_LABELS = {
+  resilient: 'Resilient',
+  fractured: 'Fractured',
+  collapsed: 'Collapsed',
+} as const
+
 export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps) {
   const ending = game.ending
   if (!ending) return null
@@ -31,6 +37,10 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
           </div>
         </div>
       </div>
+      <p className="ending-outcome">
+        Civilization outcome: <strong>{OUTCOME_LABELS[ending.civilizationOutcome]}</strong>
+      </p>
+      <p className="ending-epilogue">{ending.epilogue}</p>
       <dl className="ending-facts">
         <div>
           <dt>Final turn</dt>
@@ -47,6 +57,10 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
         <div>
           <dt>Played as</dt>
           <dd>{blocName(game.playerBloc)}</dd>
+        </div>
+        <div>
+          <dt>War exhaustion</dt>
+          <dd>{game.clock.warExhaustion}%</dd>
         </div>
       </dl>
       <div className="modal__actions">

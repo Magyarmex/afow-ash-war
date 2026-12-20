@@ -14,6 +14,7 @@ import {
 } from '../src/engine/save'
 import { startResearch } from '../src/engine/research'
 import { createGame } from '../src/engine/state'
+import { finalizeGame } from '../src/engine/ending'
 
 class MemoryStorage implements SaveStorage {
   private readonly data = new Map<string, string>()
@@ -81,6 +82,22 @@ describe('save/load', () => {
       shanghai: 0,
     })
     expect('alignment' in loaded.regions.caribbean).toBe(false)
+  })
+
+  it('normalizes an M3 ending without a civilization outcome or epilogue', () => {
+    const ended = finalizeGame(createGame({ seed: 'SAVE' }))
+    const envelope = JSON.parse(
+      serializeSave(ended, '2026-12-19T00:00:00.000Z'),
+    ) as Record<string, unknown>
+    const state = envelope.state as {
+      ending: Record<string, unknown>
+    }
+    delete state.ending.civilizationOutcome
+    delete state.ending.epilogue
+
+    const loaded = deserializeSave(JSON.stringify(envelope))
+    expect(loaded.ending?.civilizationOutcome).toBeDefined()
+    expect(loaded.ending?.epilogue.length).toBeGreaterThan(0)
   })
 
   it('rejects malformed, unsupported, and incomplete saves', () => {

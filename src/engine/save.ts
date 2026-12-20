@@ -1,4 +1,5 @@
 import type { GameState, RegionState, SaveEnvelope } from './types'
+import { CIVILIZATION_EPILOGUES, civilizationOutcome } from './collapse'
 import { GAME_VERSION } from './state'
 
 export const SAVE_FORMAT = 'afow-save'
@@ -198,6 +199,18 @@ export function deserializeSave(json: string): GameState {
       }
     }
     delete (legacy as unknown as { alignment?: number }).alignment
+  }
+  // M3 endings predate civilization outcomes and epilogues.
+  if (state.ending) {
+    if (!state.ending.civilizationOutcome) {
+      state.ending.civilizationOutcome =
+        state.ending.id === 'midnight'
+          ? 'collapsed'
+          : civilizationOutcome(state.ending.civilizationSurvival)
+    }
+    if (!state.ending.epilogue) {
+      state.ending.epilogue = CIVILIZATION_EPILOGUES[state.ending.civilizationOutcome]
+    }
   }
   return state
 }

@@ -22,6 +22,7 @@ export type OrderType =
   | 'garrison'
   | 'deploy'
   | 'assault'
+  | 'strategic-strike'
   | 'diplomatic-overture'
 
 export type GameEndingId =
@@ -49,6 +50,7 @@ export type RegionGroup =
 export type Terrain = 'plains' | 'coastal' | 'mountain' | 'desert' | 'arctic' | 'urban'
 
 export type AlignmentMap = Record<PlayableBlocId, number>
+export type CivilizationOutcome = 'resilient' | 'fractured' | 'collapsed'
 
 export type CodexClassification = 'Historical' | 'Historically inspired' | 'Original AFOW'
 export type CodexCategory = 'technology' | 'event' | 'bloc' | 'region' | 'concept' | 'system'
@@ -285,7 +287,9 @@ export interface OrderDefinition {
   effect: string
   /** Political capital spent when the order is issued. */
   cost: number
-  target: 'owned' | 'neutral'
+  /** Strategic warheads consumed by the order, when applicable. */
+  warheads?: number
+  target: 'owned' | 'neutral' | 'rival'
 }
 
 export interface OrderCheck {
@@ -300,6 +304,8 @@ export interface Ending {
   militaryVictory: number
   /** 0–100. The average of the six civilization indicators. */
   civilizationSurvival: number
+  civilizationOutcome: CivilizationOutcome
+  epilogue: string
   summary: string
 }
 

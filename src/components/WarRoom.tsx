@@ -183,6 +183,11 @@ export function WarRoom({
           <small>field pool</small>
         </div>
         <div className="hud-stat">
+          <span>Strategic</span>
+          <strong>{player.strategic}</strong>
+          <small>warheads</small>
+        </div>
+        <div className="hud-stat">
           <span>Stability</span>
           <strong>{player.stability}%</strong>
           <small>{stabilityLabel(player.stability)}</small>
@@ -213,6 +218,12 @@ export function WarRoom({
       {saveError || actionError ? (
         <p className="game-alert" role="alert">
           {actionError ?? `Autosave failed: ${saveError}`}
+        </p>
+      ) : null}
+      {game.flags['nuclear-winter'] ? (
+        <p className="game-alert game-alert--warning" role="status">
+          Nuclear winter is underway. Food, medicine, and power are draining every turn while the
+          Doomsday Clock keeps moving.
         </p>
       ) : null}
 

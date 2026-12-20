@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 20.55,
-    "remaining_mxn": 279.45,
-    "milestone_remaining_mxn": 229.45,
+    "spent_mxn": 21.45,
+    "remaining_mxn": 278.55,
+    "milestone_remaining_mxn": 228.55,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -171,7 +171,7 @@
       "id": "M4",
       "title": "Strategic layer and collapse",
       "cost_cap_mxn": 35,
-      "spent_mxn": 0,
+      "spent_mxn": 0.9,
       "status": "in_progress",
       "depends_on": ["M3"],
       "gate_after": "G1",

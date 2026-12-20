@@ -6,6 +6,7 @@ import { selectEvent } from './events'
 import { dominantBloc, finalizeGameInPlace } from './ending'
 import { cloneState } from './state'
 import { resolveAiOrders } from './orders'
+import { applyGlobalPressureInPlace } from './collapse'
 
 const PLAYABLE_IDS = BLOCS.filter((bloc) => bloc.playable).map(
   (bloc) => bloc.id as PlayableBlocId,
@@ -25,6 +26,7 @@ export function endTurn(state: GameState): GameState {
 
   let current = cloneState(state)
   current = resolveAiOrders(current)
+  if (current.phase === 'ended') return current
   if (dominantBloc(current)) return finalizeGameInPlace(current)
   const reports = applyEconomyInPlace(current)
 
@@ -42,6 +44,8 @@ export function endTurn(state: GameState): GameState {
   for (const blocId of aiBlocs) {
     current = autoStartResearch(current, blocId)
   }
+
+  applyGlobalPressureInPlace(current)
 
   if (current.clock.doomsday <= 0) {
     return finalizeGameInPlace(current)

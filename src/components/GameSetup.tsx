@@ -224,6 +224,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
             <ol>
               <li>Select a region and issue up to two orders per turn.</li>
               <li>Deploy from the conventional pool, then assault adjacent rivals.</li>
+              <li>Spend strategic warheads carefully; every strike moves the Doomsday Clock.</li>
               <li>Choose a research project so the bureau is never idle.</li>
               <li>Adjust industrial allocation when the war shifts.</li>
               <li>End the turn; resolve any event that arrives.</li>

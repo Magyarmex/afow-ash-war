@@ -21,6 +21,12 @@ import {
   OVERTURE_ALIGNMENT_GAIN,
   addAlignmentInPlace,
 } from './diplomacy'
+import {
+  STRATEGIC_STRIKE_POLITICAL_COST,
+  STRATEGIC_STRIKE_WARHEADS,
+  resolveStrategicStrikeInPlace,
+} from './strategic'
+import { finalizeGameInPlace } from './ending'
 
 export const MAX_ORDERS_PER_TURN = 2
 export const MAX_FORTIFICATION = 6
@@ -82,6 +88,15 @@ export const ORDERS: OrderDefinition[] = [
     effect: `Commit 1 garrison; requires ${ASSAULT_MIN_GARRISON} garrison; capture on success`,
     cost: 4,
     target: 'owned',
+  },
+  {
+    id: 'strategic-strike',
+    name: 'Strategic strike',
+    description: 'Launch a strategic warhead against a rival region.',
+    effect: `Consume ${STRATEGIC_STRIKE_WARHEADS} warheads; interception uses defence and orbital layers; advances the Doomsday Clock`,
+    cost: STRATEGIC_STRIKE_POLITICAL_COST,
+    warheads: STRATEGIC_STRIKE_WARHEADS,
+    target: 'rival',
   },
 ]
 
@@ -159,8 +174,20 @@ export function canIssueOrder(
   if (order.target === 'neutral' && region.owner !== 'neutral') {
     return { ok: false, reason: 'Diplomatic overtures target neutral regions only.' }
   }
+  if (
+    order.target === 'rival' &&
+    (region.owner === 'neutral' || region.owner === blocId)
+  ) {
+    return { ok: false, reason: 'Strategic strikes target rival blocs only.' }
+  }
   if (bloc.political < order.cost) {
     return { ok: false, reason: `Not enough political capital (${order.cost} required).` }
+  }
+  if (order.warheads !== undefined && bloc.strategic < order.warheads) {
+    return {
+      ok: false,
+      reason: `Not enough strategic warheads (${order.warheads} required).`,
+    }
   }
 
   const attackerId = blocId as PlayableBlocId
@@ -212,6 +239,8 @@ export function canIssueOrder(
         return { ok: false, reason: 'This region is already fully aligned.' }
       }
       break
+    case 'strategic-strike':
+      break
   }
 
   return { ok: true }
@@ -233,6 +262,9 @@ export function applyOrder(
   const bloc = next.blocs[blocId]
   const region = next.regions[regionId]
   bloc.political -= order.cost
+  if (order.warheads !== undefined) {
+    bloc.strategic = Math.max(0, bloc.strategic - order.warheads)
+  }
 
   switch (orderType) {
     case 'fortify':
@@ -260,6 +292,9 @@ export function applyOrder(
     case 'diplomatic-overture':
       addAlignmentInPlace(next, regionId, attackerId, OVERTURE_ALIGNMENT_GAIN)
       break
+    case 'strategic-strike':
+      resolveStrategicStrikeInPlace(next, attackerId, regionId)
+      break
   }
 
   if (blocId === next.playerBloc) {
@@ -272,6 +307,10 @@ export function applyOrder(
     bloc: blocId,
     message: `${BLOC_BY_ID[blocId].shortName} issued ${order.name} in ${region.name}.`,
   })
+
+  if (next.clock.doomsday <= 0) {
+    return finalizeGameInPlace(next)
+  }
 
   return next
 }
@@ -365,6 +404,20 @@ function sortOwned(
             a.id.localeCompare(b.id),
         )
         .map((region) => region.id)
+    case 'strategic-strike':
+      return Object.values(state.regions)
+        .filter(
+          (region) =>
+            region.owner !== 'neutral' &&
+            region.owner !== blocId,
+        )
+        .sort(
+          (a, b) =>
+            b.strategicValue - a.strategicValue ||
+            b.industry - a.industry ||
+            a.id.localeCompare(b.id),
+        )
+        .map((region) => region.id)
   }
 }
 
@@ -385,6 +438,13 @@ export function resolveAiOrders(
     const priorities = [...AI_PRIORITY[blocId]]
     // Every third turn the AI turns from the front to the conference table.
     if (next.turn % 3 === 0) priorities.unshift('diplomatic-overture')
+    // Strategic weapons are reserved for a mature or already-nuclear crisis.
+    if (
+      next.flags['nuclear-exchange'] ||
+      (next.turn >= 24 && next.clock.escalation >= 85)
+    ) {
+      priorities.unshift('strategic-strike')
+    }
 
     for (const orderType of priorities) {
       const regionId = sortOwned(next, blocId, orderType)[0]

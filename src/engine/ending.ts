@@ -1,6 +1,7 @@
 import type { Ending, GameEndingId, GameState, PlayableBlocId } from './types'
 import { BLOCS } from '../data/blocs'
 import { clamp, cloneState, computeCivilizationIndex, militaryPower } from './state'
+import { CIVILIZATION_EPILOGUES, civilizationOutcome } from './collapse'
 
 const PLAYABLE_BLOCS = BLOCS.filter((bloc) => bloc.playable).map((bloc) => bloc.id)
 
@@ -57,7 +58,18 @@ export function computeEnding(state: GameState): Ending {
     summary = 'No bloc won, and the peace is thinner than it looks. The indicators show how much was lost.'
   }
 
-  return { id, title, militaryVictory, civilizationSurvival, summary }
+  // Midnight is a civilizational outcome as well as a clock reading.
+  const outcome = id === 'midnight' ? 'collapsed' : civilizationOutcome(civilizationSurvival)
+
+  return {
+    id,
+    title,
+    militaryVictory,
+    civilizationSurvival,
+    civilizationOutcome: outcome,
+    epilogue: CIVILIZATION_EPILOGUES[outcome],
+    summary,
+  }
 }
 
 export function finalizeGameInPlace(state: GameState): GameState {

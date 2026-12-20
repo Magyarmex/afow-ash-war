@@ -16,6 +16,7 @@
 - M1 engine core and data model: deterministic RNG, state, economy, research, events, turn loop, endings, save/load, 48 regions, 36 technologies, 18 events, 58 codex entries, 43 Vitest tests, and a seeded 30-turn headless run. CI run `50577593420` passed; the live shell was checked after deployment.
 - M2 map and command interface: 48-region interactive SVG world map, setup and title-to-game navigation, war-room HUD with turn/bloc/industry/research/political/stability/Doomsday Clock, region dossier, five regional orders with two slots per turn and deterministic AI orders, research and allocation modals, event/ending modals, field log, autosave/continue, and responsive styling. 56 Vitest tests pass; build and lint pass; content validation and the 30-turn headless run pass. Browser QA played turns 1–5 through the UI against AI orders, resolved events, selected a neutral region for a diplomatic overture, started research, applied an allocation, reloaded and continued the save, and found no console errors at desktop and mobile widths. CI run `50588241597` passed; the live page was checked after deployment and matches the local M2 bundles.
 - M3 conventional war, diplomacy, AI: conventional field pool and deployment into region garrisons; seeded assault combat against the weakest adjacent rival with terrain, fortification, and defence modifiers; per-bloc neutral alignment and threshold accession through diplomatic overtures; AI selection across assault, deploy, diplomacy, and development orders; decisive-control ending; AI-vs-AI batch runner; M2 save migration for per-bloc alignments; HUD field-pool readout and neutral influence dossier. 69 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA loaded a migrated M2 save, deployed and assaulted from Rhine, captured Danubia, used a fresh turn for deploy-plus-assault, inspected neutral influence, played a full 30-turn campaign through the UI to the ending modal, and found no console errors at desktop and mobile widths. CI run `50589736150` passed, including the batch; the live page was checked after deployment and matches the local M3 bundles.
+- M4 implementation (verification pending): strategic-strike order with political and warhead costs; interception from defence, orbital, and fortification layers; region and indicator damage; nuclear winter and war-exhaustion pressure on the Doomsday Clock; six-indicator civilization outcomes and epilogues; midnight treated as a collapse; end-report outcome, epilogue, and exhaustion fields; M3 ending-save migration; strategic HUD/order/dossier UI and nuclear-winter warning. 78 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA issued a strategic strike against Danubia, saw the nuclear-winter warning, triggered and inspected the midnight ending report with a collapsed outcome, and checked desktop and mobile layouts with no console errors.
 
 ## Measured cost
 
@@ -24,17 +25,18 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 20.55 MXN |
-| Remaining | 279.45 MXN |
+| Measured spend so far | 21.45 MXN |
+| Remaining | 278.55 MXN |
 | M2 spend | 8.44 MXN |
 | M3 spend | 1.92 MXN |
+| M4 spend so far | 0.90 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 20.55 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, and the M3 implementation, browser QA, and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 21.45 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, and the M4 implementation and browser QA at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Build M4: strategic warheads, delivery and interception, orbital and defence systems, Doomsday Clock and war-exhaustion effects, the six collapse indicators, civilization outcomes and epilogues, and the end report.
+Commit and push the M4 implementation, wait for CI, verify the live build, then record the verification cost and mark M4 done. M5 (interactive encyclopedia and field archive) is next.
 
 ## Blockers
 

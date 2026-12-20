@@ -342,7 +342,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0–M3 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, and conventional combat, diplomacy, and AI campaigns work. The next step is M4: the strategic layer and collapse. The measured spend through M3 verification is **20.55 MXN**; see `docs/cost-ledger.json`.
+M0–M3 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, and conventional combat, diplomacy, and AI campaigns work. M4 (the strategic layer and collapse) is implemented and awaiting verification. The measured spend through M4 implementation is **21.45 MXN**; see `docs/cost-ledger.json`.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

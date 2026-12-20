@@ -58,6 +58,14 @@ function OrderIcon({ type }: { type: OrderType }) {
           <path d="M4 20 10 14" />
         </svg>
       )
+    case 'strategic-strike':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="2.2" />
+          <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
+        </svg>
+      )
     case 'diplomatic-overture':
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -107,7 +115,7 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
       {region ? (
         <p className="orders__target">
           Target: <strong>{region.name}</strong> · {blocShortName(region.owner)} ·{' '}
-          {player.political} political available
+          {player.political} political · {player.strategic} warheads
         </p>
       ) : (
         <p className="orders__target">Select a region on the map table to open its order sheet.</p>
@@ -134,6 +142,7 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
                 <div className="order-row__meta">
                   <span>{order.effect}</span>
                   <span>{order.cost} political</span>
+                  {order.warheads ? <span>{order.warheads} warheads</span> : null}
                   {order.id === 'assault' && assaultTarget ? (
                     <span>Target: {game.regions[assaultTarget]?.name}</span>
                   ) : null}
