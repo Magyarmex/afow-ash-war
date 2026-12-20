@@ -99,12 +99,28 @@
       "cost_mxn": 3.75,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M0-visual-verify measurement to the pre-commit M1 measurement. M1 remains in_progress at recording; commit, push, CI, and live verification are pending."
+    },
+    {
+      "id": "M1-verify",
+      "milestone": "M1",
+      "date": "2026-12-19",
+      "description": "M1 verification: commit, push, GitHub Actions build/lint/test/content validation/headless run, and live Pages check for the deployed build",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 13457,
+      "output_tokens": 12340,
+      "cached_input_tokens": 5520896,
+      "total_tokens": 5546693,
+      "cost_mxn": 0.39,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the pre-commit M1 measurement to the verified CI and live-shell measurement."
     }
   ],
-  "total_spent_mxn": 9.8,
-  "remaining_mxn": 290.2,
-  "milestone_envelope_spent_mxn": 9.8,
-  "milestone_envelope_remaining_mxn": 240.2,
+  "total_spent_mxn": 10.19,
+  "remaining_mxn": 289.81,
+  "milestone_envelope_spent_mxn": 10.19,
+  "milestone_envelope_remaining_mxn": 239.81,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

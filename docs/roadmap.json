@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 9.8,
-    "remaining_mxn": 290.2,
-    "milestone_remaining_mxn": 240.2,
+    "spent_mxn": 10.19,
+    "remaining_mxn": 289.81,
+    "milestone_remaining_mxn": 239.81,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M1",
+  "current_milestone": "M2",
   "gates": [
     {
       "id": "G0",
@@ -110,8 +110,8 @@
       "id": "M1",
       "title": "Engine core and data model",
       "cost_cap_mxn": 25,
-      "spent_mxn": 3.75,
-      "status": "in_progress",
+      "spent_mxn": 4.14,
+      "status": "done",
       "depends_on": ["M0"],
       "deliverables": [
         "pure TypeScript engine in src/engine: state, rng, economy, research, turn, save",
@@ -133,7 +133,7 @@
       "title": "Map and command interface",
       "cost_cap_mxn": 30,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M1"],
       "deliverables": [
         "SVG world map with 48 clickable regions",

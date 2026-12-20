@@ -1,7 +1,7 @@
 # Status
 
-**Current milestone:** M1 — Engine core and data model (in progress)
-**Last completed:** M0 — Foundation, docs, live shell (done)
+**Current milestone:** M2 — Map and command interface (in progress)
+**Last completed:** M1 — Engine core and data model (done)
 
 ## Done
 
@@ -13,6 +13,7 @@
 - GitHub Actions Pages workflow.
 - Live shell verified at <https://magyarmex.github.io/afow-ash-war/>.
 - G0 passed.
+- M1 engine core and data model: deterministic RNG, state, economy, research, events, turn loop, endings, save/load, 48 regions, 36 technologies, 18 events, 58 codex entries, 43 Vitest tests, and a seeded 30-turn headless run. CI run `50577593420` passed; the live shell was checked after deployment.
 
 ## Measured cost
 
@@ -21,15 +22,15 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 9.80 MXN |
-| Remaining | 290.20 MXN |
+| Measured spend so far | 10.19 MXN |
+| Remaining | 289.81 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 9.80 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, and the M1 engine/data implementation at the current DeepSeek rates. The M1 entry is an in-progress measurement; commit, push, CI, and final verification are still pending. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 10.19 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, and the complete M1 engine/data implementation and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Finish M1 verification: run build, tests, content validation, and the seeded 30-turn headless run; commit and push; confirm CI is green. Then record the final M1 cost and mark M1 done.
+Build M2: SVG world map with 48 clickable regions, HUD, region dossier, order panel, end-turn flow, mode select and setup skeleton, and title-to-game navigation. The engine is ready; the UI must call it without owning simulation rules.
 
 ## Blockers
 
