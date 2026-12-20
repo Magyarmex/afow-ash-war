@@ -21,11 +21,11 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 5.75 MXN |
-| Remaining | 294.25 MXN |
+| Measured spend so far | 6.05 MXN |
+| Remaining | 293.95 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 5.75 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, and the visual-reference title-screen revision at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 6.05 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, and the visual-reference title-screen revision at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 

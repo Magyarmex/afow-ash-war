@@ -343,7 +343,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0 is complete: the repository is populated, the poster-style title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **5.75 MXN**. The next step is M1: the engine core and data model.
+M0 is complete: the repository is populated, the poster-style title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **6.05 MXN**. The next step is M1: the engine core and data model.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

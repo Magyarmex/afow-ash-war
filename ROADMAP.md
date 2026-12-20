@@ -35,7 +35,7 @@
 
 The machine-readable source of truth is [docs/roadmap.json](docs/roadmap.json). This table is a human summary.
 
-G0 is passed: the repository is public, the documentation is in place, the poster-style title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **5.75 MXN**.
+G0 is passed: the repository is public, the documentation is in place, the poster-style title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **6.05 MXN**.
 
 ### M0 — Foundation, docs, live shell
 

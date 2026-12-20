@@ -67,12 +67,28 @@
       "cost_mxn": 1.33,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the verified M0 measurement to the post-reference title-screen revision."
+    },
+    {
+      "id": "M0-visual-verify",
+      "milestone": "M0",
+      "date": "2026-12-19",
+      "description": "Visual-reference verification: commit, push, Actions deploy, live title-screen check, and live control check",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 8609,
+      "output_tokens": 4651,
+      "cached_input_tokens": 4655104,
+      "total_tokens": 4668364,
+      "cost_mxn": 0.3,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the post-reference measurement to the verified live revision."
     }
   ],
-  "total_spent_mxn": 5.75,
-  "remaining_mxn": 294.25,
-  "milestone_envelope_spent_mxn": 5.75,
-  "milestone_envelope_remaining_mxn": 244.25,
+  "total_spent_mxn": 6.05,
+  "remaining_mxn": 293.95,
+  "milestone_envelope_spent_mxn": 6.05,
+  "milestone_envelope_remaining_mxn": 243.95,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

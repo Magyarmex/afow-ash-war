@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 5.75,
-    "remaining_mxn": 294.25,
-    "milestone_remaining_mxn": 244.25,
+    "spent_mxn": 6.05,
+    "remaining_mxn": 293.95,
+    "milestone_remaining_mxn": 243.95,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -85,7 +85,7 @@
       "id": "M0",
       "title": "Foundation, docs, live shell",
       "cost_cap_mxn": 15,
-      "spent_mxn": 5.75,
+      "spent_mxn": 6.05,
       "status": "done",
       "depends_on": [],
       "gate_after": "G0",
