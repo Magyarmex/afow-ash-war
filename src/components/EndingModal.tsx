@@ -40,6 +40,9 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
       <p className="ending-outcome">
         Civilization outcome: <strong>{OUTCOME_LABELS[ending.civilizationOutcome]}</strong>
       </p>
+      <p className="ending-epilogue-label">
+        {ending.civilizationOutcome === 'collapsed' ? 'Age of Ashes epilogue' : 'Epilogue'}
+      </p>
       <p className="ending-epilogue">{ending.epilogue}</p>
       <dl className="ending-facts">
         <div>

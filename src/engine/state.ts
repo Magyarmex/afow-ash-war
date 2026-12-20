@@ -7,6 +7,7 @@ import type {
   Indicators,
   PlayableBlocId,
   RegionState,
+  SandboxOverrides,
 } from './types'
 import { BLOCS, BLOC_BY_ID } from '../data/blocs'
 import { REGIONS } from '../data/regions'
@@ -67,6 +68,8 @@ export function createGame(options: CreateGameOptions = {}): GameState {
   }
 
   const seed = options.seed ?? 'AFOW-1983'
+  const sandbox: SandboxOverrides | null =
+    mode === 'sandbox' ? { ...(options.sandbox ?? {}) } : null
   const blocs = {} as Record<BlocId, BlocState>
   for (const bloc of BLOCS) {
     blocs[bloc.id] = {
@@ -100,7 +103,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     }
   }
 
-  return {
+  const state: GameState = {
     version: GAME_VERSION,
     seed,
     rngState: hashSeed(seed),
@@ -123,8 +126,45 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     ],
     ending: null,
     flags: {},
+    sandbox,
     ordersThisTurn: 0,
   }
+
+  if (sandbox) {
+    const player = state.blocs[playerBloc]
+    const fields = [
+      'industry',
+      'research',
+      'political',
+      'stability',
+      'conventional',
+      'strategic',
+      'defense',
+      'orbital',
+    ] as const
+    const reported: string[] = []
+    for (const field of fields) {
+      const value = sandbox[field]
+      if (value === undefined) continue
+      const limit = field === 'stability' ? 100 : 999
+      player[field] = Math.round(clamp(value, 0, limit))
+      reported.push(`${field}=${player[field]}`)
+    }
+    if (sandbox.doomsday !== undefined) {
+      state.clock.doomsday = Math.round(clamp(sandbox.doomsday, 0, 60))
+      reported.push(`doomsday=${state.clock.doomsday}`)
+    }
+    state.flags.sandbox = true
+    state.log.push({
+      turn: 1,
+      kind: 'system',
+      message: reported.length
+        ? `Sandbox overrides applied: ${reported.join(', ')}.`
+        : 'Sandbox scenario started with no overrides.',
+    })
+  }
+
+  return state
 }
 
 export function computeCivilizationIndex(state: GameState): number {

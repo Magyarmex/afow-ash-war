@@ -405,6 +405,21 @@
   outline: none;
 }
 
+.seed-field input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sandbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.sandbox-field {
+  max-width: none;
+}
+
 .setup-actions {
   display: flex;
   align-items: center;
@@ -813,6 +828,22 @@
   border-left-color: var(--amber);
   background: rgba(212, 154, 58, 0.12);
   color: var(--paper);
+}
+
+.game-alert--info {
+  border-left-color: var(--teal);
+  background: rgba(47, 127, 134, 0.14);
+  color: var(--paper);
+}
+
+.observer-status {
+  padding: 0.36rem 0.55rem;
+  border: 1px solid rgba(47, 127, 134, 0.65);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.46rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Doomsday dial */
@@ -2003,6 +2034,15 @@
   color: var(--paper);
 }
 
+.ending-epilogue-label {
+  margin: 0 0 0.25rem;
+  font-family: var(--mono);
+  font-size: 0.44rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
 .ending-score__label {
   display: block;
   font-family: var(--mono);
@@ -2486,6 +2526,10 @@
 
   .mode-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .sandbox-grid {
+    grid-template-columns: 1fr;
   }
 
   .setup-blocs {

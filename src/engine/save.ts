@@ -39,6 +39,21 @@ function isAllocation(value: unknown): boolean {
   )
 }
 
+function isSandboxOverrides(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  return [
+    'industry',
+    'research',
+    'political',
+    'stability',
+    'conventional',
+    'strategic',
+    'defense',
+    'orbital',
+    'doomsday',
+  ].every((key) => value[key] === undefined || isNumber(value[key]))
+}
+
 function isBlocState(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (!isString(value.id)) return false
@@ -143,6 +158,13 @@ function isGameState(value: unknown): value is GameState {
   if (!(value.ending === null || isRecord(value.ending))) return false
   if (!isRecord(value.flags)) return false
   if (
+    value.sandbox !== undefined &&
+    value.sandbox !== null &&
+    !isSandboxOverrides(value.sandbox)
+  ) {
+    return false
+  }
+  if (
     value.ordersThisTurn !== undefined &&
     (!isNumber(value.ordersThisTurn) || value.ordersThisTurn < 0)
   ) {
@@ -186,6 +208,7 @@ export function deserializeSave(json: string): GameState {
   const state = parsed.state as GameState & { ordersThisTurn?: number }
   // M1 saves predate the per-turn order counter. Treat them as a fresh turn.
   if (state.ordersThisTurn === undefined) state.ordersThisTurn = 0
+  if (state.sandbox === undefined) state.sandbox = null
   // M2 saves stored one player-facing alignment. M3 uses per-bloc influence.
   for (const region of Object.values(state.regions)) {
     const legacy = region as RegionState & { alignment?: number }

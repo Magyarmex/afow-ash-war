@@ -4,7 +4,12 @@ import { TitleScreen } from './components/TitleScreen'
 import { WarRoom } from './components/WarRoom'
 import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
 import { createGame } from './engine/state'
-import type { GameState, PlayableBlocId } from './engine/types'
+import type {
+  GameMode,
+  GameState,
+  PlayableBlocId,
+  SandboxOverrides,
+} from './engine/types'
 import './App.css'
 import './styles/game.css'
 
@@ -43,8 +48,14 @@ function App() {
     }
   }
 
-  const startNewOperation = (options: { seed: string; playerBloc: PlayableBlocId }) => {
-    updateGame(createGame({ ...options, mode: 'alternate' }))
+  const startNewOperation = (options: {
+    seed: string
+    playerBloc: PlayableBlocId
+    mode: GameMode
+    maxTurns?: number
+    sandbox?: SandboxOverrides
+  }) => {
+    updateGame(createGame(options))
     setGameKey((current) => current + 1)
     setScreen('game')
   }

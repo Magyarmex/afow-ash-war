@@ -341,6 +341,7 @@ export interface GameState {
   log: LogEntry[]
   ending: Ending | null
   flags: Record<string, boolean>
+  sandbox: SandboxOverrides | null
   /** Player orders issued in the current turn. Reset by endTurn. */
   ordersThisTurn: number
 }
@@ -350,6 +351,19 @@ export interface CreateGameOptions {
   playerBloc?: PlayableBlocId
   mode?: GameMode
   maxTurns?: number
+  sandbox?: SandboxOverrides
+}
+
+export interface SandboxOverrides {
+  industry?: number
+  research?: number
+  political?: number
+  stability?: number
+  conventional?: number
+  strategic?: number
+  defense?: number
+  orbital?: number
+  doomsday?: number
 }
 
 export interface SaveEnvelope {

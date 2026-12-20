@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PLAYABLE_BLOCS } from '../data/blocs'
 import { TECH_BY_ID } from '../data/techs'
 import { calculateEconomy } from '../engine/economy'
+import { advanceObserver } from '../engine/ai'
 import { militaryPower } from '../engine/state'
 import { endTurn } from '../engine/turn'
 import type {
@@ -18,6 +19,7 @@ import {
   ownerClass,
   regionCode,
   regionGroupLabel,
+  sandboxSummary,
   stabilityLabel,
 } from '../ui/format'
 import { AllocationModal } from './AllocationModal'
@@ -76,12 +78,26 @@ export function WarRoom({
   })
   const [modal, setModal] = useState<ModalKind>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [observerPaused, setObserverPaused] = useState(false)
 
   const player = game.blocs[game.playerBloc]
   const economy = calculateEconomy(game, game.playerBloc)
   const currentTech = player.currentResearch ? TECH_BY_ID[player.currentResearch] : null
   const selectedRegion = selectedRegionId ? game.regions[selectedRegionId] : null
-  const modeLabel = game.mode === 'alternate' ? 'Alternate History' : game.mode
+  const modeLabel = {
+    alternate: 'Alternate History',
+    historical: 'Historical Campaign',
+    sandbox: 'Sandbox',
+    observer: 'Observer',
+  }[game.mode]
+
+  useEffect(() => {
+    if (game.mode !== 'observer' || observerPaused || game.phase === 'ended') return
+    const timer = window.setTimeout(() => {
+      onChange(advanceObserver(game))
+    }, 650)
+    return () => window.clearTimeout(timer)
+  }, [game, observerPaused, onChange])
 
   const regionGroups = useMemo(() => {
     const grouped = new Map<RegionGroup, RegionState[]>()
@@ -140,17 +156,32 @@ export function WarRoom({
               {game.turn} / {game.maxTurns}
             </strong>
           </div>
+          {game.mode === 'observer' ? (
+            <button
+              type="button"
+              className="stamp-button stamp-button--ghost"
+              onClick={() => setObserverPaused((current) => !current)}
+            >
+              {observerPaused ? 'Resume observer' : 'Pause observer'}
+            </button>
+          ) : null}
           <button type="button" className="stamp-button stamp-button--ghost" onClick={onExit}>
             Title
           </button>
-          <button
-            type="button"
-            className="end-turn-button"
-            onClick={handleEndTurn}
-            disabled={game.phase !== 'orders'}
-          >
-            End turn
-          </button>
+          {game.mode === 'observer' ? (
+            <span className="observer-status">
+              {observerPaused ? 'Observer paused' : 'Observer auto-run'}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="end-turn-button"
+              onClick={handleEndTurn}
+              disabled={game.phase !== 'orders'}
+            >
+              End turn
+            </button>
+          )}
         </div>
       </header>
 
@@ -224,6 +255,16 @@ export function WarRoom({
         <p className="game-alert game-alert--warning" role="status">
           Nuclear winter is underway. Food, medicine, and power are draining every turn while the
           Doomsday Clock keeps moving.
+        </p>
+      ) : null}
+      {game.mode === 'sandbox' && game.sandbox ? (
+        <p className="game-alert game-alert--info" role="status">
+          Sandbox overrides: {sandboxSummary(game.sandbox)}.
+        </p>
+      ) : null}
+      {game.mode === 'observer' ? (
+        <p className="game-alert game-alert--info" role="status">
+          Observer mode: the AI commands every bloc. {observerPaused ? 'The observer clock is paused.' : 'The campaign advances on its own.'}
         </p>
       ) : null}
 
@@ -325,7 +366,22 @@ export function WarRoom({
             regionId={selectedRegionId}
             onSelectRegion={setSelectedRegionId}
           />
-          <OrderPanel game={game} regionId={selectedRegionId} onChange={onChange} />
+          {game.mode === 'observer' ? (
+            <section className="orders">
+              <header className="orders__header">
+                <div>
+                  <p className="section-kicker">Orders / observer</p>
+                  <h2>AI command</h2>
+                </div>
+              </header>
+              <p className="orders__notice">
+                The observer watches every bloc. Pause auto-run to inspect the map; orders remain
+                with the AI.
+              </p>
+            </section>
+          ) : (
+            <OrderPanel game={game} regionId={selectedRegionId} onChange={onChange} />
+          )}
         </aside>
       </div>
 

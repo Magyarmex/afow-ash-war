@@ -1,7 +1,7 @@
 import { BLOC_BY_ID } from '../data/blocs'
 import { REGIONS, REGION_BY_ID } from '../data/regions'
 import { MAX_DOOMSDAY } from '../engine/state'
-import type { BlocId, RegionGroup, RegionId } from '../engine/types'
+import type { BlocId, RegionGroup, RegionId, SandboxOverrides } from '../engine/types'
 
 const GROUP_CODES: Record<RegionGroup, string> = {
   'north-america': 'NA',
@@ -72,4 +72,22 @@ export function stabilityLabel(value: number): string {
 
 export function ownerClass(owner: BlocId): string {
   return `owner-${owner}`
+}
+
+const SANDBOX_LABELS: Record<keyof SandboxOverrides, string> = {
+  industry: 'Industry',
+  research: 'Research',
+  political: 'Political',
+  stability: 'Stability',
+  conventional: 'Conventional',
+  strategic: 'Strategic',
+  defense: 'Defence',
+  orbital: 'Orbital',
+  doomsday: 'Doomsday',
+}
+
+export function sandboxSummary(overrides: SandboxOverrides): string {
+  const entries = Object.entries(overrides) as Array<[keyof SandboxOverrides, number]>
+  if (entries.length === 0) return 'No overrides'
+  return entries.map(([key, value]) => `${SANDBOX_LABELS[key]} ${value}`).join(' · ')
 }

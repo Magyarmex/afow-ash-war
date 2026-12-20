@@ -17,6 +17,7 @@
 - M2 map and command interface: 48-region interactive SVG world map, setup and title-to-game navigation, war-room HUD with turn/bloc/industry/research/political/stability/Doomsday Clock, region dossier, five regional orders with two slots per turn and deterministic AI orders, research and allocation modals, event/ending modals, field log, autosave/continue, and responsive styling. 56 Vitest tests pass; build and lint pass; content validation and the 30-turn headless run pass. Browser QA played turns 1–5 through the UI against AI orders, resolved events, selected a neutral region for a diplomatic overture, started research, applied an allocation, reloaded and continued the save, and found no console errors at desktop and mobile widths. CI run `50588241597` passed; the live page was checked after deployment and matches the local M2 bundles.
 - M3 conventional war, diplomacy, AI: conventional field pool and deployment into region garrisons; seeded assault combat against the weakest adjacent rival with terrain, fortification, and defence modifiers; per-bloc neutral alignment and threshold accession through diplomatic overtures; AI selection across assault, deploy, diplomacy, and development orders; decisive-control ending; AI-vs-AI batch runner; M2 save migration for per-bloc alignments; HUD field-pool readout and neutral influence dossier. 69 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA loaded a migrated M2 save, deployed and assaulted from Rhine, captured Danubia, used a fresh turn for deploy-plus-assault, inspected neutral influence, played a full 30-turn campaign through the UI to the ending modal, and found no console errors at desktop and mobile widths. CI run `50589736150` passed, including the batch; the live page was checked after deployment and matches the local M3 bundles.
 - M4 strategic layer and collapse: strategic-strike order with political and warhead costs; interception from defence, orbital, and fortification layers; region and indicator damage; nuclear winter and war-exhaustion pressure on the Doomsday Clock; six-indicator civilization outcomes and epilogues; midnight treated as a collapse; end-report outcome, epilogue, and exhaustion fields; M3 ending-save migration; strategic HUD/order/dossier UI and nuclear-winter warning. 78 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA issued a strategic strike against Danubia, saw the nuclear-winter warning, triggered and inspected the midnight ending report with a collapsed outcome, and checked desktop and mobile layouts with no console errors. CI run `50590846376` passed, including the batch; the live page was checked after deployment and matches the local M4 bundles.
+- M5 implementation (verification pending): Historical Campaign with scripted event order and pinned seed; Alternate History with weighted events; Sandbox overrides for player pools, stability, clock, and campaign length, validated, clamped, logged, and persisted; Observer mode with engine auto-run and pause control; all four modes selectable in setup with mode-specific hints; Age of Ashes epilogue label. 84 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA started every mode, verified the historical event sequence and pinned seed, applied sandbox industry/clock/turn overrides and played the five-turn sandbox to an ending, watched Observer auto-run to turn 30 without input, paused the observer clock, and found no console errors at desktop width.
 
 ## Measured cost
 
@@ -25,18 +26,19 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 21.55 MXN |
-| Remaining | 278.45 MXN |
+| Measured spend so far | 22.45 MXN |
+| Remaining | 277.55 MXN |
 | M2 spend | 8.44 MXN |
 | M3 spend | 1.92 MXN |
 | M4 spend | 1.00 MXN |
+| M5 spend so far | 0.90 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 21.55 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, and the M4 implementation, browser QA, and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 22.45 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, the M4 implementation, browser QA, and verification, and the M5 implementation and browser QA at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Build M5: modes and scenarios, including Historical Campaign, Alternate History, Sandbox, and Observer, with mode-specific setup defaults, observer auto-run, and sandbox overrides.
+Commit and push the M5 implementation, wait for CI, verify the live build, then record the verification cost and mark M5 done. M6 (encyclopedia) is next.
 
 ## Blockers
 

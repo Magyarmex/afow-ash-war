@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 21.55,
-    "remaining_mxn": 278.45,
-    "milestone_remaining_mxn": 228.45,
+    "spent_mxn": 22.45,
+    "remaining_mxn": 277.55,
+    "milestone_remaining_mxn": 227.55,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -191,7 +191,7 @@
       "id": "M5",
       "title": "Modes and scenarios",
       "cost_cap_mxn": 20,
-      "spent_mxn": 0,
+      "spent_mxn": 0.9,
       "status": "in_progress",
       "depends_on": ["M4"],
       "deliverables": [

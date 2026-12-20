@@ -162,6 +162,16 @@ export function selectEvent(state: GameState): EventSelection {
     return { state, event: null }
   }
 
+  // The Historical Campaign follows the archive's scripted event order.
+  if (state.mode === 'historical') {
+    const event = eligible[0]
+    if (!event) return { state, event: null }
+    const next = cloneState(state)
+    next.events.pending = [event.id]
+    next.phase = 'event'
+    return { state: next, event }
+  }
+
   const pool: string[] = []
   for (const event of eligible) {
     const weight = Math.max(1, Math.round(event.weight))

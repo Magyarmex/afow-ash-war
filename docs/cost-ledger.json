@@ -211,12 +211,28 @@
       "cost_mxn": 0.1,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M4 implementation measurement to the verified CI and live-build measurement. CI run 50590846376 passed, including the 100-campaign batch; the live page references the same JS and CSS bundles as the local dist."
+    },
+    {
+      "id": "M5-modes",
+      "milestone": "M5",
+      "date": "2026-12-20",
+      "description": "M5 modes and scenarios: Historical Campaign with scripted event order and pinned seed; Sandbox overrides for player pools, indicators, clock, and campaign length with validation, clamping, logging, and persisted sandbox state; Observer mode with engine auto-run and pause control; setup mode selection and sandbox fields; Age of Ashes epilogue label; M4 sandbox-save migration; 84 Vitest tests, validation, headless run, 100-campaign AI batch, and browser QA of all four modes including a full Observer auto-run to the ending",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 79107,
+      "output_tokens": 34397,
+      "cached_input_tokens": 10444416,
+      "total_tokens": 10557920,
+      "cost_mxn": 0.9,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M4-verify measurement to the M5 implementation and browser-QA measurement. M5 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 21.55,
-  "remaining_mxn": 278.45,
-  "milestone_envelope_spent_mxn": 21.55,
-  "milestone_envelope_remaining_mxn": 228.45,
+  "total_spent_mxn": 22.45,
+  "remaining_mxn": 277.55,
+  "milestone_envelope_spent_mxn": 22.45,
+  "milestone_envelope_remaining_mxn": 227.55,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

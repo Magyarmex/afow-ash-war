@@ -100,6 +100,18 @@ describe('save/load', () => {
     expect(loaded.ending?.epilogue.length).toBeGreaterThan(0)
   })
 
+  it('normalizes an M4 save without the sandbox field', () => {
+    const game = createGame({ seed: 'SAVE' })
+    const envelope = JSON.parse(
+      serializeSave(game, '2026-12-19T00:00:00.000Z'),
+    ) as Record<string, unknown>
+    const state = envelope.state as Record<string, unknown>
+    delete state.sandbox
+
+    const loaded = deserializeSave(JSON.stringify(envelope))
+    expect(loaded.sandbox).toBeNull()
+  })
+
   it('rejects malformed, unsupported, and incomplete saves', () => {
     expect(() => deserializeSave('{')).toThrow()
     expect(() => deserializeSave('null')).toThrow()
