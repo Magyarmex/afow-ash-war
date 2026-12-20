@@ -7,9 +7,11 @@
   --red: #b43b2c;
   --red-deep: #7e241d;
   --sage: #7f9384;
+  --teal: #2f7f86;
   --blue: #4e6e8e;
   --gold: #b88a3d;
   --line: rgba(231, 223, 200, 0.18);
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --serif: 'Spectral', Georgia, 'Times New Roman', serif;
 

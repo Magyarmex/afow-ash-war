@@ -4,7 +4,7 @@ Decisions recorded here are settled. Agents should not re-litigate them unless t
 
 | ID | Decision | Rationale |
 |---|---|---|
-| D-001 | Slogan: **Win the war. Keep the world.** | Captures the central distinction between military victory and civilization survival. |
+| D-001 | Primary slogan: **Win the war. Save the world.** Secondary tagline: **Victory is not survival.** | The visual references use both lines. The pair captures the central distinction between military victory and civilization survival. |
 | D-002 | Political frame: alternate 1983. Technological frame: 2076–2096 hard sci-fi, unevenly distributed. Visual frame: a 1983 command archive. | The owner's direction: retrofuturistic hard sci-fi 50–70 years after 2026, viewed through a 1983 archive. The 1983 frame is not a hardware level. |
 | D-003 | Total budget: **300 MXN**. Milestones: 250 MXN. Reserve: 50 MXN. | The owner's funding. Cost is the clock; no human timelines. |
 | D-004 | Primary model: DeepSeek V4.1 Flash 1214. GPT-6.3 Astra only at G1 and G3, cap 25 MXN per review. | Cost discipline. GPT-6.3 Astra is the expensive line. |
@@ -14,10 +14,13 @@ Decisions recorded here are settled. Agents should not re-litigate them unless t
 | D-008 | Pure TypeScript engine in `src/engine`; React UI; SVG map; localStorage saves. | Testable simulation, static deployment, no backend. |
 | D-009 | No real weapon specifications, no real bio/chem design, no real targeting data. All systems fictional and abstract. | Safety and the source document's fiction. |
 | D-010 | Original bloc emblems and system names. No real flags, insignia, or current-day weapon names for 2076 systems. | Originality and legal caution. |
-| D-011 | The title screen uses a paper Doomsday Clock dossier at 11:57 as its hero element. | The Clock is the game's signature motif; paper archive + 2076 hardware. |
+| D-011 | The Doomsday Clock at 11:57 is a recurring motif (top bar, HUD, end report). The initial paper-dossier title-screen hero was superseded by the poster cover in D-016. | The Clock is the game's signature motif; paper archive + 2076 hardware. |
 | D-012 | The codex classifies entries as Historical, Historically inspired, or Original AFOW. | Keeps the world's history legible and prevents fictional systems from being presented as real. |
 | D-013 | GitHub Pages deploys from `main` via GitHub Actions. | Static hosting, no server. |
 | D-014 | The repository is public; the original source docx is not included. | The plan and assessment summarize the source; the raw draft is the owner's unpublished material. |
+| D-015 | The six owner-supplied visual references are stored in `docs/reference/` as reference only. | They set the target for composition, palette, density, and screen layouts. They are not shipped assets. |
+| D-016 | The title screen is a poster-like cover: three bloc banners, globe, command-center silhouette, and feature strip. | The references show a layered cover, not a minimal landing page. The 1983 archive / 2076 hardware frame stays; the composition becomes richer. |
+| D-017 | Real flags and real insignia in the references are not copied. The game uses original AFOW emblems and no real national flags. | Originality and legal caution. The references show a US flag, a German flag, and NATO/Warsaw-style marks; those are composition references only. |
 
 ## Open questions
 

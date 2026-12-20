@@ -1,6 +1,7 @@
 # AFOW: The Ash War — Build Plan
 
-**Slogan:** *Win the war. Keep the world.*
+**Slogan:** *Win the war. Save the world.*
+**Tagline:** *Victory is not survival.*
 
 **Status:** approved and funded. M0 complete and verified live. M1 (engine core and data model) is next.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
@@ -229,6 +230,8 @@ scripts/         headless balance runs
 7. **WMD lab** — project editor, live preview, presets, save/copy; reachable from the title and sandbox.
 8. **End report** — war outcome, civilization outcome, indicators, epilogue decisions, final report, and export.
 
+The visual reference board in `docs/reference/` shows the target density and layouts for these screens: dark strategic command, paper research/encyclopedia, paper diplomacy/region, and dark Age of Ashes epilogue. Use it for M2–M8; replace real flags and insignia with original AFOW marks.
+
 ### State model (planning sketch)
 
 ```
@@ -272,7 +275,7 @@ See `docs/ART_DIRECTION.md` for the full system.
 
 - **Mood:** a 1983 command archive looking at 2076–2096 hardware — ink and charcoal, warm paper panels, thin rules, maps, stamps, typewritten reports, a red clock.
 - **Two layers:** the archive is 1983 (paper, CRT, analog, stamps); the hardware is late-21st-century hard sci-fi (orbital platforms, fusion, autonomy, directed energy).
-- **Title screen:** a cream paper Doomsday Clock dossier at 11:57 is the hero element, over a faint dotted world map.
+- **Title screen:** a poster-like cover — three bloc banners, an orthographic globe with a red horizon, a command-center silhouette, and a feature strip. The Doomsday Clock remains a recurring motif.
 - **Bloc colors:** Atlantic blue, Union red, Shanghai gold, neutral sage. Original emblems, not real flags or insignia.
 - **Typography:** IBM Plex Mono for data and terminal copy; Spectral for lore, headings, and the slogan.
 - **Map:** muted landmass, region nodes with ownership rims and status rings, adjacency lines, graticules, and a subtle scanline texture.
@@ -340,7 +343,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0 is complete: the repository is populated, the title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **4.42 MXN**. The next step is M1: the engine core and data model.
+M0 is complete: the repository is populated, the poster-style title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **5.75 MXN**. The next step is M1: the engine core and data model.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

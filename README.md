@@ -1,6 +1,8 @@
 # AFOW: The Ash War
 
-> **Win the war. Keep the world.**
+> **Win the war. Save the world.**
+>
+> *Victory is not survival.*
 
 A single-player browser strategy game and interactive military encyclopedia set in an alternate 1983, fought with late-twenty-first-century hardware. The player commands one of three blocs through the seven-month Ash War, balancing military victory against the survival of the systems that sustain an advanced civilization.
 
@@ -37,6 +39,7 @@ The production build is a static site; GitHub Pages serves it from the `dist` ar
 | [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md) | The 1983 archive / 2076 hardware visual system |
 | [docs/TECH_TIMELINE.md](docs/TECH_TIMELINE.md) | What "2076–2096 hard sci-fi" means for the setting and content |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions already made, so agents do not re-litigate them |
+| [docs/reference/README.md](docs/reference/README.md) | The owner's visual reference board and what to take from it |
 | [docs/ASSESSMENT.md](docs/ASSESSMENT.md) | Scale, cost, and revenue background |
 | [STATUS.md](STATUS.md) | Current milestone, budget, and next action |
 | [docs/roadmap.json](docs/roadmap.json) | Machine-readable roadmap state |

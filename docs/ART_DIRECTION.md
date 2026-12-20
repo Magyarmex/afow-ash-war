@@ -10,7 +10,7 @@ The archive layer is paper, phosphor, ink, stamps, and analog instruments. The h
 
 1. **The interface is archival, not futuristic.** CRT glow, vector maps, paper dossiers, magnetic tape, dot-matrix printouts, rubber stamps, handwritten annotations.
 2. **The content is late-21st-century.** The schematics show 2076–2096 systems. Do not draw 1983 hardware and call it the future.
-3. **One memorable element per screen.** The Doomsday Clock on the title screen; the map table in the war room; the dossier card in the encyclopedia; the drafting table in the lab.
+3. **One memorable element per screen.** The globe on the title screen; the map table in the war room; the dossier card in the encyclopedia; the drafting table in the lab.
 4. **Muted surfaces, precise accents.** Most of the screen is ink, paper, and sage. Red is reserved for escalation, the Clock, and danger.
 5. **Information is structural.** Rules, stamps, file numbers, and map graticules must mean something. No decorative chrome.
 6. **No real flags or insignia.** Original bloc emblems, original system names, original art.
@@ -35,20 +35,25 @@ The bloc colors are desaturated and archival. They are not neon team colors. The
 
 ## Typography
 
-- **Spectral** — display, headings, lore, dossiers. Use 400/500 for body, 600 for titles, 400 italic for the slogan and annotations. Serif line length: 65–75 characters.
+- **Barlow Condensed** — the logo, poster titles, large display numerals. Use 600/700. Uppercase for the logo and poster lines; use sparingly.
+- **Spectral** — lore, body, dossiers, headings. Use 400/500 for body, 600 for titles, 400 italic for annotations. Serif line length: 65–75 characters.
 - **IBM Plex Mono** — telemetry, labels, file numbers, table data, terminal copy. Use 400/500. Avoid all-caps for long passages; use it for stamps and short codes only.
 - Type scale: 12 / 14 / 16 / 20 / 28 / 44 / 72 / 112 px, with a fluid clamp on the title.
-- Do not use a third typeface. Do not use a generic sans for the interface.
+- Do not add a fourth typeface. Do not use a generic sans for the interface.
 
 ## Title screen
 
-Composition: **title left, paper clock dossier right, faint world map behind**.
+Composition: **poster-like cover — title left, globe right, command-center silhouette and feature strip at the bottom**.
 
-- Background: ink, a faint dotted world map in sage at 10–18% opacity, a paper grain, and a very low-contrast scanline. No glowing gradient orbs.
-- Left: a small archive header (`AFOW / WAR ARCHIVE`), the title **The Ash War** in Spectral, the slogan *Win the war. Keep the world.*, and a one-line frame: "Alternate 1983. Late twenty-first-century hardware."
-- Right: a cream paper dossier card, slightly rotated, with a red `CLASSIFIED` stamp and a large Doomsday Clock at **11:57**. The clock is the hero: thin tick marks, a red minute hand, a red arc for the last three minutes.
-- Bottom: a primary `New Operation` control and a quiet status line. The control is honest: in the M0 shell it explains that the campaign module is not installed yet.
-- Motion: one page-load reveal (title and card settle in), then stillness. Respect `prefers-reduced-motion`.
+- Background: ink, a red/orange horizon glow, a paper grain, and a very low-contrast scanline. No glowing gradient orbs.
+- Top bar: `AFOW / STRATEGIC COMMAND` on the left; `ALTERNATE 1983 / 11:57` on the right. The `11:57` is the Doomsday Clock readout.
+- Left: three bloc banners (Atlantic teal, Union red, Shanghai gold) with original emblems; the title **AFOW: The Ash War** in Barlow Condensed 700; the slogan **Win the war. Save the world.** in display caps with red rules; the secondary tagline *Victory is not survival.*; a one-line frame: "A turn-based geopolitical strategy game and interactive military encyclopedia."; and the `New Operation` control with an honest status line.
+- Right: an orthographic globe with cream land, dark ocean, a red/orange horizon, an orbital ring, and a satellite/station. It is the hero visual, not a flat map.
+- Bottom: a command-center silhouette — three figures at a map table, monitors on either side, red/amber screen glow — behind a four-item feature strip: turn-based geopolitical strategy, interactive military encyclopedia, fictional WMD laboratory, civilization collapse & Age of Ashes.
+- The paper Doomsday Clock dossier is no longer the title-screen hero; the Clock remains a recurring motif in the top bar, HUD, and end report. Paper dossiers remain the material of the research and diplomacy screens.
+- Motion: one page-load reveal (title and globe settle in), then stillness. Respect `prefers-reduced-motion`.
+
+The full reference board is in `docs/reference/`. Use it for composition, density, and palette; replace real flags and insignia with original AFOW marks.
 
 ## War room
 
