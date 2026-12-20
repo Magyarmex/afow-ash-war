@@ -3,7 +3,7 @@
 **Slogan:** *Win the war. Save the world.*
 **Tagline:** *Victory is not survival.*
 
-**Status:** approved and funded. M0–M2 complete and verified live. M3 (conventional war, diplomacy, AI) is in progress.
+**Status:** approved and funded. M0–M3 complete and verified live. M4 (strategic layer and collapse) is in progress.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
 **Target:** a complete, original, single-player browser game hosted on GitHub Pages.
 **Budget:** **300 MXN total** (250 MXN milestones + 50 MXN reserve). Cost is the clock; no human timelines.
@@ -342,7 +342,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0–M2 are complete and verified live: the repository is populated, the engine and content model are tested, and the map/command interface is playable. The next step is M3 verification and then M4: the strategic layer and collapse. The measured spend through M3 implementation is **20.37 MXN**; see `docs/cost-ledger.json`.
+M0–M3 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, and conventional combat, diplomacy, and AI campaigns work. The next step is M4: the strategic layer and collapse. The measured spend through M3 verification is **20.55 MXN**; see `docs/cost-ledger.json`.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 20.37,
-    "remaining_mxn": 279.63,
-    "milestone_remaining_mxn": 229.63,
+    "spent_mxn": 20.55,
+    "remaining_mxn": 279.45,
+    "milestone_remaining_mxn": 229.45,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M3",
+  "current_milestone": "M4",
   "gates": [
     {
       "id": "G0",
@@ -152,8 +152,8 @@
       "id": "M3",
       "title": "Conventional war, diplomacy, AI",
       "cost_cap_mxn": 35,
-      "spent_mxn": 1.74,
-      "status": "in_progress",
+      "spent_mxn": 1.92,
+      "status": "done",
       "depends_on": ["M2"],
       "deliverables": [
         "conventional unit pools, deployment, combat, fortification",
@@ -172,7 +172,7 @@
       "title": "Strategic layer and collapse",
       "cost_cap_mxn": 35,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M3"],
       "gate_after": "G1",
       "deliverables": [
