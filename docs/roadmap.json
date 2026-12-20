@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 25.57,
-    "remaining_mxn": 274.43,
-    "milestone_remaining_mxn": 224.43,
+    "spent_mxn": 25.67,
+    "remaining_mxn": 274.33,
+    "milestone_remaining_mxn": 224.33,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M7",
+  "current_milestone": "M8",
   "gates": [
     {
       "id": "G0",
@@ -227,8 +227,8 @@
       "id": "M7",
       "title": "WMD laboratory",
       "cost_cap_mxn": 15,
-      "spent_mxn": 1.05,
-      "status": "in_progress",
+      "spent_mxn": 1.15,
+      "status": "done",
       "depends_on": ["M6"],
       "gate_after": "G2",
       "deliverables": [
@@ -247,7 +247,7 @@
       "title": "Art, audio, polish, onboarding",
       "cost_cap_mxn": 20,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M5", "M7"],
       "deliverables": [
         "visual pass: map, dossier cards, emblems, transitions",

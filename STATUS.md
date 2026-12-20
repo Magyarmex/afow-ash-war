@@ -1,7 +1,7 @@
 # Status
 
-**Current milestone:** M7 — WMD laboratory (in progress)
-**Last completed:** M6 — Encyclopedia (done)
+**Current milestone:** M8 — Art, audio, polish, onboarding (in progress)
+**Last completed:** M7 — WMD laboratory (done)
 
 ## Done
 
@@ -19,7 +19,7 @@
 - M4 strategic layer and collapse: strategic-strike order with political and warhead costs; interception from defence, orbital, and fortification layers; region and indicator damage; nuclear winter and war-exhaustion pressure on the Doomsday Clock; six-indicator civilization outcomes and epilogues; midnight treated as a collapse; end-report outcome, epilogue, and exhaustion fields; M3 ending-save migration; strategic HUD/order/dossier UI and nuclear-winter warning. 78 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA issued a strategic strike against Danubia, saw the nuclear-winter warning, triggered and inspected the midnight ending report with a collapsed outcome, and checked desktop and mobile layouts with no console errors. CI run `50590846376` passed, including the batch; the live page was checked after deployment and matches the local M4 bundles.
 - M5 modes and scenarios: Historical Campaign with scripted event order and pinned seed; Alternate History with weighted events; Sandbox overrides for player pools, stability, clock, and campaign length, validated, clamped, logged, and persisted; Observer mode with engine auto-run and pause control; all four modes selectable in setup with mode-specific hints; Age of Ashes epilogue label. 84 Vitest tests pass, build and lint pass, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA started every mode, verified the historical event sequence and pinned seed, applied sandbox industry/clock/turn overrides and played the five-turn sandbox to an ending, watched Observer auto-run to turn 30 without input, paused the observer clock, and found no console errors at desktop width. CI run `50591955532` passed, including the batch; the live page was checked after deployment and matches the local M5 bundles.
 - M6 encyclopedia: 60 codex entries across eight sections and 12,646 words; expanded technology, event, and bloc entries; new concept entries for Biological and Chemical Lore and The Age of Ashes; Historical / Historically inspired / Original AFOW taxonomy; searchable and filterable Field Archive overlay with section/classification filters, related-entry navigation, procedural dossier art, title and in-game access; archive links from regions, research projects, and events; validation of section count and word range. 85 Vitest tests pass, build and lint pass with no warnings, validation and the 30-turn headless run pass, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA searched the archive, filtered by classification and section, followed related links, opened the archive from the title and war room, followed region/research/event archive links, and checked the codex at desktop and narrow widths with no console errors. CI run `50593387240` passed, including the batch; the live page was checked after deployment and matches the local M6 bundles.
-- M7 laboratory implementation (verification pending): five modular slots with four options each, eight presets, custom project editor, live SVG schematic preview, abstract Reach/Subtlety/Resilience/Restraint statistics, save/copy JSON/duplicate/delete, visible fictional disclaimer, title and in-game access, and Sandbox loadout selection. A custom project was created, saved, duplicated, copied, and used in Sandbox; a manual sandbox field overrode the loadout; the project name was persisted and reported in the banner and field log. 91 Vitest tests pass, build and lint pass with no warnings, validation passes, the 30-turn headless run ends at `peace-worth-keeping` with fingerprint `586e1210`, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA covered the laboratory at desktop and narrow widths with no console errors.
+- M7 laboratory: five modular slots with four options each, eight presets, custom project editor, live SVG schematic preview, abstract Reach/Subtlety/Resilience/Restraint statistics, save/copy JSON/duplicate/delete, visible fictional disclaimer, title and in-game access, and Sandbox loadout selection. A custom project was created, saved, duplicated, copied, and used in Sandbox; a manual sandbox field overrode the loadout; the project name was persisted and reported in the banner and field log. 91 Vitest tests pass, build and lint pass with no warnings, validation passes, the 30-turn headless run ends at `peace-worth-keeping` with fingerprint `586e1210`, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA covered the laboratory at desktop and narrow widths with no console errors. CI run `50594468185` passed, including the batch; the live page was checked after deployment and matches the local M7 bundles.
 
 ## Measured cost
 
@@ -28,21 +28,21 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 25.57 MXN |
-| Remaining | 274.43 MXN |
+| Measured spend so far | 25.67 MXN |
+| Remaining | 274.33 MXN |
 | M2 spend | 8.44 MXN |
 | M3 spend | 1.92 MXN |
 | M4 spend | 1.00 MXN |
 | M5 spend | 1.03 MXN |
 | M6 spend | 1.94 MXN |
-| M7 spend so far | 1.05 MXN |
+| M7 spend | 1.15 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 25.57 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, the M4 implementation, browser QA, and verification, the M5 implementation, browser QA, and verification, the M6 implementation, browser QA, and verification, and the M7 implementation and browser QA at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 25.67 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, the M4 implementation, browser QA, and verification, the M5 implementation, browser QA, and verification, the M6 implementation, browser QA, and verification, and the M7 implementation, browser QA, and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Commit and push the M7 implementation, wait for CI, verify the live build, then record the verification cost and mark M7 done. M8 (art, audio, polish, and onboarding) is next.
+Build M8: visual pass, tutorial/help, keyboard navigation, reduced motion, contrast, minimal synthesized audio off by default, and 1280×720 / 1920×1080 layout checks.
 
 ## Blockers
 
