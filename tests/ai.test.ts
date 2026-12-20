@@ -43,4 +43,23 @@ describe('AI campaign', () => {
     expect(next.ordersThisTurn).toBe(1)
     expect(next.blocs.atlantic.political).toBeLessThan(game.blocs.atlantic.political)
   })
+
+  it('uses strategic strikes when the crisis is late and escalation is high', () => {
+    const game = createGame({ seed: 'AI-STRATEGIC' })
+    game.turn = 24
+    game.clock.escalation = 90
+    for (const bloc of Object.values(game.blocs)) {
+      bloc.political = 100
+      bloc.strategic = 10
+    }
+
+    const next = resolveAiOrders(game, { includePlayer: true })
+
+    expect(next.clock.escalation).toBeGreaterThan(game.clock.escalation)
+    expect(
+      next.log.some(
+        (entry) => entry.kind === 'order' && entry.message.includes('Strategic strike'),
+      ),
+    ).toBe(true)
+  })
 })

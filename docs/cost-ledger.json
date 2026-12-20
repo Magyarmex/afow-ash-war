@@ -323,12 +323,44 @@
       "cost_mxn": 1.28,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M7-verify measurement to the M8 implementation and browser-QA measurement. M8 remains in_progress at recording; commit, push, CI, and live verification are pending."
+    },
+    {
+      "id": "M8-verify",
+      "milestone": "M8",
+      "date": "2026-12-20",
+      "description": "M8 verification: commit, push, GitHub Actions build/lint/test/content validation/headless run/100-campaign AI batch, and live Pages check for the Field Manual, audio settings, and onboarding build",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 7237,
+      "output_tokens": 5301,
+      "cached_input_tokens": 1999872,
+      "total_tokens": 2012410,
+      "cost_mxn": 0.15,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M8 implementation measurement to the verified CI and live-build measurement. CI run 50596408837 passed, including the 100-campaign batch; the live page references the same JS and CSS bundles as the local dist."
+    },
+    {
+      "id": "M9-qa",
+      "milestone": "M9",
+      "date": "2026-12-20",
+      "description": "M9 balance and QA: 300-campaign sample, AI strategic-strike targeting fix with regression test, full 30-turn browser human playthrough through the ending modal, save compatibility test for laboratory loadouts, live performance measurement, release notes, and final build/lint/test/validation/batch checks",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 47538,
+      "output_tokens": 21624,
+      "cached_input_tokens": 11351296,
+      "total_tokens": 11420458,
+      "cost_mxn": 0.82,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M8-verify measurement to the M9 implementation, human playthrough, QA, and release-note measurement. M9 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 26.95,
-  "remaining_mxn": 273.05,
-  "milestone_envelope_spent_mxn": 26.95,
-  "milestone_envelope_remaining_mxn": 223.05,
+  "total_spent_mxn": 27.92,
+  "remaining_mxn": 272.08,
+  "milestone_envelope_spent_mxn": 27.92,
+  "milestone_envelope_remaining_mxn": 222.08,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

@@ -328,6 +328,18 @@ function sortOwned(
   blocId: PlayableBlocId,
   orderType: OrderType,
 ): RegionId[] {
+  if (orderType === 'strategic-strike') {
+    return Object.values(state.regions)
+      .filter((region) => region.owner !== 'neutral' && region.owner !== blocId)
+      .sort(
+        (a, b) =>
+          b.strategicValue - a.strategicValue ||
+          b.industry - a.industry ||
+          a.id.localeCompare(b.id),
+      )
+      .map((region) => region.id)
+  }
+
   const owned = Object.values(state.regions).filter((region) => region.owner === blocId)
 
   switch (orderType) {
@@ -401,20 +413,6 @@ function sortOwned(
           (a, b) =>
             b.alignments[blocId] - a.alignments[blocId] ||
             b.strategicValue - a.strategicValue ||
-            a.id.localeCompare(b.id),
-        )
-        .map((region) => region.id)
-    case 'strategic-strike':
-      return Object.values(state.regions)
-        .filter(
-          (region) =>
-            region.owner !== 'neutral' &&
-            region.owner !== blocId,
-        )
-        .sort(
-          (a, b) =>
-            b.strategicValue - a.strategicValue ||
-            b.industry - a.industry ||
             a.id.localeCompare(b.id),
         )
         .map((region) => region.id)

@@ -112,6 +112,26 @@ describe('save/load', () => {
     expect(loaded.sandbox).toBeNull()
   })
 
+  it('normalizes older saves without a laboratory loadout and round-trips the current field', () => {
+    const game = createGame({
+      seed: 'SAVE',
+      mode: 'sandbox',
+      sandbox: { conventional: 51 },
+      labProject: 'The Quiet Bell',
+    })
+    const envelope = JSON.parse(
+      serializeSave(game, '2026-12-19T00:00:00.000Z'),
+    ) as Record<string, unknown>
+    const state = envelope.state as Record<string, unknown>
+    delete state.labProject
+
+    const loaded = deserializeSave(JSON.stringify({ ...envelope, state }))
+    expect(loaded.labProject).toBeNull()
+    expect(deserializeSave(serializeSave(game, '2026-12-19T00:00:00.000Z')).labProject).toBe(
+      'The Quiet Bell',
+    )
+  })
+
   it('rejects malformed, unsupported, and incomplete saves', () => {
     expect(() => deserializeSave('{')).toThrow()
     expect(() => deserializeSave('null')).toThrow()

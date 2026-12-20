@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M7 complete — live shell, deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, the Field Archive encyclopedia, and the Ashworks Laboratory. M8 (art, audio, polish, onboarding) is in progress.**
+**M0–M8 complete — live shell, deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, the Field Archive encyclopedia, the Ashworks Laboratory, and the Field Manual with audio and accessibility settings. M9 (balance, QA, release) is in progress.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
@@ -45,6 +45,7 @@ The production build is a static site; GitHub Pages serves it from the `dist` ar
 | [docs/reference/README.md](docs/reference/README.md) | The owner's visual reference board and what to take from it |
 | [docs/ASSESSMENT.md](docs/ASSESSMENT.md) | Scale, cost, and revenue background |
 | [STATUS.md](STATUS.md) | Current milestone, budget, and next action |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | Release candidate highlights, verification evidence, and known limits |
 | [docs/roadmap.json](docs/roadmap.json) | Machine-readable roadmap state |
 | [docs/cost-ledger.json](docs/cost-ledger.json) | Measured cost ledger |
 

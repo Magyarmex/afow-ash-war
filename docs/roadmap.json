@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 26.95,
-    "remaining_mxn": 273.05,
-    "milestone_remaining_mxn": 223.05,
+    "spent_mxn": 27.92,
+    "remaining_mxn": 272.08,
+    "milestone_remaining_mxn": 222.08,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M8",
+  "current_milestone": "M9",
   "gates": [
     {
       "id": "G0",
@@ -246,8 +246,8 @@
       "id": "M8",
       "title": "Art, audio, polish, onboarding",
       "cost_cap_mxn": 20,
-      "spent_mxn": 1.28,
-      "status": "in_progress",
+      "spent_mxn": 1.43,
+      "status": "done",
       "depends_on": ["M5", "M7"],
       "deliverables": [
         "visual pass: map, dossier cards, emblems, transitions",
@@ -265,8 +265,8 @@
       "id": "M9",
       "title": "Balance, QA, release",
       "cost_cap_mxn": 25,
-      "spent_mxn": 0,
-      "status": "pending",
+      "spent_mxn": 0.82,
+      "status": "in_progress",
       "depends_on": ["M8"],
       "gate_after": "G3",
       "deliverables": [

@@ -60,6 +60,9 @@ Decisions recorded here are settled. Agents should not re-litigate them unless t
 | D-054 | Dialog focus is trapped inside the open modal, Escape closes closable dialogs, and focus returns to the trigger. The map exposes selectable regions as a group with Enter/Space activation; the global `?` shortcut is ignored while typing in a field. | Makes the interface usable by keyboard without interfering with form entry. |
 | D-055 | The visual pass adds a selected-region pulse, a dossier accent, emblem depth, and screen transitions. Title, setup, and war-room layouts were checked at 1280×720 and 1920×1080 with no horizontal overflow. | Completes the planned visual pass and verifies both target resolutions. |
 | D-056 | A first-turn onboarding callout points to the Field Manual and can be dismissed; dismissal is stored in `afow:onboarding`. | Provides a tutorial entry point without blocking experienced players. |
+| D-057 | AI strategic-strike targeting now searches rival regions instead of filtering the AI’s own regions. A regression test covers late, high-escalation AI campaigns. | Fixes a real balance bug: previously the AI could never execute a strategic strike, leaving the strategic layer unused in AI-vs-AI campaigns. |
+| D-058 | The M9 human playthrough is recorded as a full 30-turn Atlantic Command campaign on seed `M9-HUMAN`, with UI-issued orders and event choices, ending in A Peace Worth Keeping (military 28%, civilization survival 80%, resilient). | Provides the required human-playthrough evidence for the release candidate. |
+| D-059 | The release candidate includes a root `RELEASE_NOTES.md` with feature highlights, QA evidence, performance measurements, and known limits. The final external G3 review remains an owner/Astra gate. | Makes the release auditable and keeps the remaining external gate explicit. |
 
 ## Open questions
 
