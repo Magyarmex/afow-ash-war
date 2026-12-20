@@ -131,12 +131,28 @@
       "cost_mxn": 8.25,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M1-verify measurement to the M2 implementation and browser-QA measurement. M2 remains in_progress at recording; commit, push, CI, and live verification are pending."
+    },
+    {
+      "id": "M2-verify",
+      "milestone": "M2",
+      "date": "2026-12-19",
+      "description": "M2 verification: commit, push, GitHub Actions build/lint/test/content validation/headless run, and live Pages check for the deployed map and command interface",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 24539,
+      "output_tokens": 7312,
+      "cached_input_tokens": 2006272,
+      "total_tokens": 2038123,
+      "cost_mxn": 0.19,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M2 implementation measurement to the verified CI and live-build measurement. CI run 50588241597 passed; the live page references the same JS and CSS bundles as the local dist."
     }
   ],
-  "total_spent_mxn": 18.44,
-  "remaining_mxn": 281.56,
-  "milestone_envelope_spent_mxn": 18.44,
-  "milestone_envelope_remaining_mxn": 231.56,
+  "total_spent_mxn": 18.63,
+  "remaining_mxn": 281.37,
+  "milestone_envelope_spent_mxn": 18.63,
+  "milestone_envelope_remaining_mxn": 231.37,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 18.44,
-    "remaining_mxn": 281.56,
-    "milestone_remaining_mxn": 231.56,
+    "spent_mxn": 18.63,
+    "remaining_mxn": 281.37,
+    "milestone_remaining_mxn": 231.37,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M2",
+  "current_milestone": "M3",
   "gates": [
     {
       "id": "G0",
@@ -132,8 +132,8 @@
       "id": "M2",
       "title": "Map and command interface",
       "cost_cap_mxn": 30,
-      "spent_mxn": 8.25,
-      "status": "in_progress",
+      "spent_mxn": 8.44,
+      "status": "done",
       "depends_on": ["M1"],
       "deliverables": [
         "SVG world map with 48 clickable regions",
@@ -153,7 +153,7 @@
       "title": "Conventional war, diplomacy, AI",
       "cost_cap_mxn": 35,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M2"],
       "deliverables": [
         "conventional unit pools, deployment, combat, fortification",
