@@ -8,10 +8,10 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0 — Foundation, documentation, and live shell.**
+**M0 complete — live shell. M1 (engine core and data model) is next.**
 
 - Repository scaffold: Vite + React + TypeScript.
-- Live target: <https://magyarmex.github.io/afow-ash-war/>.
+- Live: <https://magyarmex.github.io/afow-ash-war/>.
 - Budget: **300 MXN total**. The project is measured in cost, not human timelines.
 - Primary build agent: DeepSeek V4.1 Flash 1214. Minimal oversight: GPT-6.3 Astra and the project owner.
 

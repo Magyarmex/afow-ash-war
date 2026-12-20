@@ -1,14 +1,18 @@
 # Status
 
-**Current milestone:** M0 — Foundation, docs, live shell (in progress)
+**Current milestone:** M1 — Engine core and data model (ready to start)
+**Last completed:** M0 — Foundation, docs, live shell (done)
 
 ## Done
 
-- Repo created: `Magyarmex/afow-ash-war`.
+- Public repository: `Magyarmex/afow-ash-war`.
 - Vite + React + TypeScript scaffold.
-- `PLAN.md`, `ROADMAP.md`, `AGENTS.md`, and the docs set.
+- `PLAN.md`, `ROADMAP.md`, `AGENTS.md`, `STATUS.md`, and the full `docs/` set.
 - `scripts/cost-report.mjs` for measured session cost.
-- Title screen and Pages workflow in progress.
+- Title screen with the 1983 archive / 2076 hardware visual language.
+- GitHub Actions Pages workflow.
+- Live shell verified at <https://magyarmex.github.io/afow-ash-war/>.
+- G0 passed.
 
 ## Measured cost
 
@@ -17,15 +21,15 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 4.23 MXN |
-| Remaining | 295.77 MXN |
+| Measured spend so far | 4.42 MXN |
+| Remaining | 295.58 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 4.23 MXN figure is the measured cost of the concept, planning, and repo-foundation work at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 4.42 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, and live verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Finish M0: build the title screen, run `npm run build`, push to GitHub, enable Pages, and verify <https://magyarmex.github.io/afow-ash-war/>. Then update the ledger and mark M0 done.
+Start M1: define the engine core and data model, add the seeded RNG and 30-turn headless simulation, add Vitest tests, and validate content references. Use the workflow in [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md).
 
 ## Blockers
 

@@ -35,12 +35,28 @@
       "cost_mxn": 1.11,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the P0-planning measurement to the pre-commit M0 measurement."
+    },
+    {
+      "id": "M0-verify",
+      "milestone": "M0",
+      "date": "2026-12-19",
+      "description": "M0 verification: git push, GitHub Pages enablement, Actions build/deploy, and live title-screen check",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 9524,
+      "output_tokens": 5329,
+      "cached_input_tokens": 2624256,
+      "total_tokens": 2639109,
+      "cost_mxn": 0.19,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the pre-commit M0 measurement to the verified live-shell measurement."
     }
   ],
-  "total_spent_mxn": 4.23,
-  "remaining_mxn": 295.77,
-  "milestone_envelope_spent_mxn": 4.23,
-  "milestone_envelope_remaining_mxn": 245.77,
+  "total_spent_mxn": 4.42,
+  "remaining_mxn": 295.58,
+  "milestone_envelope_spent_mxn": 4.42,
+  "milestone_envelope_remaining_mxn": 245.58,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

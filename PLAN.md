@@ -2,7 +2,7 @@
 
 **Slogan:** *Win the war. Keep the world.*
 
-**Status:** approved and funded. M0 in progress. Repository populated; title screen and live shell under construction.
+**Status:** approved and funded. M0 complete and verified live. M1 (engine core and data model) is next.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
 **Target:** a complete, original, single-player browser game hosted on GitHub Pages.
 **Budget:** **300 MXN total** (250 MXN milestones + 50 MXN reserve). Cost is the clock; no human timelines.
@@ -340,7 +340,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0 is in progress: the repository is populated, the title screen and Pages workflow are being finished, and the cost ledger has a measured foundation spend. The next step is to complete M0, verify <https://magyarmex.github.io/afow-ash-war/>, and mark it done.
+M0 is complete: the repository is populated, the title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **4.42 MXN**. The next step is M1: the engine core and data model.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

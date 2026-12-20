@@ -21,7 +21,7 @@
 
 | ID | Milestone | Cap (MXN) | Depends on | Status |
 |---|---|---:|---|---|
-| M0 | Foundation, docs, live shell | 15 | — | in_progress |
+| M0 | Foundation, docs, live shell | 15 | — | done |
 | M1 | Engine core and data model | 25 | M0 | pending |
 | M2 | Map and command interface | 30 | M1 | pending |
 | M3 | Conventional war, diplomacy, AI | 35 | M2 | pending |
@@ -34,6 +34,8 @@
 | | **Total** | **250** | | |
 
 The machine-readable source of truth is [docs/roadmap.json](docs/roadmap.json). This table is a human summary.
+
+G0 is passed: the repository is public, the documentation is in place, the title screen is live at <https://magyarmex.github.io/afow-ash-war/>, and the measured M0 cost is **4.42 MXN**.
 
 ### M0 — Foundation, docs, live shell
 
@@ -179,6 +181,8 @@ The machine-readable source of truth is [docs/roadmap.json](docs/roadmap.json). 
 | G1 | M4 | Full campaign playable with conventional + strategic layers; collapse and endings work | GPT-6.3 Astra (cap 25 MXN) + owner |
 | G2 | M7 | All content complete: codex, lab, modes | Agent self-check + owner spot check |
 | G3 | M9 | Release candidate verified live; tests and QA pass | GPT-6.3 Astra (cap 25 MXN) + owner |
+
+**Gate status:** G0 passed. G1, G2, and G3 pending.
 
 Gate reviews are **small**: a diff summary, acceptance evidence, and 3–5 specific questions. They are not open-ended code reviews.
 

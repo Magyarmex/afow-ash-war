@@ -53,7 +53,7 @@ The first measured entry, for the concept and planning work, was:
 | Total tokens | 17,707,742 |
 | Cost | **3.12 MXN** |
 
-The M0 foundation delta (scaffold, docs, title screen, workflow) added **1.11 MXN**, for a pre-commit total of **4.23 MXN**. The current total is always in `docs/cost-ledger.json`.
+The M0 foundation and verification work brought the measured total to **4.42 MXN**. The current total is always in `docs/cost-ledger.json`.
 
 At these rates, the DeepSeek model bill is small; the **GPT-6.3 Astra oversight** is the expensive line. A single GPT review with 1M input tokens and 0.1M output tokens costs about $12 (about 218 MXN) at API rates. That is why GPT is limited to two small gate reviews and the 50 MXN reserve.
 

@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 4.23,
-    "remaining_mxn": 295.77,
-    "milestone_remaining_mxn": 245.77,
+    "spent_mxn": 4.42,
+    "remaining_mxn": 295.58,
+    "milestone_remaining_mxn": 245.58,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M0",
+  "current_milestone": "M1",
   "gates": [
     {
       "id": "G0",
@@ -38,7 +38,8 @@
         "GitHub Actions is green",
         "live URL loads the title screen",
         "cost ledger has a measured entry"
-      ]
+      ],
+      "status": "passed"
     },
     {
       "id": "G1",
@@ -50,7 +51,8 @@
         "conventional and strategic layers work",
         "collapse and endings work",
         "tests pass"
-      ]
+      ],
+      "status": "pending"
     },
     {
       "id": "G2",
@@ -61,7 +63,8 @@
         "50-60 codex entries are browsable and linked",
         "lab projects can be created and used in sandbox",
         "all modes start and end"
-      ]
+      ],
+      "status": "pending"
     },
     {
       "id": "G3",
@@ -73,7 +76,8 @@
         "full human playthrough reaches an ending",
         "live site loads the final build",
         "release notes and disclaimers are present"
-      ]
+      ],
+      "status": "pending"
     }
   ],
   "milestones": [
@@ -81,8 +85,8 @@
       "id": "M0",
       "title": "Foundation, docs, live shell",
       "cost_cap_mxn": 15,
-      "spent_mxn": 4.23,
-      "status": "in_progress",
+      "spent_mxn": 4.42,
+      "status": "done",
       "depends_on": [],
       "gate_after": "G0",
       "deliverables": [
