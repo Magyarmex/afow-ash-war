@@ -26,8 +26,8 @@
 | M2 | Map and command interface | 30 | M1 | done |
 | M3 | Conventional war, diplomacy, AI | 35 | M2 | done |
 | M4 | Strategic layer and collapse | 35 | M3 | done |
-| M5 | Modes and scenarios | 20 | M4 | in_progress |
-| M6 | Encyclopedia | 30 | M4 | pending |
+| M5 | Modes and scenarios | 20 | M4 | done |
+| M6 | Encyclopedia | 30 | M4 | in_progress |
 | M7 | WMD laboratory | 15 | M6 | pending |
 | M8 | Art, audio, polish, onboarding | 20 | M5, M7 | pending |
 | M9 | Balance, QA, release | 25 | M8 | pending |

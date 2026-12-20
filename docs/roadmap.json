@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 22.45,
-    "remaining_mxn": 277.55,
-    "milestone_remaining_mxn": 227.55,
+    "spent_mxn": 22.58,
+    "remaining_mxn": 277.42,
+    "milestone_remaining_mxn": 227.42,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M5",
+  "current_milestone": "M6",
   "gates": [
     {
       "id": "G0",
@@ -191,8 +191,8 @@
       "id": "M5",
       "title": "Modes and scenarios",
       "cost_cap_mxn": 20,
-      "spent_mxn": 0.9,
-      "status": "in_progress",
+      "spent_mxn": 1.03,
+      "status": "done",
       "depends_on": ["M4"],
       "deliverables": [
         "Historical Campaign, Alternate History, Sandbox, Observer, Age of Ashes epilogue",
@@ -210,7 +210,7 @@
       "title": "Encyclopedia",
       "cost_cap_mxn": 30,
       "spent_mxn": 0,
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M4"],
       "deliverables": [
         "50-60 entries, 12k-18k words, 8 sections",

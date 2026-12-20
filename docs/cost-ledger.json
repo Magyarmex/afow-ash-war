@@ -227,12 +227,28 @@
       "cost_mxn": 0.9,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M4-verify measurement to the M5 implementation and browser-QA measurement. M5 remains in_progress at recording; commit, push, CI, and live verification are pending."
+    },
+    {
+      "id": "M5-verify",
+      "milestone": "M5",
+      "date": "2026-12-20",
+      "description": "M5 verification: commit, push, GitHub Actions build/lint/test/content validation/headless run/100-campaign AI batch, and live Pages check for the modes build",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 6773,
+      "output_tokens": 4612,
+      "cached_input_tokens": 1815552,
+      "total_tokens": 1826937,
+      "cost_mxn": 0.13,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M5 implementation measurement to the verified CI and live-build measurement. CI run 50591955532 passed, including the 100-campaign batch; the live page references the same JS and CSS bundles as the local dist."
     }
   ],
-  "total_spent_mxn": 22.45,
-  "remaining_mxn": 277.55,
-  "milestone_envelope_spent_mxn": 22.45,
-  "milestone_envelope_remaining_mxn": 227.55,
+  "total_spent_mxn": 22.58,
+  "remaining_mxn": 277.42,
+  "milestone_envelope_spent_mxn": 22.58,
+  "milestone_envelope_remaining_mxn": 227.42,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }
