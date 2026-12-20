@@ -3,7 +3,7 @@
 **Slogan:** *Win the war. Save the world.*
 **Tagline:** *Victory is not survival.*
 
-**Status:** approved and funded. M0–M8 complete and verified live. M9 (balance, QA, release) is in progress.
+**Status:** approved and funded. M0–M9 complete and verified live. The release candidate is deployed; external gate reviews remain owner/Astra actions.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
 **Target:** a complete, original, single-player browser game hosted on GitHub Pages.
 **Budget:** **300 MXN total** (250 MXN milestones + 50 MXN reserve). Cost is the clock; no human timelines.
@@ -342,7 +342,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0–M8 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the Field Archive encyclopedia is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, and the Field Manual, audio settings, reduced motion, and onboarding are in place. M9 (balance, QA, and release) is implemented and awaiting final verification. The measured spend through M9 implementation and QA is **27.92 MXN**; see `docs/cost-ledger.json`.
+M0–M9 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the Field Archive encyclopedia is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, the Field Manual, audio settings, reduced motion, and onboarding are in place, and the release candidate passed its balance, human-playthrough, save-compatibility, performance, and live-release checks. The measured spend through M9 verification is **28.76 MXN**; see `docs/cost-ledger.json`.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

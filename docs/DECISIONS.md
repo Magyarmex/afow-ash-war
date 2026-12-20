@@ -63,6 +63,7 @@ Decisions recorded here are settled. Agents should not re-litigate them unless t
 | D-057 | AI strategic-strike targeting now searches rival regions instead of filtering the AI’s own regions. A regression test covers late, high-escalation AI campaigns. | Fixes a real balance bug: previously the AI could never execute a strategic strike, leaving the strategic layer unused in AI-vs-AI campaigns. |
 | D-058 | The M9 human playthrough is recorded as a full 30-turn Atlantic Command campaign on seed `M9-HUMAN`, with UI-issued orders and event choices, ending in A Peace Worth Keeping (military 28%, civilization survival 80%, resilient). | Provides the required human-playthrough evidence for the release candidate. |
 | D-059 | The release candidate includes a root `RELEASE_NOTES.md` with feature highlights, QA evidence, performance measurements, and known limits. The final external G3 review remains an owner/Astra gate. | Makes the release auditable and keeps the remaining external gate explicit. |
+| D-060 | M9 verification is complete: CI run `50597938913` passed, the live page references the same JS/CSS bundles as local `dist`, and a fresh browser session loaded the Field Manual and started a campaign without console errors. The live bundle is `index-Dj7_IzGR.js` / `index-CBYrdhnv.css`. | Records the final release-candidate evidence and the deployed artifact identity. |
 
 ## Open questions
 

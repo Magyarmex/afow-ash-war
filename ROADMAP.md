@@ -30,7 +30,7 @@
 | M6 | Encyclopedia | 30 | M4 | done |
 | M7 | WMD laboratory | 15 | M6 | done |
 | M8 | Art, audio, polish, onboarding | 20 | M5, M7 | done |
-| M9 | Balance, QA, release | 25 | M8 | in_progress |
+| M9 | Balance, QA, release | 25 | M8 | done |
 | | **Total** | **250** | | |
 
 The machine-readable source of truth is [docs/roadmap.json](docs/roadmap.json). This table is a human summary.

@@ -1,15 +1,15 @@
 {
   "project": "AFOW: The Ash War",
   "version": "1.0.0",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "budget": {
     "currency": "MXN",
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 27.92,
-    "remaining_mxn": 272.08,
-    "milestone_remaining_mxn": 222.08,
+    "spent_mxn": 28.76,
+    "remaining_mxn": 271.24,
+    "milestone_remaining_mxn": 221.24,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M9",
+  "current_milestone": "complete",
   "gates": [
     {
       "id": "G0",
@@ -265,8 +265,8 @@
       "id": "M9",
       "title": "Balance, QA, release",
       "cost_cap_mxn": 25,
-      "spent_mxn": 0.82,
-      "status": "in_progress",
+      "spent_mxn": 1.66,
+      "status": "done",
       "depends_on": ["M8"],
       "gate_after": "G3",
       "deliverables": [

@@ -10,10 +10,11 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M8 complete — live shell, deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, the Field Archive encyclopedia, the Ashworks Laboratory, and the Field Manual with audio and accessibility settings. M9 (balance, QA, release) is in progress.**
+**M0–M9 complete — release candidate live. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, the Field Archive encyclopedia, the Ashworks Laboratory, the Field Manual with audio and accessibility settings, and the final balance, QA, and release pass.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
+- Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - Budget: **300 MXN total**. The project is measured in cost, not human timelines.
 - Primary build agent: DeepSeek V4.1 Flash 1214. Minimal oversight: GPT-6.3 Astra and the project owner.
 
