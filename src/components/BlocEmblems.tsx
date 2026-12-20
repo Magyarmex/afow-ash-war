@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-type Bloc = 'atlantic' | 'union' | 'shanghai'
+export type Bloc = 'atlantic' | 'union' | 'shanghai'
 
 const labels: Record<Bloc, string> = {
   atlantic: 'Atlantic',
@@ -142,5 +142,14 @@ export function BlocEmblems() {
         )
       })}
     </div>
+  )
+}
+
+export function BlocEmblem({ bloc, className }: { bloc: Bloc; className?: string }) {
+  const Emblem = emblems[bloc]
+  return (
+    <span className={className ? `bloc-emblem ${className}` : 'bloc-emblem'} aria-hidden="true">
+      <Emblem />
+    </span>
   )
 }

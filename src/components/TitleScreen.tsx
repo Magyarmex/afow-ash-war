@@ -1,0 +1,71 @@
+import type { GameState } from '../engine/types'
+import { blocName } from '../ui/format'
+import { BlocEmblems } from './BlocEmblems'
+import { CommandCenter } from './CommandCenter'
+import { FeatureStrip } from './FeatureStrip'
+import { WarGlobe } from './WarGlobe'
+
+interface TitleScreenProps {
+  onNewOperation: () => void
+  onContinue: () => void
+  savedGame: GameState | null
+}
+
+export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScreenProps) {
+  return (
+    <main className="title-screen">
+      <header className="title-bar">
+        <span className="title-bar__mark">AFOW / Strategic Command</span>
+        <span className="title-bar__meta">Alternate 1983 / 11:57</span>
+      </header>
+
+      <section className="title-screen__body">
+        <div className="title-block">
+          <BlocEmblems />
+
+          <p className="title-block__kicker">Alternate 1983 / Seven-month global conflict</p>
+
+          <h1 className="title-block__title" aria-label="AFOW: The Ash War">
+            <span className="title-block__title-top">AFOW:</span>
+            <span className="title-block__title-main">The Ash War</span>
+          </h1>
+
+          <p className="title-block__slogan">
+            <span>Win the war. Save the world.</span>
+          </p>
+
+          <p className="title-block__tagline">Victory is not survival.</p>
+
+          <p className="title-block__frame">
+            A turn-based geopolitical strategy game and interactive military encyclopedia.
+          </p>
+
+          <div className="title-block__actions">
+            <button type="button" className="operation-button" onClick={onNewOperation}>
+              New Operation
+            </button>
+            {savedGame ? (
+              <button
+                type="button"
+                className="operation-button operation-button--secondary"
+                onClick={onContinue}
+              >
+                Continue Operation
+              </button>
+            ) : null}
+            <p className="title-screen__note" role="status" aria-live="polite">
+              {savedGame
+                ? `Saved operation: turn ${savedGame.turn} of ${savedGame.maxTurns}, ${blocName(savedGame.playerBloc)}. Stored in this browser.`
+                : 'No saved operation in this browser. Open a new command to begin.'}
+            </p>
+          </div>
+        </div>
+
+        <WarGlobe />
+      </section>
+
+      <CommandCenter />
+      <FeatureStrip />
+    </main>
+  )
+}

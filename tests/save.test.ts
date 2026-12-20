@@ -49,6 +49,18 @@ describe('save/load', () => {
     expect(importSave(exported)).toEqual(game)
   })
 
+  it('loads an M1 save that predates the orders counter', () => {
+    const game = createGame({ seed: 'SAVE' })
+    const envelope = JSON.parse(
+      serializeSave(game, '2026-12-19T00:00:00.000Z'),
+    ) as Record<string, unknown>
+    const state = { ...(envelope.state as Record<string, unknown>) }
+    delete state.ordersThisTurn
+
+    const loaded = deserializeSave(JSON.stringify({ ...envelope, state }))
+    expect(loaded.ordersThisTurn).toBe(0)
+  })
+
   it('rejects malformed, unsupported, and incomplete saves', () => {
     expect(() => deserializeSave('{')).toThrow()
     expect(() => deserializeSave('null')).toThrow()

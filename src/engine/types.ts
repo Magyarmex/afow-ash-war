@@ -15,6 +15,13 @@ export type CodexId = string
 export type GameMode = 'historical' | 'alternate' | 'sandbox' | 'observer'
 export type GamePhase = 'orders' | 'event' | 'ended'
 
+export type OrderType =
+  | 'fortify'
+  | 'industrial-grant'
+  | 'civil-defense'
+  | 'garrison'
+  | 'diplomatic-overture'
+
 export type GameEndingId =
   | 'peace-worth-keeping'
   | 'cost-of-victory'
@@ -252,9 +259,24 @@ export interface EventHistoryEntry {
 
 export interface LogEntry {
   turn: number
-  kind: 'system' | 'economy' | 'research' | 'event' | 'clock' | 'ending'
+  kind: 'system' | 'economy' | 'research' | 'event' | 'clock' | 'ending' | 'order'
   bloc?: BlocId
   message: string
+}
+
+export interface OrderDefinition {
+  id: OrderType
+  name: string
+  description: string
+  effect: string
+  /** Political capital spent when the order is issued. */
+  cost: number
+  target: 'owned' | 'neutral'
+}
+
+export interface OrderCheck {
+  ok: boolean
+  reason?: string
 }
 
 export interface Ending {
@@ -299,6 +321,8 @@ export interface GameState {
   log: LogEntry[]
   ending: Ending | null
   flags: Record<string, boolean>
+  /** Player orders issued in the current turn. Reset by endTurn. */
+  ordersThisTurn: number
 }
 
 export interface CreateGameOptions {

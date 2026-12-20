@@ -14,6 +14,7 @@
 - Live shell verified at <https://magyarmex.github.io/afow-ash-war/>.
 - G0 passed.
 - M1 engine core and data model: deterministic RNG, state, economy, research, events, turn loop, endings, save/load, 48 regions, 36 technologies, 18 events, 58 codex entries, 43 Vitest tests, and a seeded 30-turn headless run. CI run `50577593420` passed; the live shell was checked after deployment.
+- M2 implementation (verification pending): 48-region interactive SVG world map, setup and title-to-game navigation, war-room HUD with turn/bloc/industry/research/political/stability/Doomsday Clock, region dossier, five regional orders with two slots per turn and deterministic AI orders, research and allocation modals, event/ending modals, field log, autosave/continue, and responsive styling. 56 Vitest tests pass; build and lint pass; content validation and the 30-turn headless run pass. Browser QA played turns 1–5 through the UI against AI orders, resolved events, selected a neutral region for a diplomatic overture, started research, applied an allocation, reloaded and continued the save, and found no console errors at desktop and mobile widths.
 
 ## Measured cost
 
@@ -22,15 +23,16 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 10.19 MXN |
-| Remaining | 289.81 MXN |
+| Measured spend so far | 18.44 MXN |
+| Remaining | 281.56 MXN |
+| M2 spend so far | 8.25 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 10.19 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, and the complete M1 engine/data implementation and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 18.44 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, and the M2 implementation and browser QA at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Build M2: SVG world map with 48 clickable regions, HUD, region dossier, order panel, end-turn flow, mode select and setup skeleton, and title-to-game navigation. The engine is ready; the UI must call it without owning simulation rules.
+Commit and push the M2 implementation, wait for CI, verify the live build, then record the verification cost and mark M2 done. M3 (conventional war, diplomacy, AI) is next.
 
 ## Blockers
 

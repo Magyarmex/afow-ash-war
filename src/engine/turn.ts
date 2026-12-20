@@ -5,6 +5,7 @@ import { advanceResearch, autoStartResearch } from './research'
 import { selectEvent } from './events'
 import { finalizeGameInPlace } from './ending'
 import { cloneState } from './state'
+import { resolveAiOrders } from './orders'
 
 const PLAYABLE_IDS = BLOCS.filter((bloc) => bloc.playable).map(
   (bloc) => bloc.id as PlayableBlocId,
@@ -23,6 +24,7 @@ export function endTurn(state: GameState): GameState {
   }
 
   let current = cloneState(state)
+  current = resolveAiOrders(current)
   const reports = applyEconomyInPlace(current)
 
   const aiBlocs = PLAYABLE_IDS.filter((blocId) => blocId !== current.playerBloc)
@@ -49,6 +51,7 @@ export function endTurn(state: GameState): GameState {
   }
 
   current.turn += 1
+  current.ordersThisTurn = 0
   const selection = selectEvent(current)
   current = selection.state
   return current

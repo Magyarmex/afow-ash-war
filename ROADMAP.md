@@ -22,8 +22,8 @@
 | ID | Milestone | Cap (MXN) | Depends on | Status |
 |---|---|---:|---|---|
 | M0 | Foundation, docs, live shell | 15 | — | done |
-| M1 | Engine core and data model | 25 | M0 | pending |
-| M2 | Map and command interface | 30 | M1 | pending |
+| M1 | Engine core and data model | 25 | M0 | done |
+| M2 | Map and command interface | 30 | M1 | in_progress |
 | M3 | Conventional war, diplomacy, AI | 35 | M2 | pending |
 | M4 | Strategic layer and collapse | 35 | M3 | pending |
 | M5 | Modes and scenarios | 20 | M4 | pending |

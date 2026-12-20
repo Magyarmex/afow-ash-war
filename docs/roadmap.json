@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 10.19,
-    "remaining_mxn": 289.81,
-    "milestone_remaining_mxn": 239.81,
+    "spent_mxn": 18.44,
+    "remaining_mxn": 281.56,
+    "milestone_remaining_mxn": 231.56,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -132,7 +132,7 @@
       "id": "M2",
       "title": "Map and command interface",
       "cost_cap_mxn": 30,
-      "spent_mxn": 0,
+      "spent_mxn": 8.25,
       "status": "in_progress",
       "depends_on": ["M1"],
       "deliverables": [

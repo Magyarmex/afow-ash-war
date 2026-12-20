@@ -1,66 +1,91 @@
 import { useState } from 'react'
-import { BlocEmblems } from './components/BlocEmblems'
-import { CommandCenter } from './components/CommandCenter'
-import { FeatureStrip } from './components/FeatureStrip'
-import { WarGlobe } from './components/WarGlobe'
+import { GameSetup } from './components/GameSetup'
+import { TitleScreen } from './components/TitleScreen'
+import { WarRoom } from './components/WarRoom'
+import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
+import { createGame } from './engine/state'
+import type { GameState, PlayableBlocId } from './engine/types'
 import './App.css'
+import './styles/game.css'
+
+type Screen = 'title' | 'setup' | 'game'
+
+function loadSavedOperation(): GameState | null {
+  try {
+    return loadFromStorage(window.localStorage)
+  } catch {
+    try {
+      deleteSave(window.localStorage)
+    } catch {
+      // The browser may refuse storage entirely; the war room still works without autosave.
+    }
+    return null
+  }
+}
 
 function App() {
-  const [notice, setNotice] = useState(false)
+  const [screen, setScreen] = useState<Screen>('title')
+  const [game, setGame] = useState<GameState | null>(null)
+  const [gameKey, setGameKey] = useState(0)
+  const [savedGame, setSavedGame] = useState<GameState | null>(loadSavedOperation)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  const updateGame = (next: GameState) => {
+    setGame(next)
+    try {
+      saveToStorage(window.localStorage, next)
+      setSavedGame(next)
+      setSaveError(null)
+    } catch (caught) {
+      setSaveError(
+        caught instanceof Error ? caught.message : 'The browser refused to store the operation.',
+      )
+    }
+  }
+
+  const startNewOperation = (options: { seed: string; playerBloc: PlayableBlocId }) => {
+    updateGame(createGame({ ...options, mode: 'alternate' }))
+    setGameKey((current) => current + 1)
+    setScreen('game')
+  }
+
+  const continueOperation = () => {
+    if (!savedGame) return
+    setGame(savedGame)
+    setGameKey((current) => current + 1)
+    setScreen('game')
+  }
+
+  if (screen === 'game' && game) {
+    return (
+      <WarRoom
+        key={gameKey}
+        game={game}
+        onChange={updateGame}
+        onExit={() => setScreen('title')}
+        onNewOperation={() => setScreen('setup')}
+        saveError={saveError}
+      />
+    )
+  }
+
+  if (screen === 'setup') {
+    return (
+      <GameSetup
+        onBack={() => setScreen('title')}
+        onStart={startNewOperation}
+        savedGame={savedGame}
+        onContinue={continueOperation}
+      />
+    )
+  }
 
   return (
-    <main className="title-screen">
-      <header className="title-bar">
-        <span className="title-bar__mark">AFOW / Strategic Command</span>
-        <span className="title-bar__meta">Alternate 1983 / 11:57</span>
-      </header>
-
-      <section className="title-screen__body">
-        <div className="title-block">
-          <BlocEmblems />
-
-          <p className="title-block__kicker">
-            Alternate 1983 / Seven-month global conflict
-          </p>
-
-          <h1 className="title-block__title" aria-label="AFOW: The Ash War">
-            <span className="title-block__title-top">AFOW:</span>
-            <span className="title-block__title-main">The Ash War</span>
-          </h1>
-
-          <p className="title-block__slogan">
-            <span>Win the war. Save the world.</span>
-          </p>
-
-          <p className="title-block__tagline">Victory is not survival.</p>
-
-          <p className="title-block__frame">
-            A turn-based geopolitical strategy game and interactive military
-            encyclopedia.
-          </p>
-
-          <div className="title-block__actions">
-            <button
-              type="button"
-              className="operation-button"
-              onClick={() => setNotice(true)}
-            >
-              New Operation
-            </button>
-            <p className="title-screen__note" role="status" aria-live="polite">
-              {notice
-                ? 'The war room is not installed yet. This is the M0 foundation shell; M1 builds the engine and M2 builds the command interface.'
-                : 'The archive terminal is initializing.'}
-            </p>
-          </div>
-        </div>
-
-        <WarGlobe />
-      </section>
-
-      <CommandCenter />
-      <FeatureStrip />
-    </main>
+    <TitleScreen
+      onNewOperation={() => setScreen('setup')}
+      onContinue={continueOperation}
+      savedGame={savedGame}
+    />
   )
 }
 

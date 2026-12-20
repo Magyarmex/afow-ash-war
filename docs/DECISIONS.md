@@ -27,6 +27,9 @@ Decisions recorded here are settled. Agents should not re-litigate them unless t
 | D-021 | Save format version 1 with a pure `SaveStorage` adapter, export/import functions, and strict shape/version validation. The M2 UI will pass `localStorage`; the engine does not import the DOM. | The plan requires browser saves, and the engine must remain UI-free and testable. |
 | D-022 | M1 headless policy: the player starts the first available technology, AI blocs follow a fixed branch priority, and events resolve with their first option. This is a deterministic smoke test, not a balance policy. | Gives a repeatable 30-turn run with a stable fingerprint; balance is an M3/M4 concern. |
 | D-023 | M1 event effects apply `bloc` deltas to the player's bloc, `global` deltas to the clock/indicators, and `regions` deltas to named regions. | Keeps the M1 event model simple and testable; M3 diplomacy can extend it. |
+| D-024 | M2 regional orders are fortify, industrial grant, civil defense, garrison draft, and diplomatic overture. The player has two order slots per turn; orders cost political capital. Each non-player bloc issues one deterministic eligible order per turn, prioritized by a fixed policy per bloc. | Gives M2 a playable command loop and visible AI activity without implementing M3 combat or diplomacy resolution. |
+| D-025 | The world map uses Natural Earth projection from `world-atlas` and an explicit alternate-1983 mapping from countries to the 48 AFOW regions in `src/data/worldRegions.ts`. The map is a gameplay abstraction, not a claim about real alliances or borders. | The data set must render a coherent 48-region map while keeping the setting original and fictional. |
+| D-026 | M1 saves without `ordersThisTurn` load with a normalized value of zero. The save version stays 1. | M2 adds a field to the save shape without breaking the M1 saves already stored in a player's browser. |
 
 ## Open questions
 

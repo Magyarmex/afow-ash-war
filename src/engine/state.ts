@@ -123,6 +123,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     ],
     ending: null,
     flags: {},
+    ordersThisTurn: 0,
   }
 }
 

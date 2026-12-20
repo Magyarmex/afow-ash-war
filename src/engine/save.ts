@@ -130,6 +130,12 @@ function isGameState(value: unknown): value is GameState {
   if (!Array.isArray(value.log)) return false
   if (!(value.ending === null || isRecord(value.ending))) return false
   if (!isRecord(value.flags)) return false
+  if (
+    value.ordersThisTurn !== undefined &&
+    (!isNumber(value.ordersThisTurn) || value.ordersThisTurn < 0)
+  ) {
+    return false
+  }
 
   return true
 }
@@ -165,7 +171,10 @@ export function deserializeSave(json: string): GameState {
     throw new Error('Save state is missing required fields or uses an unsupported game version')
   }
 
-  return parsed.state
+  const state = parsed.state as GameState & { ordersThisTurn?: number }
+  // M1 saves predate the per-turn order counter. Treat them as a fresh turn.
+  if (state.ordersThisTurn === undefined) state.ordersThisTurn = 0
+  return state
 }
 
 export function exportSave(state: GameState, savedAt?: string): string {

@@ -115,12 +115,28 @@
       "cost_mxn": 0.39,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the pre-commit M1 measurement to the verified CI and live-shell measurement."
+    },
+    {
+      "id": "M2-command-interface",
+      "milestone": "M2",
+      "date": "2026-12-19",
+      "description": "M2 map and command interface: SVG world map with 48 selectable regions, setup and title-to-game flow, war-room HUD, region dossier, five regional orders with deterministic AI orders, research and allocation modals, event and ending modals, field log, responsive archival styling, 56 Vitest tests, and desktop/mobile browser QA covering five played turns, save/continue, and console checks",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 309342,
+      "output_tokens": 1227387,
+      "cached_input_tokens": 20862208,
+      "total_tokens": 22398937,
+      "cost_mxn": 8.25,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M1-verify measurement to the M2 implementation and browser-QA measurement. M2 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 10.19,
-  "remaining_mxn": 289.81,
-  "milestone_envelope_spent_mxn": 10.19,
-  "milestone_envelope_remaining_mxn": 239.81,
+  "total_spent_mxn": 18.44,
+  "remaining_mxn": 281.56,
+  "milestone_envelope_spent_mxn": 18.44,
+  "milestone_envelope_remaining_mxn": 231.56,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

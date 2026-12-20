@@ -1,0 +1,235 @@
+import { useState } from 'react'
+import { PLAYABLE_BLOCS } from '../data/blocs'
+import type { GameState, PlayableBlocId } from '../engine/types'
+import { BlocEmblem, type Bloc } from './BlocEmblems'
+
+interface GameSetupProps {
+  onBack: () => void
+  onStart: (options: { seed: string; playerBloc: PlayableBlocId }) => void
+  savedGame: GameState | null
+  onContinue: () => void
+}
+
+const MODES = [
+  {
+    id: 'alternate',
+    name: 'Alternate History',
+    description: 'The 1983 divergence. Open-ended events and the full strategic clock.',
+    available: true,
+  },
+  {
+    id: 'historical',
+    name: 'Historical Campaign',
+    description: 'The canonical seven-month Ash War.',
+    available: false,
+  },
+  {
+    id: 'sandbox',
+    name: 'Sandbox',
+    description: 'Custom starting conditions and projects.',
+    available: false,
+  },
+  {
+    id: 'observer',
+    name: 'Observer',
+    description: 'The AI plays every bloc while you watch.',
+    available: false,
+  },
+] as const
+
+const BLOC_STATS: Array<{ key: keyof (typeof PLAYABLE_BLOCS)[number]; label: string }> = [
+  { key: 'startingIndustry', label: 'Industry' },
+  { key: 'startingResearch', label: 'Research' },
+  { key: 'startingPolitical', label: 'Political' },
+  { key: 'startingStability', label: 'Stability' },
+]
+
+export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupProps) {
+  const [selectedBloc, setSelectedBloc] = useState<PlayableBlocId>('atlantic')
+  const [seed, setSeed] = useState('AFOW-1983')
+  const [error, setError] = useState<string | null>(null)
+  const selected = PLAYABLE_BLOCS.find((bloc) => bloc.id === selectedBloc) ?? PLAYABLE_BLOCS[0]
+
+  const begin = () => {
+    const trimmed = seed.trim()
+    if (!trimmed) {
+      setError('Enter an operation seed before beginning.')
+      return
+    }
+    setError(null)
+    onStart({ seed: trimmed, playerBloc: selectedBloc })
+  }
+
+  return (
+    <main className="setup-screen">
+      <header className="setup-bar">
+        <div>
+          <span className="setup-bar__mark">AFOW / Strategic Command</span>
+          <span className="setup-bar__meta">New operation / Alternate 1983</span>
+        </div>
+        <button type="button" className="stamp-button stamp-button--ghost" onClick={onBack}>
+          Back to title
+        </button>
+      </header>
+
+      <div className="setup-grid">
+        <section className="setup-form">
+          <p className="setup-kicker">Operation file / 1983</p>
+          <h1 className="setup-title">Open a new command</h1>
+          <p className="setup-lead">
+            Choose the bloc you will lead. The war room opens at 11:30 on the Doomsday Clock; the
+            first five turns are yours to shape.
+          </p>
+
+          {savedGame ? (
+            <div className="setup-resume">
+              <div>
+                <span className="section-kicker">Saved operation</span>
+                <p>
+                  Turn {savedGame.turn} of {savedGame.maxTurns} · {savedGame.playerBloc} ·{' '}
+                  {savedGame.seed}
+                </p>
+              </div>
+              <button type="button" className="stamp-button" onClick={onContinue}>
+                Resume operation
+              </button>
+            </div>
+          ) : null}
+
+          <section className="setup-section">
+            <div className="setup-section__heading">
+              <span className="setup-step">01</span>
+              <h2>Scenario</h2>
+              <span className="setup-section__note">Mode selection</span>
+            </div>
+            <div className="mode-grid">
+              {MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  className={[
+                    'mode-card',
+                    mode.id === 'alternate' ? 'is-selected' : '',
+                    !mode.available ? 'is-unavailable' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  disabled={!mode.available}
+                  aria-pressed={mode.id === 'alternate'}
+                >
+                  <span className="mode-card__name">{mode.name}</span>
+                  <span className="mode-card__description">{mode.description}</span>
+                  <span className="mode-card__status">
+                    {mode.available ? 'Available' : 'Later milestone'}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="setup-hint">
+              Alternate History is the only playable mode in this build. The other modes are
+              reserved for the M5 scenario pass.
+            </p>
+          </section>
+
+          <section className="setup-section">
+            <div className="setup-section__heading">
+              <span className="setup-step">02</span>
+              <h2>Command</h2>
+              <span className="setup-section__note">Choose your bloc</span>
+            </div>
+            <div className="setup-blocs">
+              {PLAYABLE_BLOCS.map((bloc) => {
+                const id = bloc.id as Bloc
+                const selectedBlocCard = bloc.id === selectedBloc
+                return (
+                  <button
+                    key={bloc.id}
+                    type="button"
+                    className={[
+                      'setup-bloc',
+                      `setup-bloc--${bloc.id}`,
+                      selectedBlocCard ? 'is-selected' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onClick={() => setSelectedBloc(bloc.id as PlayableBlocId)}
+                    aria-pressed={selectedBlocCard}
+                  >
+                    <BlocEmblem bloc={id} />
+                    <span className="setup-bloc__name">{bloc.name}</span>
+                    <span className="setup-bloc__doctrine">{bloc.doctrine}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="setup-section setup-section--seed">
+            <div className="setup-section__heading">
+              <span className="setup-step">03</span>
+              <h2>Seed</h2>
+              <span className="setup-section__note">Reproducible history</span>
+            </div>
+            <label className="seed-field">
+              <span>Operation seed</span>
+              <input
+                type="text"
+                value={seed}
+                onChange={(event) => setSeed(event.target.value)}
+                maxLength={48}
+                spellCheck={false}
+                placeholder="AFOW-1983"
+              />
+            </label>
+            <p className="setup-hint">
+              The same seed and bloc produce the same events. Use a new seed for a different war.
+            </p>
+          </section>
+
+          {error ? (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <div className="setup-actions">
+            <button type="button" className="operation-button" onClick={begin}>
+              Begin operation
+            </button>
+            <p className="setup-actions__note">
+              The operation begins on turn 1. You may return to the title at any time; progress is
+              autosaved.
+            </p>
+          </div>
+        </section>
+
+        <aside className="setup-brief">
+          <p className="section-kicker">Operation brief</p>
+          <div className={`setup-brief__emblem setup-brief__emblem--${selected.id}`}>
+            <BlocEmblem bloc={selected.id as Bloc} />
+          </div>
+          <h2>{selected.name}</h2>
+          <p className="setup-brief__doctrine">{selected.doctrine}</p>
+          <p className="setup-brief__description">{selected.description}</p>
+          <dl className="setup-brief__stats">
+            {BLOC_STATS.map((stat) => (
+              <div key={stat.key}>
+                <dt>{stat.label}</dt>
+                <dd>{selected[stat.key]}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="setup-brief__guide">
+            <p className="section-kicker">First five turns</p>
+            <ol>
+              <li>Select a region and issue up to two orders per turn.</li>
+              <li>Choose a research project so the bureau is never idle.</li>
+              <li>Adjust industrial allocation when the war shifts.</li>
+              <li>End the turn; resolve any event that arrives.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </main>
+  )
+}
