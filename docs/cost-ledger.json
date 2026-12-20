@@ -275,12 +275,28 @@
       "cost_mxn": 0.22,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M6 implementation measurement to the verified CI and live-build measurement. CI run 50593387240 passed, including the 100-campaign batch; the live page references the same JS and CSS bundles as the local dist."
+    },
+    {
+      "id": "M7-laboratory",
+      "milestone": "M7",
+      "date": "2026-12-20",
+      "description": "M7 fictional laboratory: five modular slots with four options each, eight presets, abstract reach/subtlety/resilience/restraint statistics, live SVG schematic preview, custom project editor, save/copy/duplicate/delete, fictional disclaimer, title and in-game access, sandbox loadout select with manual-field precedence, persisted labProject field, 91 Vitest tests, validation, headless run, 100-campaign batch, and browser QA of custom project creation, save, copy, duplicate, delete, sandbox application, manual override, and mobile layout",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 152365,
+      "output_tokens": 42979,
+      "cached_input_tokens": 10050816,
+      "total_tokens": 10246160,
+      "cost_mxn": 1.05,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M6-verify measurement to the M7 implementation and browser-QA measurement. M7 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 24.52,
-  "remaining_mxn": 275.48,
-  "milestone_envelope_spent_mxn": 24.52,
-  "milestone_envelope_remaining_mxn": 225.48,
+  "total_spent_mxn": 25.57,
+  "remaining_mxn": 274.43,
+  "milestone_envelope_spent_mxn": 25.57,
+  "milestone_envelope_remaining_mxn": 224.43,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

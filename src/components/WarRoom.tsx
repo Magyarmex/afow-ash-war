@@ -36,6 +36,9 @@ import { WorldMap } from './WorldMap'
 const CodexOverlay = lazy(() =>
   import('./CodexOverlay').then((module) => ({ default: module.CodexOverlay })),
 )
+const LaboratoryOverlay = lazy(() =>
+  import('./LaboratoryOverlay').then((module) => ({ default: module.LaboratoryOverlay })),
+)
 
 interface WarRoomProps {
   game: GameState
@@ -85,6 +88,7 @@ export function WarRoom({
   const [observerPaused, setObserverPaused] = useState(false)
   const [codexOpen, setCodexOpen] = useState(false)
   const [codexEntryId, setCodexEntryId] = useState<string | null>(null)
+  const [labOpen, setLabOpen] = useState(false)
 
   const player = game.blocs[game.playerBloc]
   const economy = calculateEconomy(game, game.playerBloc)
@@ -160,6 +164,9 @@ export function WarRoom({
           </button>
           <button type="button" className="game-nav__item" onClick={() => openCodex()}>
             Field Archive
+          </button>
+          <button type="button" className="game-nav__item" onClick={() => setLabOpen(true)}>
+            Laboratory
           </button>
         </nav>
 
@@ -274,6 +281,7 @@ export function WarRoom({
       {game.mode === 'sandbox' && game.sandbox ? (
         <p className="game-alert game-alert--info" role="status">
           Sandbox overrides: {sandboxSummary(game.sandbox)}.
+          {game.labProject ? ` Laboratory loadout: ${game.labProject}.` : ''}
         </p>
       ) : null}
       {game.mode === 'observer' ? (
@@ -505,6 +513,11 @@ export function WarRoom({
               setCodexEntryId(null)
             }}
           />
+        </Suspense>
+      ) : null}
+      {labOpen ? (
+        <Suspense fallback={null}>
+          <LaboratoryOverlay onClose={() => setLabOpen(false)} />
         </Suspense>
       ) : null}
     </main>

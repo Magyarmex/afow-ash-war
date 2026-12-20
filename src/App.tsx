@@ -54,6 +54,7 @@ function App() {
     mode: GameMode
     maxTurns?: number
     sandbox?: SandboxOverrides
+    labProject?: string
   }) => {
     updateGame(createGame(options))
     setGameKey((current) => current + 1)

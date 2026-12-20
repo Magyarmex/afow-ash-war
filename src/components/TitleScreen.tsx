@@ -9,6 +9,9 @@ import { WarGlobe } from './WarGlobe'
 const CodexOverlay = lazy(() =>
   import('./CodexOverlay').then((module) => ({ default: module.CodexOverlay })),
 )
+const LaboratoryOverlay = lazy(() =>
+  import('./LaboratoryOverlay').then((module) => ({ default: module.LaboratoryOverlay })),
+)
 
 interface TitleScreenProps {
   onNewOperation: () => void
@@ -18,6 +21,7 @@ interface TitleScreenProps {
 
 export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScreenProps) {
   const [codexOpen, setCodexOpen] = useState(false)
+  const [labOpen, setLabOpen] = useState(false)
 
   return (
     <main className="title-screen">
@@ -67,12 +71,19 @@ export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScre
             >
               Field Archive
             </button>
-            <p className="title-screen__note" role="status" aria-live="polite">
-              {savedGame
-                ? `Saved operation: turn ${savedGame.turn} of ${savedGame.maxTurns}, ${blocName(savedGame.playerBloc)}. Stored in this browser.`
-                : 'No saved operation in this browser. Open a new command to begin.'}
-            </p>
+            <button
+              type="button"
+              className="operation-button operation-button--secondary"
+              onClick={() => setLabOpen(true)}
+            >
+              Ashworks Lab
+            </button>
           </div>
+          <p className="title-screen__note" role="status" aria-live="polite">
+            {savedGame
+              ? `Saved operation: turn ${savedGame.turn} of ${savedGame.maxTurns}, ${blocName(savedGame.playerBloc)}. Stored in this browser.`
+              : 'No saved operation in this browser. Open a new command to begin.'}
+          </p>
         </div>
 
         <WarGlobe />
@@ -83,6 +94,11 @@ export function TitleScreen({ onNewOperation, onContinue, savedGame }: TitleScre
       {codexOpen ? (
         <Suspense fallback={null}>
           <CodexOverlay onClose={() => setCodexOpen(false)} />
+        </Suspense>
+      ) : null}
+      {labOpen ? (
+        <Suspense fallback={null}>
+          <LaboratoryOverlay onClose={() => setLabOpen(false)} />
         </Suspense>
       ) : null}
     </main>

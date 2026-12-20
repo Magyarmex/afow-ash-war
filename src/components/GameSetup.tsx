@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { PLAYABLE_BLOCS } from '../data/blocs'
+import { LAB_PRESETS, projectToSandbox } from '../data/lab'
+import { loadLabProjects } from '../engine/lab'
 import type {
   GameMode,
   GameState,
+  LabProject,
   PlayableBlocId,
   SandboxOverrides,
 } from '../engine/types'
@@ -16,6 +19,7 @@ interface GameSetupProps {
     mode: GameMode
     maxTurns?: number
     sandbox?: SandboxOverrides
+    labProject?: string
   }) => void
   savedGame: GameState | null
   onContinue: () => void
@@ -93,9 +97,23 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
   const [selectedMode, setSelectedMode] = useState<GameMode>('alternate')
   const [seed, setSeed] = useState('AFOW-1983')
   const [sandboxInputs, setSandboxInputs] = useState(EMPTY_SANDBOX_INPUTS)
+  const [savedLabProjects] = useState<LabProject[]>(() => {
+    try {
+      return loadLabProjects(window.localStorage)
+    } catch {
+      return []
+    }
+  })
+  const [selectedLabProjectId, setSelectedLabProjectId] = useState('')
   const [error, setError] = useState<string | null>(null)
   const selected = PLAYABLE_BLOCS.find((bloc) => bloc.id === selectedBloc) ?? PLAYABLE_BLOCS[0]
   const selectedModeDefinition = MODES.find((mode) => mode.id === selectedMode) ?? MODES[0]
+  const labProjects = [...LAB_PRESETS, ...savedLabProjects]
+  const selectedLabProject =
+    labProjects.find((project) => project.id === selectedLabProjectId) ?? null
+  const selectedLabOverrides = selectedLabProject
+    ? projectToSandbox(selectedLabProject)
+    : null
 
   const selectMode = (mode: GameMode) => {
     setSelectedMode(mode)
@@ -112,8 +130,10 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
     setError(null)
     let maxTurns = 30
     let sandbox: SandboxOverrides | undefined
+    let labProject: string | undefined
     if (selectedMode === 'sandbox') {
-      sandbox = {}
+      sandbox = selectedLabProject ? projectToSandbox(selectedLabProject) : {}
+      labProject = selectedLabProject?.name
       for (const field of SANDBOX_FIELDS) {
         const raw = sandboxInputs[field.key].trim()
         if (!raw) continue
@@ -139,6 +159,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
       mode: selectedMode,
       maxTurns,
       sandbox,
+      labProject,
     })
   }
 
@@ -278,6 +299,44 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
                 <h2>Sandbox overrides</h2>
                 <span className="setup-section__note">Optional</span>
               </div>
+              <label className="seed-field sandbox-lab-field">
+                <span>Laboratory loadout</span>
+                <select
+                  value={selectedLabProjectId}
+                  onChange={(event) => setSelectedLabProjectId(event.target.value)}
+                >
+                  <option value="">None — standard sandbox</option>
+                  <optgroup label="Presets">
+                    {LAB_PRESETS.map((project) => (
+                      <option key={project.id} value={project.id}>
+                        {project.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                  {savedLabProjects.length > 0 ? (
+                    <optgroup label="Saved projects">
+                      {savedLabProjects.map((project) => (
+                        <option key={project.id} value={project.id}>
+                          {project.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                </select>
+              </label>
+              {selectedLabProject && selectedLabOverrides ? (
+                <p className="setup-hint">
+                  {selectedLabProject.name} sets conventional {selectedLabOverrides.conventional},
+                  strategic {selectedLabOverrides.strategic}, defence {selectedLabOverrides.defense},
+                  and stability {selectedLabOverrides.stability}. Entered fields below override the
+                  loadout. Laboratory loadouts are fictional and abstract.
+                </p>
+              ) : (
+                <p className="setup-hint">
+                  Optional fictional loadout. Its abstract values replace the sandbox defaults
+                  unless you enter a field below.
+                </p>
+              )}
               <div className="sandbox-grid">
                 {SANDBOX_FIELDS.map((field) => (
                   <label key={field.key} className="seed-field sandbox-field">

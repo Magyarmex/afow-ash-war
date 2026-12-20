@@ -52,6 +52,38 @@ export type Terrain = 'plains' | 'coastal' | 'mountain' | 'desert' | 'arctic' | 
 export type AlignmentMap = Record<PlayableBlocId, number>
 export type CivilizationOutcome = 'resilient' | 'fractured' | 'collapsed'
 
+export type LabSlotId = 'frame' | 'seeker' | 'effector' | 'veil' | 'protocol'
+
+export interface LabStats {
+  reach: number
+  subtlety: number
+  resilience: number
+  restraint: number
+}
+
+export interface LabOption {
+  id: string
+  name: string
+  description: string
+  visual: string
+  stats: LabStats
+}
+
+export interface LabSlot {
+  id: LabSlotId
+  name: string
+  description: string
+  options: LabOption[]
+}
+
+export interface LabProject {
+  id: string
+  name: string
+  note: string
+  slots: Record<LabSlotId, string>
+  preset?: boolean
+}
+
 export type CodexClassification = 'Historical' | 'Historically inspired' | 'Original AFOW'
 export type CodexCategory = 'technology' | 'event' | 'bloc' | 'region' | 'concept' | 'system'
 export type CodexSection =
@@ -352,6 +384,7 @@ export interface GameState {
   ending: Ending | null
   flags: Record<string, boolean>
   sandbox: SandboxOverrides | null
+  labProject: string | null
   /** Player orders issued in the current turn. Reset by endTurn. */
   ordersThisTurn: number
 }
@@ -362,6 +395,7 @@ export interface CreateGameOptions {
   mode?: GameMode
   maxTurns?: number
   sandbox?: SandboxOverrides
+  labProject?: string
 }
 
 export interface SandboxOverrides {

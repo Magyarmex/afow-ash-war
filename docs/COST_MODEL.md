@@ -53,7 +53,7 @@ The first measured entry, for the concept and planning work, was:
 | Total tokens | 17,707,742 |
 | Cost | **3.12 MXN** |
 
-The M0 foundation, verification, and visual-reference title-screen revision brought the measured total to **6.05 MXN**. M1 implementation and verification brought it to **10.19 MXN**; M2 implementation, browser QA, and verification brought it to **18.63 MXN**; M3 implementation, browser QA, and verification brought it to **20.55 MXN**; M4 implementation, browser QA, and verification brought it to **21.55 MXN**; M5 implementation, browser QA, and verification brought it to **22.58 MXN**; M6 implementation, browser QA, and verification brought it to **24.52 MXN**. The current total is always in `docs/cost-ledger.json`.
+The M0 foundation, verification, and visual-reference title-screen revision brought the measured total to **6.05 MXN**. M1 implementation and verification brought it to **10.19 MXN**; M2 implementation, browser QA, and verification brought it to **18.63 MXN**; M3 implementation, browser QA, and verification brought it to **20.55 MXN**; M4 implementation, browser QA, and verification brought it to **21.55 MXN**; M5 implementation, browser QA, and verification brought it to **22.58 MXN**; M6 implementation, browser QA, and verification brought it to **24.52 MXN**; M7 implementation and browser QA brought it to **25.57 MXN** while M7 verification is pending. The current total is always in `docs/cost-ledger.json`.
 
 At these rates, the DeepSeek model bill is small; the **GPT-6.3 Astra oversight** is the expensive line. A single GPT review with 1M input tokens and 0.1M output tokens costs about $12 (about 218 MXN) at API rates. That is why GPT is limited to two small gate reviews and the 50 MXN reserve.
 

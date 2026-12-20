@@ -165,6 +165,13 @@ function isGameState(value: unknown): value is GameState {
     return false
   }
   if (
+    value.labProject !== undefined &&
+    value.labProject !== null &&
+    !isString(value.labProject)
+  ) {
+    return false
+  }
+  if (
     value.ordersThisTurn !== undefined &&
     (!isNumber(value.ordersThisTurn) || value.ordersThisTurn < 0)
   ) {
@@ -209,6 +216,7 @@ export function deserializeSave(json: string): GameState {
   // M1 saves predate the per-turn order counter. Treat them as a fresh turn.
   if (state.ordersThisTurn === undefined) state.ordersThisTurn = 0
   if (state.sandbox === undefined) state.sandbox = null
+  if (state.labProject === undefined) state.labProject = null
   // M2 saves stored one player-facing alignment. M3 uses per-bloc influence.
   for (const region of Object.values(state.regions)) {
     const legacy = region as RegionState & { alignment?: number }

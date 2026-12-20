@@ -127,6 +127,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     ending: null,
     flags: {},
     sandbox,
+    labProject: mode === 'sandbox' ? options.labProject ?? null : null,
     ordersThisTurn: 0,
   }
 
@@ -162,6 +163,13 @@ export function createGame(options: CreateGameOptions = {}): GameState {
         ? `Sandbox overrides applied: ${reported.join(', ')}.`
         : 'Sandbox scenario started with no overrides.',
     })
+    if (state.labProject) {
+      state.log.push({
+        turn: 1,
+        kind: 'system',
+        message: `Sandbox laboratory loadout: ${state.labProject}.`,
+      })
+    }
   }
 
   return state

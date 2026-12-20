@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 24.52,
-    "remaining_mxn": 275.48,
-    "milestone_remaining_mxn": 225.48,
+    "spent_mxn": 25.57,
+    "remaining_mxn": 274.43,
+    "milestone_remaining_mxn": 224.43,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -227,7 +227,7 @@
       "id": "M7",
       "title": "WMD laboratory",
       "cost_cap_mxn": 15,
-      "spent_mxn": 0,
+      "spent_mxn": 1.05,
       "status": "in_progress",
       "depends_on": ["M6"],
       "gate_after": "G2",
