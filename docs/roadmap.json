@@ -1,15 +1,15 @@
 {
   "project": "AFOW: The Ash War",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updated": "2026-12-20",
   "budget": {
     "currency": "MXN",
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 38.29,
-    "remaining_mxn": 261.71,
-    "milestone_remaining_mxn": 211.71,
+    "spent_mxn": 40.29,
+    "remaining_mxn": 259.71,
+    "milestone_remaining_mxn": 209.71,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "complete",
+  "current_milestone": "M11",
   "gates": [
     {
       "id": "G0",
@@ -308,6 +308,30 @@
         "every order, event, and ending has a mapped audio cue and the tutorial can be completed",
         "tests, lint, build, validation, headless run, and AI batch pass",
         "the live site loads the final build and matches the local production bundles"
+      ]
+    },
+    {
+      "id": "M11",
+      "title": "Background music",
+      "cost_cap_mxn": 10,
+      "spent_mxn": 2.0,
+      "status": "in_progress",
+      "depends_on": ["M10"],
+      "deliverables": [
+        "royalty-free music with a clear license, author, and source",
+        "four level-matched tracks for title, command, high tension, and ending scenes",
+        "scene-aware playback with autoplay unlock, fades, and loop handling",
+        "independent background-music toggle and volume in the Field Manual",
+        "master sound control still mutes both cues and music",
+        "in-game credit, docs/CREDITS.md, and public/audio/CREDITS.txt",
+        "tests for music mapping and preference migration",
+        "browser QA of playback, scene changes, toggles, and no console errors"
+      ],
+      "acceptance": [
+        "music is clearly licensed and credited",
+        "title, command, tension, and ending scenes each select the intended track",
+        "music can be muted independently while cues remain available",
+        "tests, lint, build, validation, CI, and live verification pass"
       ]
     }
   ]

@@ -12,7 +12,7 @@ export function SoundToggle({
   compact = false,
 }: SoundToggleProps) {
   const enabled = preferences.sound
-  const label = enabled ? 'Mute synthesized sound' : 'Enable synthesized sound'
+  const label = enabled ? 'Mute sound and music' : 'Enable sound and music'
 
   return (
     <button

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { AUDIO_CUE_NAMES, endingCue, isAudioCue, orderCue } from '../src/ui/audio'
+import {
+  AUDIO_CUE_NAMES,
+  MUSIC_SCENE_TRACKS,
+  MUSIC_TRACKS,
+  MUSIC_TRACK_IDS,
+  endingCue,
+  isAudioCue,
+  musicTrackForScene,
+  orderCue,
+} from '../src/ui/audio'
 import { ORDERS } from '../src/engine/orders'
 import type { GameEndingId } from '../src/engine/types'
 
@@ -44,5 +53,17 @@ describe('audio cue coverage', () => {
     ]) {
       expect(AUDIO_CUE_NAMES).toContain(cue)
     }
+  })
+
+  it('maps every music scene to a declared track', () => {
+    for (const scene of ['title', 'command', 'tension', 'ending'] as const) {
+      const track = musicTrackForScene(scene)
+      expect(track).not.toBeNull()
+      expect(MUSIC_TRACK_IDS).toContain(track)
+      expect(MUSIC_TRACKS[track!].file).toMatch(/\.mp3$/)
+      expect(MUSIC_TRACKS[track!].license).toBe('CC0 1.0')
+    }
+    expect(musicTrackForScene('none')).toBeNull()
+    expect(new Set(Object.values(MUSIC_SCENE_TRACKS)).size).toBe(4)
   })
 })

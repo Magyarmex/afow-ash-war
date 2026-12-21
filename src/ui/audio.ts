@@ -309,3 +309,214 @@ export function playCue(cue: AudioCue): void {
     // Audio is optional; a refused context must never interrupt play.
   }
 }
+
+/**
+ * Background score. The four tracks are a single CC0 pack by SRG774, chosen
+ * for the archive's cold, retrofuturistic command-room tone. They are streamed
+ * as HTML audio rather than decoded into the Web Audio context so the game does
+ * not keep tens of megabytes of PCM in memory.
+ */
+export const MUSIC_TRACK_IDS = ['sector', 'pulse', 'urgent', 'transmission'] as const
+
+export type MusicTrackId = (typeof MUSIC_TRACK_IDS)[number]
+export type MusicScene = 'title' | 'command' | 'tension' | 'ending' | 'none'
+
+export const MUSIC_TRACKS: Record<
+  MusicTrackId,
+  { file: string; title: string; source: string; license: string }
+> = {
+  sector: {
+    file: 'sector.mp3',
+    title: 'Sector',
+    source: 'Dark Sci-Fi Audio Pack by SRG774',
+    license: 'CC0 1.0',
+  },
+  pulse: {
+    file: 'pulse.mp3',
+    title: 'Pulse',
+    source: 'Dark Sci-Fi Audio Pack by SRG774',
+    license: 'CC0 1.0',
+  },
+  urgent: {
+    file: 'urgent.mp3',
+    title: 'Urgent',
+    source: 'Dark Sci-Fi Audio Pack by SRG774',
+    license: 'CC0 1.0',
+  },
+  transmission: {
+    file: 'transmission.mp3',
+    title: 'Transmission',
+    source: 'Dark Sci-Fi Audio Pack by SRG774',
+    license: 'CC0 1.0',
+  },
+}
+
+export const MUSIC_SCENE_TRACKS: Record<Exclude<MusicScene, 'none'>, MusicTrackId> = {
+  title: 'sector',
+  command: 'pulse',
+  tension: 'urgent',
+  ending: 'transmission',
+}
+
+export function musicTrackForScene(scene: MusicScene): MusicTrackId | null {
+  if (scene === 'none') return null
+  return MUSIC_SCENE_TRACKS[scene]
+}
+
+let musicEnabled = false
+let musicVolume = 0.4
+let musicScene: MusicScene = 'none'
+let musicTrack: MusicTrackId | null = null
+let musicAudio: HTMLAudioElement | null = null
+let musicFadeTimer: number | null = null
+let musicGeneration = 0
+
+function clampVolume(volume: number): number {
+  return Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 0.4))
+}
+
+function ensureMusicAudio(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null
+  if (!musicAudio) {
+    musicAudio = new Audio()
+    musicAudio.loop = true
+    musicAudio.preload = 'auto'
+    musicAudio.dataset.afowMusic = 'true'
+    musicAudio.style.display = 'none'
+    musicAudio.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(musicAudio)
+  }
+  return musicAudio
+}
+
+function clearMusicFade(): void {
+  if (musicFadeTimer !== null) {
+    window.clearInterval(musicFadeTimer)
+    musicFadeTimer = null
+  }
+}
+
+function fadeMusic(
+  audio: HTMLAudioElement,
+  target: number,
+  duration: number,
+  done?: () => void,
+): void {
+  clearMusicFade()
+  const start = audio.volume
+  const started = performance.now()
+  const step = () => {
+    const progress = Math.min(1, (performance.now() - started) / Math.max(1, duration))
+    audio.volume = Math.min(1, Math.max(0, start + (target - start) * progress))
+    if (progress >= 1) {
+      clearMusicFade()
+      done?.()
+    }
+  }
+  if (duration <= 0) {
+    audio.volume = target
+    done?.()
+    return
+  }
+  musicFadeTimer = window.setInterval(step, 40)
+  step()
+}
+
+function pauseMusic(): void {
+  musicGeneration++
+  if (!musicAudio) return
+  fadeMusic(musicAudio, 0, 400, () => musicAudio?.pause())
+}
+
+function stopMusic(): void {
+  musicGeneration++
+  clearMusicFade()
+  musicTrack = null
+  if (musicAudio) {
+    musicAudio.pause()
+    musicAudio.removeAttribute('src')
+    musicAudio.load()
+  }
+}
+
+function startMusic(scene: MusicScene): void {
+  const track = musicTrackForScene(scene)
+  if (!track) {
+    stopMusic()
+    return
+  }
+  const audio = ensureMusicAudio()
+  if (!audio) return
+
+  if (musicTrack === track) {
+    clearMusicFade()
+    audio.volume = musicVolume
+    if (audio.paused) {
+      void audio.play().catch(() => {
+        // The first gesture will retry. A refused play must never interrupt play.
+      })
+    }
+    return
+  }
+
+  const generation = ++musicGeneration
+  const begin = () => {
+    if (generation !== musicGeneration) return
+    musicTrack = track
+    audio.src = `${import.meta.env.BASE_URL}audio/${MUSIC_TRACKS[track].file}`
+    audio.loop = true
+    audio.volume = 0
+    void audio
+      .play()
+      .then(() => {
+        if (generation !== musicGeneration) return
+        fadeMusic(audio, musicVolume, 1200)
+      })
+      .catch(() => {
+        // Autoplay is often refused until a gesture. unlockMusic() retries.
+      })
+  }
+
+  if (!audio.paused && audio.src) {
+    fadeMusic(audio, 0, 500, () => {
+      if (generation !== musicGeneration) return
+      audio.pause()
+      begin()
+    })
+  } else {
+    begin()
+  }
+}
+
+export function setMusicEnabled(enabled: boolean): void {
+  if (musicEnabled === enabled) return
+  musicEnabled = enabled
+  if (!enabled) {
+    pauseMusic()
+    return
+  }
+  if (musicScene !== 'none') startMusic(musicScene)
+}
+
+export function setMusicVolume(volume: number): void {
+  musicVolume = clampVolume(volume)
+  if (musicEnabled && musicAudio && !musicAudio.paused && musicTrack) {
+    clearMusicFade()
+    musicAudio.volume = musicVolume
+  }
+}
+
+export function setMusicScene(scene: MusicScene): void {
+  if (scene === musicScene) return
+  musicScene = scene
+  if (scene === 'none') {
+    stopMusic()
+    return
+  }
+  if (musicEnabled) startMusic(scene)
+}
+
+export function unlockMusic(): void {
+  if (!musicEnabled || musicScene === 'none') return
+  if (!musicAudio || musicAudio.paused || !musicTrack) startMusic(musicScene)
+}

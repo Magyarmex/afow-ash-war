@@ -8,7 +8,7 @@
 
 | Envelope | MXN | Purpose |
 |---|---:|---|
-| Milestones M0–M10 | 250 | Build, verify, and deploy the game |
+| Milestones M0–M11 | 250 | Build, verify, and deploy the game |
 | Reserve | 50 | GPT-6.3 Astra gate reviews, rework, contingency |
 | **Total** | **300** | Hard ceiling |
 
@@ -188,6 +188,22 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 - Every order, event, and ending has a mapped audio cue; the tutorial can be completed.
 - Tests, lint, build, validation, headless run, and batch pass.
 - The live site loads the final build and matches the local production bundles.
+
+### M11 — Background music
+
+**Deliverables**
+- Royalty-free music with a clear license, author, and source.
+- Four level-matched tracks for title, command, high-tension, and ending scenes.
+- Scene-aware playback with autoplay unlock, fades, and loop handling.
+- Independent music toggle and volume; the master sound control still mutes both.
+- In-game credit and repository credit files.
+- Tests for music mapping and preference migration; browser QA of playback and toggles.
+
+**Acceptance**
+- Music is clearly licensed and credited.
+- Title, command, tension, and ending scenes select the intended track.
+- Music can be muted independently while cues remain available.
+- Tests, lint, build, validation, CI, and live verification pass.
 
 ## Gates
 

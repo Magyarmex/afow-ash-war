@@ -68,7 +68,7 @@ This report records what was found, what changed, and what remains. It is delibe
 - **Some values remain secondary:** population is narrative color, and not every regional field has a unique mechanic. Stability, food, infrastructure, industry, alignment, and garrison now have real effects.
 - **Save import/export has engine support but no release UI:** browser saves are the primary workflow.
 - **Native `inert` is not used:** focus containment is implemented with event handling and ARIA modal semantics, not platform-level inertness.
-- **Audio was verified by cue routing, browser execution, and tests, not by ear:** a headless QA session cannot judge timbre or perceived volume.
+- **Audio was verified by cue routing, browser execution, tests, and music playback state, not by ear:** a headless QA session cannot judge timbre or perceived volume. M11 adds the four credited CC0 music tracks described in [CREDITS.md](CREDITS.md).
 - **External gate review:** the roadmap's G1–G3 gates still call for the owner/GPT-6.3 Astra review. The automated evidence above does not replace that review.
 
 ## Files most affected

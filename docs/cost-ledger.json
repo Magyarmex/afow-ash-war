@@ -403,12 +403,28 @@
       "cost_mxn": 0.87,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M10 implementation measurement (37.42 MXN) to the final verification measurement (38.29 MXN). CI run 50721544946 passed; the live page references index-B2hzBbUT.js and index-BnD-nOhp.css, matching the local production build."
+    },
+    {
+      "id": "M11-music",
+      "milestone": "M11",
+      "date": "2026-12-20",
+      "description": "M11 background music: selected four tracks from SRG774's CC0 Dark Sci-Fi Audio Pack; transcoded and level-matched them; added scene-aware title/command/tension/ending playback with fades, looping, and autoplay unlock; added independent music toggle/volume and kept the master sound mute; added in-game and repository credits; added tests and desktop/production browser QA",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 103786,
+      "output_tokens": 55475,
+      "cached_input_tokens": 27799552,
+      "total_tokens": 27958813,
+      "cost_mxn": 2.0,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M10-verify measurement (38.29 MXN) to the M11 implementation and QA measurement (40.29 MXN). M11 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 38.29,
-  "remaining_mxn": 261.71,
-  "milestone_envelope_spent_mxn": 38.29,
-  "milestone_envelope_remaining_mxn": 211.71,
+  "total_spent_mxn": 40.29,
+  "remaining_mxn": 259.71,
+  "milestone_envelope_spent_mxn": 40.29,
+  "milestone_envelope_remaining_mxn": 209.71,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

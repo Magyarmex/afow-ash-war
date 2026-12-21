@@ -401,6 +401,21 @@
   letter-spacing: 0.05em;
 }
 
+.help-credit {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+  color: var(--paper-2);
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+
+.help-credit a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .seed-field input:focus,
 .seed-field select:focus {
   border-color: var(--amber);

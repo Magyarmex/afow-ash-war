@@ -3,7 +3,7 @@
 **Slogan:** *Win the war. Save the world.*
 **Tagline:** *Victory is not survival.*
 
-**Status:** approved and funded. M0–M10 complete and deployed. External gate reviews remain owner/Astra actions.
+**Status:** approved and funded. M0–M11 implemented; M11 deployment verification pending. External gate reviews remain owner/Astra actions.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
 **Target:** a complete, original, single-player browser game hosted on GitHub Pages.
 **Budget:** **300 MXN total** (250 MXN milestones + 50 MXN reserve). Cost is the clock; no human timelines.
@@ -280,7 +280,7 @@ See `docs/ART_DIRECTION.md` for the full system.
 - **Map:** muted landmass, region nodes with ownership rims and status rings, adjacency lines, graticules, and a subtle scanline texture.
 - **Codex:** dossier cards with procedural emblems, classification stamps, and schematic diagrams.
 - **Lab:** a drafting table with modular SVG parts and a live preview.
-- **Audio:** 35 short synthesized cues for navigation, orders, events, endings, research, laboratory actions, and tutorial progress. On by default with a toggle and volume control. No ambient drone or external music.
+- **Audio:** 35 short synthesized cues for navigation, orders, events, endings, research, laboratory actions, and tutorial progress, plus a four-track CC0 background score for title, command, high-tension, and ending scenes. Cues and music have independent toggles and volume controls.
 - **Motion:** restrained; one orchestrated reveal per screen; respect `prefers-reduced-motion`.
 
 ## 8. Milestones — cost-based execution
@@ -342,7 +342,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0–M10 are complete and deployed: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the 61-entry Field Archive is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, and the six-step tutorial are in place, and the M10 red-team pass fixed the audited engine, content, and interface issues. The measured spend through M10 deployment verification is **38.29 MXN**; see `docs/cost-ledger.json`.
+M0–M11 are implemented: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the 61-entry Field Archive is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, the six-step tutorial, and the four-track CC0 background score are in place, and the M10 red-team pass fixed the audited engine, content, and interface issues. The measured spend through the M11 implementation and QA pass is **40.29 MXN**; see `docs/cost-ledger.json`.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

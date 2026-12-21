@@ -88,7 +88,7 @@ The full reference board is in `docs/reference/`. Use it for composition, densit
 - Motion answers action: a panel opens, a card stamps, a turn resolves. Do not animate every card on scroll.
 - One orchestrated title reveal. One turn-resolution sequence. One end-report reveal.
 - Reduced motion: no transitions, no scanline animation, no parallax.
-- Audio: 35 short synthesized cues for navigation, orders, events, endings, research, laboratory actions, and tutorial progress. On by default at a modest volume; the user can mute it. No external music or audio assets.
+- Audio: 35 short synthesized cues for navigation, orders, events, endings, research, laboratory actions, and tutorial progress, plus a four-track CC0 background score for title, command, high-tension, and ending scenes. On by default at a modest volume; cues and music have independent controls. No external audio assets beyond the credited music pack.
 
 ## Do not
 

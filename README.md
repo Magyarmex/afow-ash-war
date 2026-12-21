@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M10 complete — release candidate live. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, a 61-entry Field Archive, the Ashworks Laboratory, 35 audio cues, a six-step guided tutorial, the Field Manual with accessibility settings, and the M10 red-team pass.**
+**M0–M11 implemented — M11 background-music verification pending. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, a 61-entry Field Archive, the Ashworks Laboratory, 35 audio cues, a four-track background score, a six-step guided tutorial, the Field Manual with accessibility settings, and the M10 red-team pass.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
@@ -48,6 +48,7 @@ The production build is a static site; GitHub Pages serves it from the `dist` ar
 | [STATUS.md](STATUS.md) | Current milestone, budget, and next action |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | Release candidate highlights, verification evidence, and known limits |
 | [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md) | M10 findings, fixes, verification, and remaining limits |
+| [docs/CREDITS.md](docs/CREDITS.md) | Music, sound, font, and art credits and licenses |
 | [docs/roadmap.json](docs/roadmap.json) | Machine-readable roadmap state |
 | [docs/cost-ledger.json](docs/cost-ledger.json) | Measured cost ledger |
 

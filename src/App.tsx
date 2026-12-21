@@ -4,7 +4,7 @@ import { TitleScreen } from './components/TitleScreen'
 import { WarRoom } from './components/WarRoom'
 import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
 import { createGame } from './engine/state'
-import { isAudioCue, playCue } from './ui/audio'
+import { isAudioCue, playCue, setMusicScene, unlockMusic, type MusicScene } from './ui/audio'
 import {
   applyPreferences,
   defaultPreferences,
@@ -59,6 +59,35 @@ function App() {
   useEffect(() => {
     applyPreferences(preferences)
   }, [preferences])
+
+  const musicScene: MusicScene =
+    screen === 'title' || screen === 'setup'
+      ? 'title'
+      : !game
+        ? 'none'
+        : game.phase === 'ended'
+          ? 'ending'
+          : game.flags['nuclear-winter'] || game.clock.escalation >= 75
+            ? 'tension'
+            : 'command'
+
+  useEffect(() => {
+    setMusicScene(musicScene)
+  }, [musicScene])
+
+  useEffect(() => {
+    const unlock = () => {
+      unlockMusic()
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
 
   useEffect(() => {
     document.title =
