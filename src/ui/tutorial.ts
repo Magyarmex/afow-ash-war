@@ -1,8 +1,8 @@
 import { MAX_ORDERS_PER_TURN } from '../engine/orders'
 import type { GameState } from '../engine/types'
 
-export type TutorialCompletion = 'order' | 'research' | 'allocation' | 'turn' | 'none'
-export type TutorialAction = 'research' | 'economy' | 'end-turn' | 'manual'
+export type TutorialCompletion = 'envoy' | 'order' | 'research' | 'allocation' | 'turn' | 'none'
+export type TutorialAction = 'diplomacy' | 'design' | 'research' | 'economy' | 'end-turn' | 'manual'
 
 export interface TutorialStep {
   id: string
@@ -29,56 +29,74 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'map',
     title: 'Read the map',
-    body: 'Each region has an owner, terrain, garrison, industry, and strategic value. The map is now the war: formations, routes, and battles are visible. Select a formation, then choose a region.',
+    body: 'This is practice. Your saved campaign stays safe. Formations lists your three armies. Each colored territory belongs to a bloc. Grey regions are neutral.',
     targets: ['[data-tutorial="map"]'],
     completion: 'none',
-    hint: 'The selected region begins on Northreach. Try another region from the index.',
+    hint: '',
   },
   {
     id: 'orders',
     title: 'Issue an order',
-    body: 'Select a friendly formation, then click a region. A friendly region is a move; a rival region is an attack. The clock runs on its own, and Space pauses it. Regional orders such as fortify and industrial grant remain immediate.',
+    body: 'The 2nd Army starts in Anatolia. Below the map, choose Levant as your destination. Compare your power with the defenders, then press Attack.',
     targets: ['[data-tutorial="orders"]', '[data-tutorial="map"]'],
     completion: 'order',
-    hint: 'Issue a move or attack order to continue. An engaged formation cannot be given a new order.',
+    hint: 'Confirm a route to move or attack. The clock stays paused.',
   },
   {
     id: 'research',
     title: 'Start a research project',
-    body: 'Research points accumulate every week. Military and civil projects now run in parallel, each in its own slot. Completed technologies permanently improve forces, industry, or survival.',
+    body: 'Open Research and start one project. Civil and military teams work in parallel. You pay once, then both gain progress every week.',
     targets: ['[data-tutorial="research-modal"]', '[data-tutorial="research"]'],
     completion: 'research',
-    hint: 'Open the bureau and start a project. Completed technologies are filed in the Field Archive.',
+    hint: 'Start a project, then close the bureau.',
     action: 'research',
     actionLabel: 'Open Research',
   },
   {
     id: 'economy',
     title: 'Set the industrial line',
-    body: 'Each week, industrial capacity is split across conventional forces, strategic forces, infrastructure, civil defense, and research. The five shares must total 100 percent before the directive can be filed.',
+    body: 'Pick Innovation to speed up research or Protect civilians to invest in defense and infrastructure. Review the weekly output.',
     targets: ['[data-tutorial="economy-modal"]', '[data-tutorial="economy"]'],
     completion: 'allocation',
-    hint: 'Adjust a share, keep the total at 100 percent, and file the directive. The default line is a valid choice if you prefer to skip this step.',
+    hint: 'Select a plan and press File directive.',
     action: 'economy',
     actionLabel: 'Open Economy',
   },
   {
+    id: 'envoy',
+    title: 'Build a relationship',
+    body: 'In Diplomacy, press + beside a nation. Each envoy raises relations daily. A pact unlocks relief summits, which slow the rush to midnight.',
+    hint: 'Assign an envoy, then close Diplomacy.',
+    targets: ['[data-tutorial="diplomacy"]'],
+    completion: 'envoy',
+    action: 'diplomacy',
+    actionLabel: 'Open Diplomacy',
+  },
+  {
+    id: 'design',
+    title: 'Field a design',
+    body: 'Explore the Design Bureau. Changing modules changes both cost and bonuses. Field a draft when you have enough industry and research, or save it for Sandbox.',
+    hint: '',
+    targets: ['[data-tutorial="design"]'],
+    completion: 'none',
+    action: 'design',
+    actionLabel: 'Open Design Bureau',
+  },
+  {
     id: 'turn',
     title: 'Run the clock',
-    body: 'Resuming the clock lets the AI blocs act, applies weekly production and research, and may draw an event. Events pause the campaign until you choose a response and read the outcome.',
+    body: 'Press +1 day to watch your formation advance, or Resume to let time run. Press P to pause. The first weekly report arrives on day 7.',
     targets: ['[data-tutorial="end-turn"]', '[data-tutorial="event-modal"]'],
     completion: 'turn',
-    hint: 'Resume the clock. If an event appears, choose an option, read the outcome, and continue.',
-    action: 'end-turn',
-    actionLabel: 'Resume clock',
+    hint: 'Advance at least one day.',
   },
   {
     id: 'ending',
     title: 'Win the war. Save the world.',
-    body: 'The ending report measures military position and civilization survival separately. A high military score does not guarantee a survivable peace. Strategic strikes move the Doomsday Clock toward midnight, and nuclear winter keeps draining food, medicine, and power.',
+    body: 'Open Objectives for bonus missions and a forecast. Aim for 55% military power and at least 8 regions. Keep survival at 65% for a lasting peace.',
     targets: ['[data-tutorial="hud-clock"]'],
     completion: 'none',
-    hint: 'Use the Field Manual for modes, shortcuts, and settings. The Field Archive explains the systems; the Laboratory builds fictional sandbox loadouts.',
+    hint: '',
     action: 'manual',
     actionLabel: 'Open Field Manual',
   },
@@ -111,6 +129,8 @@ export function tutorialStepComplete(
 ): boolean {
   const player = state.blocs[state.playerBloc]
   switch (step.completion) {
+    case 'envoy':
+      return Object.values(state.diplomacy.envoys).some((n) => n > 0)
     case 'order':
       if (state.live) {
         return (
@@ -139,10 +159,7 @@ export function tutorialStepComplete(
       if (state.live) {
         return state.phase === 'ended' || state.operational.day > baseline.day
       }
-      return (
-        state.phase === 'ended' ||
-        (state.turn > baseline.turn && state.phase === 'orders')
-      )
+      return state.phase === 'ended' || (state.turn > baseline.turn && state.phase === 'orders')
     case 'none':
       return true
   }

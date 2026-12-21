@@ -489,6 +489,7 @@ export interface GameState {
   diplomacy: DiplomacyState
   /** Laboratory design IDs that have been fielded in this campaign. */
   fieldedDesigns: string[]
+  designHistory?: { id: string; name: string; modules: string }[]
   /** Player orders issued in the current turn. Reset by endTurn. */
   ordersThisTurn: number
 }

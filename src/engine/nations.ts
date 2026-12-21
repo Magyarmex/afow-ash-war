@@ -103,11 +103,7 @@ export function canAttackBloc(state: GameState, target: BlocId): boolean {
 }
 
 /** Whether one bloc may open a new attack on another, respecting player pacts. */
-export function canBlocAttack(
-  state: GameState,
-  attacker: PlayableBlocId,
-  target: BlocId,
-): boolean {
+export function canBlocAttack(state: GameState, attacker: PlayableBlocId, target: BlocId): boolean {
   if (attacker === target || target === 'neutral') return false
   if (attacker === state.playerBloc) return canAttackBloc(state, target)
   if (target === state.playerBloc) return canAttackBloc(state, attacker)
@@ -118,10 +114,7 @@ export function breakPactsForAttack(state: GameState, target: BlocId): void {
   const pact = state.diplomacy.pacts[target]
   if (!pact) return
   const hadPact =
-    pact.nonAggressionUntil > 0 ||
-    pact.ceasefireUntil > 0 ||
-    pact.tradeUntil > 0 ||
-    pact.alliance
+    pact.nonAggressionUntil > 0 || pact.ceasefireUntil > 0 || pact.tradeUntil > 0 || pact.alliance
   if (!hadPact) return
   pact.nonAggressionUntil = 0
   pact.ceasefireUntil = 0
@@ -157,11 +150,7 @@ export function renouncePact(state: GameState, target: BlocId): GameState {
   return next
 }
 
-export function setEnvoy(
-  state: GameState,
-  target: BlocId,
-  count: number,
-): GameState {
+export function setEnvoy(state: GameState, target: BlocId, count: number): GameState {
   if (state.phase !== 'orders') {
     throw new Error('Envoys can only be reassigned during the orders phase.')
   }
@@ -197,8 +186,10 @@ export function canProposeOffer(
   kind: DiplomaticOfferKind,
 ): { ok: boolean; reason?: string } {
   if (state.phase !== 'orders') return { ok: false, reason: 'The operation is not taking orders.' }
-  if (target === state.playerBloc) return { ok: false, reason: 'You cannot negotiate with yourself.' }
-  if (state.mode === 'observer') return { ok: false, reason: 'Observer mode leaves diplomacy to the AI.' }
+  if (target === state.playerBloc)
+    return { ok: false, reason: 'You cannot negotiate with yourself.' }
+  if (state.mode === 'observer')
+    return { ok: false, reason: 'Observer mode leaves diplomacy to the AI.' }
   if (state.diplomacy.relations[target] === undefined) {
     return { ok: false, reason: 'Unknown nation.' }
   }
@@ -301,27 +292,20 @@ function rejectOffer(state: GameState, offer: GameState['diplomacy']['offers'][n
  * position, and the type of ask. This is deliberately transparent: the
  * diplomacy screen shows the relation and the expected threshold.
  */
-function evaluateOffer(state: GameState, offer: GameState['diplomacy']['offers'][number]): boolean {
-  const target = offer.to
+export function offerScore(state: GameState, target: BlocId, kind: DiplomaticOfferKind): number {
   const relation = state.diplomacy.relations[target] ?? 0
   const playerPower = militaryPower(state, state.playerBloc)
   const targetPower = militaryPower(state, target)
   const powerEdge = targetPower > 0 ? (playerPower - targetPower) / Math.max(1, targetPower) : 0
   const kindBias =
-    offer.kind === 'ceasefire'
-      ? 18
-      : offer.kind === 'non-aggression'
-        ? 8
-        : offer.kind === 'trade'
-          ? -4
-          : -12
+    kind === 'ceasefire' ? 18 : kind === 'non-aggression' ? 8 : kind === 'trade' ? -4 : -12
   const score =
     relation +
     (state.clock.warExhaustion - 50) * 0.35 +
     powerEdge * 18 +
     kindBias +
     state.operational.day * 0.05
-  return score >= OFFER_THRESHOLD[offer.kind]
+  return score
 }
 
 export function evaluateDiplomaticOffers(state: GameState): GameState {
@@ -329,7 +313,8 @@ export function evaluateDiplomaticOffers(state: GameState): GameState {
   for (const offer of next.diplomacy.offers) {
     if (offer.status !== 'pending') continue
     if (offer.responseDay > next.operational.day) continue
-    if (evaluateOffer(next, offer)) acceptOffer(next, offer)
+    if (offerScore(next, offer.to, offer.kind) >= OFFER_THRESHOLD[offer.kind])
+      acceptOffer(next, offer)
     else rejectOffer(next, offer)
   }
   return next
@@ -374,4 +359,41 @@ export function playerRelationRows(state: GameState): Array<{
       envoys: state.diplomacy.envoys[target] ?? 0,
       offers: state.diplomacy.offers.filter((offer) => offer.to === target),
     }))
+}
+
+/** One joint relief initiative per 30-day period, backed by a standing pact. */
+export const SUMMIT_COST = 6
+export function summitStatus(game: GameState) {
+  const period = Math.floor((game.operational.day - 1) / 30)
+  const key = 'summit-' + period
+  let reason = ''
+  if (game.mode === 'observer' || game.phase !== 'orders' || !game.live)
+    reason = 'No command authority.'
+  else if (game.flags[key])
+    reason =
+      (period + 1) * 30 < game.operational.maxDays
+        ? `Available again on day ${(period + 1) * 30 + 1}.`
+        : 'Final summit held.'
+  else if (!Object.keys(game.diplomacy.pacts).some((id) => hasAnyPactWith(game, id as BlocId)))
+    reason = 'Secure a pact first.'
+  else if (game.blocs[game.playerBloc].political < SUMMIT_COST)
+    reason = 'Insufficient political capital.'
+  return { key, reason }
+}
+
+export function holdSummit(game: GameState): GameState {
+  const { key, reason } = summitStatus(game)
+  if (reason) throw new Error(reason)
+  const next = cloneState(game)
+  next.flags[key] = true
+  next.blocs[game.playerBloc].political -= SUMMIT_COST
+  next.clock.escalation = Math.max(0, next.clock.escalation - 12)
+  next.clock.warExhaustion = Math.max(0, next.clock.warExhaustion - 5)
+  next.log.push({
+    turn: game.turn,
+    kind: 'diplomacy',
+    bloc: game.playerBloc,
+    message: 'Relief summit held. Escalation fell by up to 12 and exhaustion by up to 5.',
+  })
+  return next
 }

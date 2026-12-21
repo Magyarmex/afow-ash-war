@@ -1,6 +1,18 @@
-import { designFieldBonus, designFieldCost } from '../data/lab'
+import { LAB_SLOTS, designFieldBonus, designFieldCost } from '../data/lab'
 import type { GameState, LabProject } from './types'
 import { clamp, cloneState } from './state'
+
+const moduleKey = (project: LabProject) => LAB_SLOTS.map((slot) => project.slots[slot.id]).join('/')
+
+export function alreadyFieldedDesign(
+  state: Pick<GameState, 'fieldedDesigns' | 'designHistory'>,
+  project: LabProject,
+) {
+  return (
+    state.fieldedDesigns.includes(project.id) ||
+    Boolean(state.designHistory?.some((d) => d.modules === moduleKey(project)))
+  )
+}
 
 /**
  * Field a laboratory draft as a permanent campaign design. Pure: the input
@@ -13,7 +25,7 @@ export function fieldDesign(state: GameState, project: LabProject): GameState {
   if (state.phase !== 'orders') {
     throw new Error('Designs can only be fielded during the orders phase.')
   }
-  if (state.fieldedDesigns.includes(project.id)) {
+  if (alreadyFieldedDesign(state, project)) {
     throw new Error('That design has already been fielded.')
   }
 
@@ -35,6 +47,12 @@ export function fieldDesign(state: GameState, project: LabProject): GameState {
   target.defense += bonus.defense
   target.stability = Math.round(clamp(target.stability + bonus.stability, 0, 100))
   next.fieldedDesigns.push(project.id)
+  next.designHistory ??= []
+  next.designHistory.push({
+    id: project.id,
+    name: project.name || 'Untitled project',
+    modules: moduleKey(project),
+  })
   next.log.push({
     turn: next.turn,
     kind: 'operational',

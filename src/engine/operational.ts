@@ -18,27 +18,17 @@ import { REGION_BY_ID } from '../data/regions'
 import { BLOCS, BLOC_BY_ID } from '../data/blocs'
 import { AI_ORDERS_PER_TURN, resolveAiOrders } from './orders'
 import { applyEconomyInPlace } from './economy'
-import {
-  advanceCivilResearch,
-  advanceResearch,
-  autoStartResearch,
-} from './research'
+import { advanceCivilResearch, advanceResearch, autoStartResearch } from './research'
 import { applyGlobalPressureInPlace } from './collapse'
 import { dominantBloc, finalizeGameInPlace } from './ending'
 import { emptyAlignments } from './diplomacy'
-import {
-  advanceDiplomacyDay,
-  applyTradePactsInPlace,
-  canBlocAttack,
-} from './nations'
+import { advanceDiplomacyDay, applyTradePactsInPlace, canBlocAttack } from './nations'
 import { defenseStrength, TERRAIN_DEFENSE } from './combat'
 import { clamp, cloneState } from './state'
 import { nextRandom } from './rng'
 import { selectEvent } from './events'
 
-const PLAYABLE_IDS = BLOCS.filter((bloc) => bloc.playable).map(
-  (bloc) => bloc.id as PlayableBlocId,
-)
+const PLAYABLE_IDS = BLOCS.filter((bloc) => bloc.playable).map((bloc) => bloc.id as PlayableBlocId)
 
 function log(
   state: GameState,
@@ -53,10 +43,7 @@ function travelDays(regionId: RegionId): number {
   return REGION_BY_ID[regionId]?.terrain === 'mountain' ? 2 : 1
 }
 
-function reconstructPath(
-  previous: Map<RegionId, RegionId | null>,
-  current: RegionId,
-): RegionId[] {
+function reconstructPath(previous: Map<RegionId, RegionId | null>, current: RegionId): RegionId[] {
   const path: RegionId[] = []
   let cursor: RegionId | null = current
   while (cursor) {
@@ -121,8 +108,7 @@ function activeUnitsAt(state: GameState, regionId: RegionId, bloc: string): stri
 function unitPower(unit: OperationalUnit): number {
   if (unit.strength <= 0) return 0
   const supplyFactor = 0.5 + (unit.supply / 100) * 0.5
-  const stanceFactor =
-    unit.stance === 'aggressive' ? 1.1 : unit.stance === 'defensive' ? 0.95 : 1
+  const stanceFactor = unit.stance === 'aggressive' ? 1.1 : unit.stance === 'defensive' ? 0.95 : 1
   return (unit.strength * 0.7 + unit.organization * 0.3) * supplyFactor * stanceFactor
 }
 
@@ -185,10 +171,7 @@ export function toggleOperationalPause(state: GameState): GameState {
   return next
 }
 
-export function setOperationalSpeed(
-  state: GameState,
-  speed: OperationalSpeed,
-): GameState {
+export function setOperationalSpeed(state: GameState, speed: OperationalSpeed): GameState {
   if (![0.25, 0.5, 1, 2, 4].includes(speed)) return state
   let next = cloneState(state)
   next.operational.speed = speed
@@ -264,6 +247,40 @@ export function reinforceOperationalUnit(state: GameState, unitId: string): Game
   return next
 }
 
+/** Scout reachable frontiers, favoring nearby openings and shared assaults. */
+function chooseFront(state: GameState, unit: OperationalUnit): RegionId | null {
+  const visited = new Set([unit.regionId])
+  const queue = [{ id: unit.regionId, depth: 0 }]
+  let best: RegionId | null = null
+  let bestScore = -Infinity
+  for (const { id, depth } of queue) {
+    for (const target of state.regions[id].adjacent) {
+      if (visited.has(target)) continue
+      visited.add(target)
+      const region = state.regions[target]
+      if (region.owner === unit.bloc) {
+        queue.push({ id: target, depth: depth + 1 })
+        continue
+      }
+      if (!canBlocAttack(state, unit.bloc, region.owner)) continue
+      const battle = state.battles['battle-' + target]
+      if (battle && battle.attackerBloc !== unit.bloc) continue
+      const guards = activeUnitsAt(state, target, region.owner).length
+      const score =
+        region.strategicValue * 3 -
+        depth * 12 -
+        localDefense(state, target) -
+        guards * 36 +
+        (battle ? 16 : 0)
+      if (score > bestScore) {
+        bestScore = score
+        best = target
+      }
+    }
+  }
+  return best
+}
+
 function issueAiOperationalOrders(state: GameState, includePlayer = false): void {
   // Two-day pulse: one new order per bloc per pulse, committed units continue daily.
   if (state.operational.day % 2 !== 0) return
@@ -274,28 +291,9 @@ function issueAiOperationalOrders(state: GameState, includePlayer = false): void
     const unit = state.units[id]
     if (!unit || (!includePlayer && unit.bloc === state.playerBloc)) continue
     if (issued.has(unit.bloc)) continue
-    if (unit.strength <= 0 || unit.order || unit.engagedBattleId) continue
-
-    const adjacent = REGION_BY_ID[unit.regionId]?.adjacent ?? []
-    const targets = adjacent
-      .filter((regionId) => {
-        const owner = state.regions[regionId]?.owner
-        return owner !== undefined && owner !== 'neutral' && owner !== unit.bloc && canBlocAttack(state, unit.bloc, owner)
-      })
-      .sort((a, b) => {
-        const ownerA = state.regions[a]?.owner ?? 'neutral'
-        const ownerB = state.regions[b]?.owner ?? 'neutral'
-        const defendersA = activeUnitsAt(state, a, ownerA).length
-        const defendersB = activeUnitsAt(state, b, ownerB).length
-        return (
-          defendersA - defendersB ||
-          (REGION_BY_ID[b]?.strategicValue ?? 0) -
-            (REGION_BY_ID[a]?.strategicValue ?? 0) ||
-          a.localeCompare(b)
-        )
-      })
-
-    const target = targets[0]
+    // Exhausted armies recover instead of repeating attacks until destroyed.
+    if (unit.strength < 48 || unit.organization < 36 || unit.order || unit.engagedBattleId) continue
+    const target = chooseFront(state, unit)
     if (!target) continue
     try {
       applyOrderInPlace(state, id, target, unit.bloc)
@@ -333,7 +331,12 @@ function createBattle(
     defender.daysToMove = 0
     defender.stance = 'defensive'
   }
-  log(state, 'combat', `Battle for ${REGION_BY_ID[regionId]?.name ?? regionId} begins.`, attackerBloc)
+  log(
+    state,
+    'combat',
+    `Battle for ${REGION_BY_ID[regionId]?.name ?? regionId} begins.`,
+    attackerBloc,
+  )
   return battle
 }
 
@@ -379,9 +382,7 @@ function advanceMovement(state: GameState): void {
         unit.daysToMove = travelDays(unit.order.path[0] as RegionId)
       }
 
-      const battle = Object.values(state.battles).find(
-        (candidate) => candidate.regionId === nextId,
-      )
+      const battle = Object.values(state.battles).find((candidate) => candidate.regionId === nextId)
       if (battle && battle.defenderBloc === unit.bloc) {
         if (!battle.defenderUnits.includes(unit.id)) battle.defenderUnits.push(unit.id)
         unit.engagedBattleId = battle.id
@@ -392,16 +393,25 @@ function advanceMovement(state: GameState): void {
       continue
     }
 
-    if (!canBlocAttack(state, unit.bloc, nextOwner)) {
+    // A transit region may have fallen since the order was given.
+    if (
+      unit.order.kind !== 'attack' ||
+      nextId !== unit.order.targetRegionId ||
+      !canBlocAttack(state, unit.bloc, nextOwner)
+    ) {
+      log(
+        state,
+        'operational',
+        `${unit.name} halted. The route to ${state.regions[nextId].name} is closed.`,
+        unit.bloc,
+      )
       unit.order = null
       unit.daysToMove = 0
       unit.stance = 'defensive'
       continue
     }
 
-    let battle = Object.values(state.battles).find(
-      (candidate) => candidate.regionId === nextId,
-    )
+    let battle = Object.values(state.battles).find((candidate) => candidate.regionId === nextId)
     if (!battle) {
       battle = createBattle(state, nextId, unit.bloc, unit.id)
     } else if (battle.attackerBloc === unit.bloc) {
@@ -449,6 +459,10 @@ function retreatUnit(state: GameState, unit: OperationalUnit): void {
   }
 }
 
+function captureEscalation(regionId: RegionId): number {
+  return REGION_BY_ID[regionId].strategicValue >= 5 ? 2 : 1
+}
+
 function attackerWins(state: GameState, battle: OperationalBattle): void {
   const region = state.regions[battle.regionId]
   const regionName = region?.name ?? battle.regionId
@@ -461,7 +475,7 @@ function attackerWins(state: GameState, battle: OperationalBattle): void {
     region.industry = Math.round(clamp(region.industry - 3, 0, 100))
     region.alignments = emptyAlignments()
   }
-  state.clock.escalation = Math.round(clamp(state.clock.escalation + 2, 0, 100))
+  state.clock.escalation = Math.round(clamp(state.clock.escalation + captureEscalation(battle.regionId), 0, 100))
   state.clock.warExhaustion = Math.round(clamp(state.clock.warExhaustion + 2, 0, 100))
 
   for (const unitId of battle.attackerUnits) {
@@ -548,11 +562,7 @@ function resolveBattles(state: GameState): void {
 
     const roll = nextRandom(state.rngState)
     state.rngState = roll.state
-    const delta = clamp(
-      (attackerPower - defenderPower) / 5 + (roll.value - 0.5) * 10,
-      -16,
-      16,
-    )
+    const delta = clamp((attackerPower - defenderPower) / 5 + (roll.value - 0.5) * 10, -16, 16)
     battle.progress = clamp(battle.progress + delta, 0, 100)
     battle.days += 1
     battle.lastDelta = delta
@@ -571,7 +581,24 @@ function resolveBattles(state: GameState): void {
       unit.organization = clamp(unit.organization - (0.6 + roll.value * 1.2), 0, 100)
     }
 
-    if (battle.progress >= 100) {
+    for (const unitId of [...battle.attackerUnits, ...battle.defenderUnits]) {
+      const fallen = state.units[unitId]
+      if (!fallen || fallen.strength > 0) continue
+      fallen.engagedBattleId = null
+      fallen.order = null
+      fallen.daysToMove = 0
+      log(
+        state,
+        'combat',
+        `${fallen.name} lost at ${state.regions[battle.regionId].name}.`,
+        fallen.bloc,
+      )
+    }
+    battle.attackerUnits = battle.attackerUnits.filter((id) => state.units[id].strength > 0)
+    battle.defenderUnits = battle.defenderUnits.filter((id) => state.units[id].strength > 0)
+    if (!battle.attackerUnits.length) {
+      defenderWins(state, battle, 'Attack repelled')
+    } else if (battle.progress >= 100) {
       attackerWins(state, battle)
     } else if (battle.progress <= 0) {
       defenderWins(state, battle, 'Attack repelled')
@@ -601,6 +628,16 @@ function aiReinforceUnits(state: GameState, includePlayer = false): void {
     if (!includePlayer && blocId === state.playerBloc) continue
     const bloc = state.blocs[blocId]
     if (bloc.conventional < 4) continue
+    const lost = Object.values(state.units).find((u) => u.bloc === blocId && u.strength <= 0)
+    if (lost && bloc.conventional >= REBUILD_COST) {
+      const base = Object.values(state.regions)
+        .filter((r) => r.owner === blocId && !state.battles['battle-' + r.id])
+        .sort((a, b) => b.strategicValue - a.strategicValue)[0]
+      if (base) {
+        rebuildInPlace(state, lost, base.id)
+        continue
+      }
+    }
     const unit = Object.values(state.units)
       .filter(
         (candidate) =>
@@ -728,4 +765,81 @@ export function operationalSpeedLabel(speed: OperationalSpeed): string {
 export function operationalTerrainDefense(regionId: RegionId): number {
   const region = REGION_BY_ID[regionId]
   return region ? TERRAIN_DEFENSE[region.terrain] : 0
+}
+
+export function routeDays(unit: OperationalUnit): number {
+  if (!unit.order || unit.engagedBattleId) return 0
+  return unit.order.path.slice(1).reduce((days, id) => days + travelDays(id), unit.daysToMove)
+}
+
+/** Test the actual order rules on an isolated formation, without ticking time or RNG. */
+export function previewRoute(state: GameState, unitId: string, targetId: RegionId) {
+  const original = state.units[unitId]
+  if (!original || state.mode === 'observer' || state.phase !== 'orders') return null
+  const unit = { ...original }
+  try {
+    applyOrderInPlace({ ...state, units: { [unitId]: unit } }, unitId, targetId, state.playerBloc)
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'No route available.' } as const
+  }
+  if (!unit.order) return null
+  const battle = state.battles['battle-' + targetId]
+  if (battle && unit.order.kind === 'attack' && battle.attackerBloc !== unit.bloc) {
+    return { error: 'Another bloc is already attacking here.' } as const
+  }
+  const defenders =
+    battle?.defenderUnits ?? activeUnitsAt(state, targetId, state.regions[targetId].owner)
+  const defense = defenders.reduce(
+    (sum, id) => sum + unitPower({ ...state.units[id], stance: 'defensive' }),
+    localDefense(state, targetId),
+  )
+  const attack = (battle?.attackerUnits ?? []).reduce(
+    (sum, id) => sum + unitPower(state.units[id]),
+    unitPower(unit),
+  )
+  return {
+    order: unit.order,
+    days: routeDays(unit),
+    escalation: unit.order.kind === 'attack' ? captureEscalation(targetId) : 0,
+    attack: Math.round(attack),
+    defense: Math.round(defense),
+  } as const
+}
+
+export const REBUILD_COST = 12
+
+export function rebuildFormation(state: GameState, id: string, regionId: RegionId): GameState {
+  const unit = state.units[id]
+  if (
+    !state.live ||
+    state.phase !== 'orders' ||
+    state.mode === 'observer' ||
+    unit?.bloc !== state.playerBloc ||
+    unit.strength > 0
+  )
+    throw new Error('No lost formation to rebuild.')
+  if (state.regions[regionId]?.owner !== unit.bloc || state.battles['battle-' + regionId]) {
+    throw new Error('Select an uncontested friendly region to rebuild.')
+  }
+  if (state.blocs[unit.bloc].conventional < REBUILD_COST)
+    throw new Error('Insufficient conventional reserves.')
+  const next = cloneState(state)
+  rebuildInPlace(next, unit, regionId)
+  return next
+}
+
+function rebuildInPlace(next: GameState, unit: OperationalUnit, regionId: RegionId) {
+  next.blocs[unit.bloc].conventional -= REBUILD_COST
+  next.units[unit.id] = {
+    ...unit,
+    regionId,
+    strength: 60,
+    organization: 50,
+    supply: 70,
+    stance: 'balanced',
+    order: null,
+    daysToMove: 0,
+    engagedBattleId: null,
+  }
+  log(next, 'operational', `${unit.name} reformed in ${next.regions[regionId].name}.`, unit.bloc)
 }

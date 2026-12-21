@@ -284,6 +284,10 @@ function isGameState(value: unknown): value is GameState {
     return false
   }
 
+  if (value.designHistory !== undefined &&
+    (!Array.isArray(value.designHistory) || !value.designHistory.every(d =>
+      isRecord(d) && isString(d.id) && isString(d.name) && isString(d.modules)))) return false
+
   if (!isRecord(value.clock)) return false
   if (!hasNumbers(value.clock, ['doomsday', 'escalation', 'warExhaustion', 'peaceBattalion'])) {
     return false
