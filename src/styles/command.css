@@ -1,0 +1,891 @@
+.command {
+  --panel: #1c1c19;
+  --faint: #c4bfaf;
+  --edge: 1px solid #eacda32c;
+  background: #10110f;
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 635px;
+  font: 400 13px/1.4 var(--mono);
+  padding: 0 16px 14px;
+}
+.command :is(.command-body, .command-head, .stations) button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  font: 600 16px/1.15 var(--display);
+  letter-spacing: 0.025em;
+  padding: 7px 9px;
+}
+.command :is(.command-body, .command-head, .stations) button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.command :is(.command-body, .command-head, .stations) button:hover:not(:disabled) {
+  background: #443123;
+  border-color: var(--amber);
+  color: var(--cream);
+}
+.command-head,
+.command-tools,
+.identity,
+.time-deck,
+.rates,
+.stations,
+.stations button,
+.route-choice,
+.route-review,
+.map-heading,
+.faction-key,
+.command h3,
+.roster span,
+.mission span,
+.ticker,
+.execute {
+  display: flex;
+  align-items: center;
+}
+.command-head,
+.map-heading,
+.route-review,
+.command h3 {
+  justify-content: space-between;
+}
+.command-head {
+  min-height: 74px;
+  gap: 10px;
+  border-bottom: var(--edge);
+}
+.command .owner-atlantic {
+  --owner-color: #46a7b3;
+}
+.command .owner-shanghai {
+  --owner-color: #dda542;
+}
+.command .owner-union {
+  --owner-color: #de543b;
+}
+.command .owner-neutral {
+  --owner-color: #737e71;
+}
+.identity,
+.time-deck,
+.command-tools,
+.stations button,
+.execute {
+  gap: 9px;
+}
+.command .identity .bloc-emblem {
+  color: var(--owner-color);
+  width: 44px;
+  height: 44px;
+}
+.identity strong,
+.day,
+.command-body h3,
+.route-choice strong {
+  font: 600 22px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.command-body small,
+.command-head small {
+  display: block;
+  color: var(--faint);
+  font: 400 11px/1.45 var(--mono);
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.command .command-head button,
+.command .force-buttons button,
+.command .zoom button,
+.command .dossier button,
+.command .rebuild {
+  border: var(--edge);
+  min-height: 35px;
+}
+.command .command-head .midnight {
+  display: grid;
+  text-align: right;
+  color: #ffc8a8;
+  font: 500 10px/1.1 var(--mono);
+  text-transform: uppercase;
+  border: 0;
+}
+.midnight strong {
+  font: 600 21px var(--mono);
+  color: #ff8056;
+}
+.day {
+  text-align: right;
+  margin-right: 5px;
+}
+.command .rates button,
+.command .step-day {
+  font: 500 12px var(--mono);
+  padding: 8px;
+}
+.command .rates button[aria-pressed='true'] {
+  color: var(--amber);
+  background: #493521;
+  border-color: #cc9551;
+}
+.command .command-head .execute,
+.command .command-body .execute {
+  background: var(--flare);
+  color: #14120d;
+  font: 700 17px/1 var(--display);
+  text-transform: uppercase;
+  padding: 11px 16px;
+  flex: none;
+}
+.stations {
+  gap: 2px;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: var(--edge);
+}
+.command .stations button {
+  justify-content: center;
+  flex: auto;
+  font-size: clamp(15px, 1.2vw, 20px);
+  min-height: 40px;
+}
+.stations svg,
+.stations b {
+  color: var(--amber);
+}
+.stations b {
+  font: 500 11px var(--mono);
+}
+.reserves {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin: 10px 0;
+  background: var(--panel);
+  border: var(--edge);
+}
+.reserves > div {
+  padding: 7px 1vw;
+  border-right: var(--edge);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.reserves span,
+.faction-key,
+.command .live-stat__label {
+  color: var(--faint);
+  font: 500 11px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.reserves span {
+  grid-column: 1/-1;
+}
+.reserves strong {
+  font: 600 22px var(--display);
+}
+.reserves small {
+  color: #abcfb5;
+  font-size: 11px;
+}
+.command-body {
+  display: grid;
+  grid-template-columns: clamp(193px, 16vw, 265px) minmax(0, 1fr) clamp(290px, 23.5vw, 365px);
+  gap: 10px;
+  min-height: 0;
+  flex: 1;
+}
+.command-body > * {
+  min-width: 0;
+  background: var(--panel);
+  border: var(--edge);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #625243 #151512;
+}
+.command-body h3 {
+  margin: 0;
+  font-size: 21px;
+}
+.command-body h3 b {
+  color: var(--amber);
+  font: 500 12px/1.3 var(--mono);
+  text-align: right;
+}
+.command-body p {
+  margin: 7px 0;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.formations {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 12px;
+  gap: 9px;
+}
+.formations > * {
+  flex: none;
+}
+.formations > h3 {
+  margin-top: 7px;
+}
+.bloc-art-wrap {
+  margin: 0 -12px;
+  opacity: 0.86;
+}
+.bloc-art-wrap .bloc-art {
+  margin: 0;
+}
+.command .roster button,
+.command .formations .front {
+  text-align: left;
+  width: 100%;
+  padding: 10px;
+  position: relative;
+  margin: 0 0 6px;
+  background: #121310;
+  border: var(--edge);
+  font-size: 18px;
+}
+.roster span,
+.mission span {
+  gap: 8px;
+}
+.roster b,
+.mission .symbol:last-child {
+  margin-left: auto;
+}
+.roster b {
+  font: 500 12px var(--mono);
+}
+.command .roster button[aria-pressed='true'] {
+  color: var(--amber);
+  border-color: var(--amber);
+  background: #382818;
+}
+.roster i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: #89beaa;
+}
+.command .score {
+  margin-top: auto;
+  text-align: left;
+  border-top: var(--edge);
+  padding: 13px 0 4px;
+}
+.command .live-stat {
+  display: grid;
+  grid-template-columns: 100px 1fr 28px;
+  gap: 7px;
+  margin-top: 7px;
+}
+.command .live-stat__value {
+  font: 600 13px var(--mono);
+  text-align: right;
+}
+.command .live-stat__bar {
+  grid-column: 2;
+  grid-row: 1;
+  height: 5px;
+}
+.command .tone-sage span {
+  background-color: #87bea9;
+}
+.theatre {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background:
+    linear-gradient(#88cdd405 1px, transparent 1px),
+    linear-gradient(90deg, #88cdd405 1px, transparent 1px), radial-gradient(#1b2a28, #0d1110);
+  background-size:
+    32px 32px,
+    32px 32px,
+    auto;
+  padding: 15px;
+}
+.theatre h3 {
+  font-size: 25px;
+}
+.command select {
+  min-height: 36px;
+  max-width: 100%;
+  min-width: 0;
+  font: 500 13px var(--mono);
+  color: var(--cream);
+  border: var(--edge);
+  background: #151714;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.faction-key {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  gap: 10px 19px;
+}
+.faction-key span:before {
+  display: inline-block;
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  background: var(--owner-color);
+}
+.atlas {
+  position: relative;
+  flex: 1 0 170px;
+  margin: 5px -12px;
+  overflow: hidden;
+}
+.atlas svg {
+  position: absolute;
+  inset: 0;
+}
+.command .zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  display: flex;
+  gap: 3px;
+  z-index: 1;
+}
+.command .zoom button {
+  background: #131916df;
+  width: 36px;
+  font: 500 20px/1 var(--mono);
+}
+.atlas .live-map-marker,
+.atlas .live-unit:not(.is-player) {
+  pointer-events: auto;
+}
+.atlas .map-region {
+  stroke: #162421;
+  stroke-width: 0.85;
+  fill: color-mix(in srgb, var(--owner-color) 85%, #222);
+}
+.atlas .map-region.is-selected {
+  stroke: var(--cream);
+  stroke-width: 2;
+  filter: brightness(1.4);
+}
+.atlas .live-unit__plate {
+  stroke-width: 1.5;
+}
+.atlas .live-unit.is-selected .live-unit__plate {
+  filter: drop-shadow(0 0 6px #ffba70);
+  stroke: #fff8d6;
+  stroke-width: 2.5;
+}
+.atlas .live-map-arrow {
+  stroke-width: 3;
+  stroke: #fff2d3;
+  stroke-dasharray: 6 4;
+  animation: march 1s linear infinite;
+}
+.atlas .live-map-arrow__head {
+  fill: #fff2d3;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.planner {
+  border: var(--edge);
+  background: #151814eb;
+  padding: 12px 14px 5px;
+}
+.route-choice {
+  gap: 12px;
+  color: var(--amber);
+}
+.route-choice strong {
+  font-size: 19px;
+  color: var(--cream);
+  margin-right: auto;
+}
+.route-choice select {
+  width: 47%;
+}
+.route-review {
+  margin: 10px 0;
+  gap: 10px;
+}
+.command .ticker {
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--amber);
+  font: 400 12px var(--mono);
+  text-align: left;
+}
+.ticker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.intel > section {
+  padding: 14px;
+  border-bottom: var(--edge);
+}
+.command .mission {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 400 12px/1.55 var(--mono);
+  padding: 12px 14px;
+  background: #33261b;
+  border-bottom: 1px solid #754527;
+}
+.mission span {
+  color: var(--amber);
+  font: 600 19px var(--display);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.mission b {
+  color: #aedabb;
+  font-weight: 500;
+}
+.force-buttons {
+  display: flex;
+  margin-top: 12px;
+  gap: 6px;
+}
+.command .force-buttons button {
+  flex: auto;
+  font-size: 15px;
+  padding: 6px;
+}
+.dossier details {
+  color: var(--sage);
+  font-size: 12px;
+  margin: 8px 0;
+}
+.dossier summary {
+  cursor: pointer;
+}
+.dossier .regional-orders h3 {
+  font-size: 18px;
+  margin: 16px 0 6px;
+}
+.command .regional-orders button {
+  width: 100%;
+  text-align: left;
+  margin-top: 5px;
+  background: #151613;
+}
+.regional-orders button span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.regional-orders b {
+  color: var(--amber);
+  font: 500 11px var(--mono);
+}
+.command .regional-orders button.strike {
+  border-color: #d9563e;
+  color: #ff906c;
+}
+.command .live-battle-card * {
+  font-size: 12px;
+}
+.command .live-battle-card__bar {
+  background-color: #493527;
+}
+.status-report p {
+  font: 400 16px/1.5 var(--serif);
+}
+.status-report h3 {
+  font: 600 23px var(--display);
+  text-transform: uppercase;
+  margin: 0;
+}
+.indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.indicator-grid label {
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.indicator-grid meter {
+  width: 100%;
+  display: block;
+}
+.status-report button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  font: 400 12px/1.5 var(--mono);
+  color: var(--paper);
+  background: #111310;
+  border: var(--edge);
+  padding: 10px;
+  margin: 5px 0;
+}
+.status-report button:hover {
+  border-color: var(--amber);
+}
+.status-report strong {
+  display: block;
+  font: 600 18px var(--display);
+  color: var(--amber);
+}
+.status-report b {
+  color: #aedabb;
+  white-space: nowrap;
+}
+.status-report button:disabled {
+  opacity: 0.7;
+}
+.command .tutorial-highlight {
+  z-index: 2;
+  outline-offset: 0;
+}
+.command .tutorial-coach {
+  z-index: 45;
+  width: min(360px, calc(100vw - 24px));
+}
+.command .tutorial-coach__body {
+  font-size: 15px;
+}
+.command .tutorial-coach__hint,
+.command .tutorial-coach__close,
+.command .tutorial-coach__skip-step {
+  font-size: 12px;
+}
+@media (max-width: 1160px) {
+  .command {
+    padding-inline: 8px;
+  }
+  .command .stations button {
+    padding: 6px;
+    gap: 5px;
+  }
+  .command .stations b {
+    display: none;
+  }
+  .command-body {
+    grid-template-columns: 182px minmax(0, 1fr) 272px;
+    gap: 6px;
+  }
+  .command .rates button {
+    padding: 6px;
+  }
+  .command .reserves > div {
+    padding-inline: 8px;
+  }
+  .command .live-stat {
+    grid-template-columns: 94px 1fr 25px;
+  }
+}
+@media (max-width: 990px) {
+  .command {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .command-head {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #131411;
+  }
+  .time-deck {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .stations {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .reserves {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .command-body {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    grid-template-rows: auto 1fr;
+  }
+  .theatre {
+    grid-row: 1;
+    grid-column: 1;
+    min-height: 465px;
+  }
+  .formations {
+    grid-row: 2;
+  }
+  .bloc-art-wrap {
+    display: none;
+  }
+  .intel {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .roster {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .command .roster button {
+    padding: 8px;
+    font-size: 16px;
+  }
+  .command .roster svg {
+    display: none;
+  }
+  .command .tutorial-coach {
+    position: sticky;
+    bottom: 6px;
+    max-height: 40dvh;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 720px) {
+  .command-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .command .command-body > * {
+    overflow: visible;
+  }
+  .theatre {
+    order: -1;
+    min-height: 410px;
+    padding: 10px;
+  }
+  .atlas {
+    margin-inline: -8px;
+    flex-basis: clamp(175px, 50vw, 280px);
+  }
+  .identity strong,
+  .day {
+    font-size: 16px;
+  }
+  .command .identity .bloc-emblem {
+    width: 30px;
+    height: 30px;
+  }
+  .command-head,
+  .identity,
+  .time-deck,
+  .command-tools {
+    gap: 5px;
+  }
+  .time-deck {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .command .command-head .execute {
+    padding: 9px;
+    font-size: 15px;
+  }
+  .command .rates button,
+  .command .command-head .step-day {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  .command .day small {
+    font-size: 10px;
+  }
+  .command .command-head .midnight {
+    font-size: 8px;
+    padding: 0;
+  }
+  .midnight strong {
+    font-size: 16px;
+  }
+  .command .stations button {
+    flex-direction: column;
+    font-size: 14px;
+    gap: 4px;
+    padding: 5px 1px;
+  }
+  .stations svg {
+    font-size: 16px;
+  }
+  .reserves {
+    margin: 5px 0;
+  }
+  .command .reserves > div {
+    padding: 4px;
+    gap: 1px;
+  }
+  .reserves span,
+  .reserves small,
+  .faction-key {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .reserves strong {
+    font-size: 18px;
+  }
+  .reserves small {
+    text-align: right;
+  }
+  .map-heading h3 {
+    font-size: 20px;
+  }
+  .map-heading select {
+    width: 64%;
+  }
+  .faction-key {
+    gap: 8px;
+  }
+  .planner {
+    padding: 8px;
+  }
+  .route-choice {
+    gap: 6px;
+  }
+  .route-choice strong {
+    font-size: 16px;
+  }
+  .command select {
+    font-size: 12px;
+  }
+  .route-choice select {
+    width: 55%;
+  }
+  .command .zoom {
+    bottom: 0;
+    right: 3px;
+  }
+  .command .roster button {
+    padding: 6px;
+  }
+  .roster span {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .roster b {
+    margin: 0;
+    font-size: 10px;
+  }
+  .roster small {
+    font-size: 10px;
+  }
+  .status-report button {
+    flex-wrap: wrap;
+  }
+  .indicator-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .command .game-toast {
+    width: 93vw;
+  }
+}
+.command .command-body .mission,
+.command .command-body .ticker {
+  font: 400 12px/1.5 var(--mono);
+}
+.command .command-body .ticker {
+  color: var(--amber);
+  padding: 5px 0;
+}
+.command .command-body .score {
+  padding: 14px 0 3px;
+  border-top: var(--edge);
+}
+.command .command-body .mission {
+  padding: 12px 14px;
+  background: #32251b;
+}
+.command .regional-orders button:disabled {
+  opacity: 0.7;
+}
+.command .command-body h3 {
+  font-size: 21px;
+}
+.command .live-stat__value::after {
+  content: '%';
+  font-size: 10px;
+}
+.command .live-stat {
+  grid-template-columns: 94px 1fr 35px;
+}
+.command .tutorial-coach__header h2 {
+  font-size: 20px;
+}
+.command .tutorial-coach__close {
+  min-width: 70px;
+}
+.command .tutorial-coach__footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .command .command-head {
+    position: static;
+  }
+  .command .time-deck {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+  }
+  .day {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .day small {
+    max-width: 70px;
+  }
+  .rates {
+    grid-column: 1/-1;
+  }
+  .command .rates button {
+    flex: 1;
+    font-size: 12px;
+  }
+  .command .command-body h3 {
+    font-size: 18px;
+  }
+  .command .command-body .ticker {
+    font-size: 11px;
+  }
+}
+.map-shortcuts {
+  display: none;
+}
+@media (max-width: 720px) {
+  .map-shortcuts {
+    display: flex;
+    gap: 8px;
+    padding-block: 5px;
+  }
+  .command .map-shortcuts button {
+    flex: 1;
+    border: var(--edge);
+    min-height: 40px;
+    color: var(--amber);
+  }
+}
+
+/* Keep the route estimate visible while the player learns to give orders. */
+@media (min-width: 991px) {
+  .command .tutorial-coach[data-step='orders'] {
+    left: auto;
+    right: 10px;
+    width: clamp(270px, 23.5vw, 365px);
+  }
+}

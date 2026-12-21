@@ -5,4 +5,5 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/afow-ash-war/',
   plugins: [react()],
+  build: { license: { fileName: 'third-party-licenses.md' } },
 })

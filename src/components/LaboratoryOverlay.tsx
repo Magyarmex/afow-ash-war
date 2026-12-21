@@ -8,6 +8,7 @@ import {
   cloneLabProject,
   computeLabStats,
   designFieldCost,
+  designFieldBonus,
   projectToSandbox,
 } from '../data/lab'
 import {
@@ -17,7 +18,8 @@ import {
   loadLabProjects,
   saveLabProject,
 } from '../engine/lab'
-import type { LabProject, LabSlotId, LabStats } from '../engine/types'
+import { alreadyFieldedDesign } from '../engine/design'
+import type { GameState, LabProject, LabSlotId, LabStats } from '../engine/types'
 import { playCue } from '../ui/audio'
 import { Modal } from './Modal'
 
@@ -26,7 +28,7 @@ interface LaboratoryOverlayProps {
   campaign?: {
     research: number
     industry: number
-    fielded: string[]
+    history: Pick<GameState, 'fieldedDesigns' | 'designHistory'>
     onField: (project: LabProject) => void
   }
 }
@@ -65,7 +67,12 @@ function NodeShape({ slotId }: { slotId: LabSlotId }) {
 
 function LabPreview({ project }: { project: LabProject }) {
   return (
-    <svg className="lab-preview" viewBox="0 0 360 236" role="img" aria-label="Fictional laboratory schematic">
+    <svg
+      className="lab-preview"
+      viewBox="0 0 360 236"
+      role="img"
+      aria-label="Fictional laboratory schematic"
+    >
       <circle cx="180" cy="118" r="102" className="lab-preview__orbit" />
       <circle cx="180" cy="118" r="62" className="lab-preview__orbit lab-preview__orbit--inner" />
       {NODE_POSITIONS.map((position, index) => (
@@ -129,14 +136,16 @@ export function LaboratoryOverlay({ onClose, campaign }: LaboratoryOverlayProps)
   } | null>(null)
   const stats = computeLabStats(draft)
   const sandbox = projectToSandbox(draft)
+  const bonus = designFieldBonus(draft)
   const campaignCost = campaign ? designFieldCost(draft) : null
-  const alreadyFielded = campaign?.fielded.includes(draft.id) ?? false
+  const alreadyFielded = campaign && alreadyFieldedDesign(campaign.history, draft)
   const fieldedNames = campaign
-    ? campaign.fielded.map(
+    ? campaign.history.fieldedDesigns.map(
         (id) =>
+          campaign.history.designHistory?.find((d) => d.id === id)?.name ??
           LAB_PRESETS.find((project) => project.id === id)?.name ??
           savedProjects.find((project) => project.id === id)?.name ??
-          id,
+          'Archived design',
       )
     : []
 
@@ -278,9 +287,7 @@ export function LaboratoryOverlay({ onClose, campaign }: LaboratoryOverlayProps)
     <Modal
       title={campaign ? 'Design Bureau' : 'Ashworks Laboratory'}
       eyebrow={
-        campaign
-          ? 'Campaign design / five modular slots'
-          : 'Fictional systems / five modular slots'
+        campaign ? 'Campaign design / five modular slots' : 'Fictional systems / five modular slots'
       }
       onClose={requestClose}
       className="modal--lab"
@@ -290,8 +297,10 @@ export function LaboratoryOverlay({ onClose, campaign }: LaboratoryOverlayProps)
       </p>
       {campaign ? (
         <p className="lab-campaign-note" role="note">
-          Design Bureau: field a draft to turn its character into a permanent campaign bonus.
-          Fielding costs research and industry, and each design can be fielded once.
+          Reserves · {campaign.research} research / {campaign.industry} industry
+          <br />
+          Field bonus · +{bonus.conventional} conventional · +{bonus.strategic} warheads · +
+          {bonus.defense} defense · +{bonus.stability} stability
         </p>
       ) : null}
       {fieldedNames.length > 0 ? (
@@ -422,7 +431,7 @@ export function LaboratoryOverlay({ onClose, campaign }: LaboratoryOverlayProps)
                 type="button"
                 className="stamp-button stamp-button--ghost"
                 data-cue="lab-delete"
-              onClick={requestDelete}
+                onClick={requestDelete}
               >
                 Delete
               </button>

@@ -13,11 +13,15 @@ import {
   operationalActiveBattles,
   operationalPlayerUnits,
   reinforceOperationalUnit,
+  previewRoute,
+  rebuildFormation,
+  REBUILD_COST,
+  routeDays,
   setOperationalSpeed,
   tickOperationalDay,
   toggleOperationalPause,
 } from '../engine/operational'
-import { canIssueOrder, issueOrder, ORDER_BY_ID } from '../engine/orders'
+import { canIssueOrder, issueOrder } from '../engine/orders'
 import { calculateEconomy } from '../engine/economy'
 import { applyEventChoice } from '../engine/events'
 import { fieldDesign } from '../engine/design'
@@ -38,6 +42,14 @@ import { OperationalMap } from './OperationalMap'
 import { SoundToggle } from './SoundToggle'
 import '../styles/live-war.css'
 import '../styles/live-campaign.css'
+import '../styles/command.css'
+import { Icon } from './Icon'
+import { BlocEmblem } from './BlocEmblems'
+import { campaignMissions, type MISSIONS, missionDone } from '../engine/missions'
+import { computeMilitaryVictory } from '../engine/ending'
+import { computeCivilizationIndex } from '../engine/state'
+import { CampaignStatus } from './CampaignStatus'
+import { RegionalOrders, StrikeReview } from './RegionalOrders'
 
 const ResearchModal = lazy(() =>
   import('./ResearchModal').then((module) => ({ default: module.ResearchModal })),
@@ -51,9 +63,7 @@ const EventModal = lazy(() =>
 const EndingModal = lazy(() =>
   import('./EndingModal').then((module) => ({ default: module.EndingModal })),
 )
-const LogModal = lazy(() =>
-  import('./LogModal').then((module) => ({ default: module.LogModal })),
-)
+const LogModal = lazy(() => import('./LogModal').then((module) => ({ default: module.LogModal })))
 const CodexOverlay = lazy(() =>
   import('./CodexOverlay').then((module) => ({ default: module.CodexOverlay })),
 )
@@ -80,18 +90,7 @@ interface LiveCampaignRoomProps {
   helpOpen?: boolean
 }
 
-type OverlayKind = 'research' | 'allocation' | 'log' | null
-type CommandMode = 'orders' | 'inspect'
-
-const REGION_ORDERS: OrderType[] = [
-  'fortify',
-  'industrial-grant',
-  'civil-defense',
-  'garrison',
-  'diplomatic-overture',
-  'strategic-strike',
-]
-
+type OverlayKind = 'research' | 'allocation' | 'log' | 'objectives' | 'strike' | null
 const START_DATE = Date.UTC(1983, 2, 1)
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -117,26 +116,10 @@ function orderSummary(unit: OperationalUnit): string {
   }
   if (!unit.order) return 'Holding position'
   const verb = unit.order.kind === 'attack' ? 'Attacking' : 'Moving to'
-  return `${verb} ${regionName(unit.order.targetRegionId)} · ETA ${unit.daysToMove} day${unit.daysToMove === 1 ? '' : 's'}`
+  return `${verb} ${regionName(unit.order.targetRegionId)} · ETA ${routeDays(unit)} day${routeDays(unit) === 1 ? '' : 's'}`
 }
 
-function rememberOnboarding(): void {
-  try {
-    window.localStorage.setItem('afow:onboarding', 'seen')
-  } catch {
-    // The Field Manual remains available even when storage is refused.
-  }
-}
-
-function StatBar({
-  label,
-  value,
-  tone,
-}: {
-  label: string
-  value: number
-  tone?: string
-}) {
+function StatBar({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
     <div className="live-stat">
       <span className="live-stat__label">{label}</span>
@@ -162,7 +145,10 @@ function BattleSummary({ battle }: { battle: OperationalBattle }) {
         <span style={{ width: `${Math.max(0, Math.min(100, battle.progress))}%` }} />
       </div>
       <p className="live-battle-card__meta">
-        Day {battle.days} · {battle.attackerUnits.length} attacker
+        Attackers need 100% before day 20. Daily change {battle.lastDelta.toFixed(1)}.
+      </p>
+      <p className="live-battle-card__meta">
+        Day {battle.days}/20 · {battle.attackerUnits.length} attacker
         {battle.attackerUnits.length === 1 ? '' : 's'} · {battle.defenderUnits.length} defender
         {battle.defenderUnits.length === 1 ? '' : 's'}
       </p>
@@ -193,33 +179,20 @@ export function LiveCampaignRoom({
   const [selectedRegionId, setSelectedRegionId] = useState<RegionId | null>(
     () => playerUnits[0]?.regionId ?? 'rhine',
   )
-  const [commandMode, setCommandMode] = useState<CommandMode>(() =>
-    game.mode === 'observer' ? 'inspect' : 'orders',
-  )
   const [overlay, setOverlay] = useState<OverlayKind>(null)
   const [codexOpen, setCodexOpen] = useState(false)
   const [codexEntryId, setCodexEntryId] = useState<string | null>(null)
   const [labOpen, setLabOpen] = useState(false)
   const [diplomacyOpen, setDiplomacyOpen] = useState(false)
-  const [showTutorial, setShowTutorial] = useState(
-    startTutorial && game.mode !== 'observer',
-  )
+  const [showTutorial, setShowTutorial] = useState(startTutorial && game.mode !== 'observer')
   const [message, setMessage] = useState<string | null>(null)
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    try {
-      return window.localStorage.getItem('afow:onboarding') !== 'seen'
-    } catch {
-      return true
-    }
-  })
   const lastTurnRef = useRef(game.turn)
   const lastResearchedRef = useRef(game.blocs[game.playerBloc].researched.length)
   const nuclearWinterRef = useRef(Boolean(game.flags['nuclear-winter']))
 
   const player = game.blocs[game.playerBloc]
   const economy = calculateEconomy(game, game.playerBloc)
-  const selectedUnit =
-    (selectedUnitId ? game.units[selectedUnitId] : undefined) ?? playerUnits[0]
+  const selectedUnit = playerUnits.find((unit) => unit.id === selectedUnitId) ?? playerUnits[0]
   const effectiveSelectedUnitId = selectedUnit?.id ?? null
   const selectedRegion = selectedRegionId ? game.regions[selectedRegionId] : undefined
   const selectedRegionOwner = selectedRegion?.owner ?? 'neutral'
@@ -234,17 +207,65 @@ export function LiveCampaignRoom({
   const ownedCount = Object.values(game.regions).filter(
     (region) => region.owner === game.playerBloc,
   ).length
-  const logEntries = [...game.log].slice(-8).reverse()
+  const lost = operationalPlayerUnits(game).filter((u) => u.strength <= 0)
+  const routes = useMemo(
+    () =>
+      Object.values(game.regions).map((region) => ({
+        region,
+        plan: selectedUnit ? previewRoute(game, selectedUnit.id, region.id) : null,
+      })),
+    [game, selectedUnit],
+  )
+  const plan = routes.find((r) => r.region.id === selectedRegionId)?.plan
+  const available = campaignMissions(game)
+  const missions = available.filter((m) => !missionDone(game, m))
+  const earned = available.length - missions.length
+  const lastGame = useRef(game)
+  useEffect(() => {
+    const previous = lastGame.current
+    lastGame.current = game
+    if (previous.operational.day === game.operational.day || game.mode === 'observer') return
+    const reply = game.diplomacy.offers.find(
+      (o) =>
+        o.status !== 'pending' &&
+        previous.diplomacy.offers.some((old) => old.id === o.id && old.status === 'pending'),
+    )
+    const fallen = Object.values(game.units).find(
+      (u) => u.bloc === game.playerBloc && u.strength <= 0 && previous.units[u.id]?.strength > 0,
+    )
+    const changed = Object.values(game.regions).find(
+      (r) =>
+        r.owner !== previous.regions[r.id].owner &&
+        (r.owner === game.playerBloc || previous.regions[r.id].owner === game.playerBloc),
+    )
+    if (previous.clock.escalation < 80 && game.clock.escalation >= 80) {
+      playCue('warning')
+      setMessage(
+        'High escalation costs one minute each week. Open Diplomacy to seek a relief summit.',
+      )
+    } else if (fallen) setMessage(fallen.name + ' lost. Choose a safe friendly region to rebuild.')
+    else if (changed)
+      setMessage(
+        changed.name +
+          (changed.owner === game.playerBloc
+            ? ' secured.'
+            : ' lost to ' + blocShortName(changed.owner) + '.'),
+      )
+    else if (reply) setMessage(blocShortName(reply.to) + ' ' + reply.status + ' your offer.')
+  }, [game])
+  const previousEarned = useRef(earned)
+  useEffect(() => {
+    if (earned > previousEarned.current) {
+      playCue('research-complete')
+      setMessage(game.log[game.log.length - 1]?.message ?? 'Mission complete')
+    }
+    previousEarned.current = earned
+  }, [earned, game.log])
   const pendingEvent = game.events.pending[0] ?? null
   const isObserver = game.mode === 'observer'
   const isRunning = game.phase === 'orders' && !game.operational.paused
   const hasOverlay =
-    overlay !== null ||
-    codexOpen ||
-    labOpen ||
-    diplomacyOpen ||
-    helpOpen ||
-    game.phase !== 'orders'
+    overlay !== null || codexOpen || labOpen || diplomacyOpen || helpOpen || game.phase !== 'orders'
 
   useEffect(() => {
     if (!game.live || game.phase !== 'orders' || game.operational.paused) return
@@ -266,7 +287,9 @@ export function LiveCampaignRoom({
     const choice = event?.choices[0]
     if (!choice) return
     try {
-      onChange(applyEventChoice(game, pendingEvent, choice.id))
+      const resolved = applyEventChoice(game, pendingEvent, choice.id)
+      if (resolved.phase === 'orders') resolved.operational.paused = false
+      onChange(resolved)
     } catch {
       // An unreadable archive event stays on screen rather than stalling the clock.
     }
@@ -307,9 +330,16 @@ export function LiveCampaignRoom({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'Space') return
+      if (event.repeat || (event.code !== 'Space' && event.code !== 'KeyP')) return
       const target = event.target as HTMLElement | null
-      if (target?.closest('button, input, textarea, select, [role="button"]')) return
+      if (
+        target?.closest('input, textarea, select') ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return
+      if (event.code === 'Space' && target?.closest('button, [role="button"]')) return
       if (target?.isContentEditable) return
       if (hasOverlay || game.phase === 'ended') return
       event.preventDefault()
@@ -344,17 +374,11 @@ export function LiveCampaignRoom({
 
   const handleRegionSelect = (regionId: RegionId) => {
     setSelectedRegionId(regionId)
-    if (isObserver || commandMode === 'inspect' || !effectiveSelectedUnitId) {
-      const friendly = Object.values(game.units).find(
-        (unit) =>
-          unit.regionId === regionId &&
-          unit.bloc === game.playerBloc &&
-          unit.strength > 0,
-      )
-      if (friendly) setSelectedUnitId(friendly.id)
-      playCue('select')
-      return
-    }
+    playCue('select')
+  }
+
+  const issueRoute = (regionId: RegionId) => {
+    if (isObserver || !effectiveSelectedUnitId) return
     const unit = game.units[effectiveSelectedUnitId]
     if (!unit || unit.bloc !== game.playerBloc) return
     try {
@@ -370,13 +394,6 @@ export function LiveCampaignRoom({
 
   const handleFrontSelect = (regionId: RegionId) => {
     setSelectedRegionId(regionId)
-    const friendly = Object.values(game.units).find(
-      (unit) =>
-        unit.regionId === regionId &&
-        unit.bloc === game.playerBloc &&
-        unit.strength > 0,
-    )
-    if (friendly) setSelectedUnitId(friendly.id)
     playCue('select')
   }
 
@@ -404,7 +421,9 @@ export function LiveCampaignRoom({
       playCue('order')
     } catch (caught) {
       playCue('error')
-      setMessage(caught instanceof Error ? caught.message : 'The formation could not be reinforced.')
+      setMessage(
+        caught instanceof Error ? caught.message : 'The formation could not be reinforced.',
+      )
     }
   }
 
@@ -465,561 +484,460 @@ export function LiveCampaignRoom({
     }
   }
 
-  const modeLabel = {
-    alternate: 'Alternate History',
-    historical: 'Historical Campaign',
-    sandbox: 'Sandbox',
-    observer: 'Observer',
-  }[game.mode]
-
+  const clock = game.operational
+  const openDiplomacy = () => setDiplomacyOpen(true)
+  const openObjectives = () => setOverlay('objectives')
+  const openStation = (station: (typeof MISSIONS)[number]['station']) => {
+    setOverlay(null)
+    if (station === 'research') openResearch()
+    if (station === 'economy') openEconomy()
+    if (station === 'design') setLabOpen(true)
+    if (station === 'diplomacy') openDiplomacy()
+    if (station === 'map')
+      requestAnimationFrame(() => document.getElementById('destination')?.focus())
+  }
+  const advanceDay = () => {
+    const next = tickOperationalDay(toggleOperationalPause(game))
+    next.operational.paused = true
+    onChange(next)
+  }
+  const playerName = blocName(game.playerBloc)
+  const projects = [player.currentResearch, player.currentCivilResearch].filter(Boolean)
+  const latest = game.log[game.log.length - 1]
+  const routeOrdered = selectedUnit?.order?.targetRegionId === selectedRegionId
+  const regions = Object.values(game.regions).sort((a, b) => a.name.localeCompare(b.name))
+  const targetOptions = routes
+    .filter((r) => r.plan?.order)
+    .sort(
+      (a, b) =>
+        (a.plan?.days ?? 0) - (b.plan?.days ?? 0) || a.region.name.localeCompare(b.region.name),
+    )
+  const jumpTo = (target: string) =>
+    document.getElementById(target)?.scrollIntoView({ block: 'start' })
   return (
-    <main className="game-root live-war live-campaign">
-      <header className="game-topbar live-war__topbar">
-        <div className="game-brand">
-          <span className="game-brand__mark">AFOW</span>
+    <main className="command" id="command">
+      <header className="command-head">
+        <div className={`identity ${ownerClass(game.playerBloc)}`}>
+          <BlocEmblem bloc={game.playerBloc} />
           <div>
-            <strong>
-              The Living War <span className="live-war__badge">Live</span>
-            </strong>
-            <span>
-              Operational command / {blocName(game.playerBloc)} / {modeLabel}
-            </span>
-          </div>
-        </div>
-
-        <div
-          className="live-war__clock"
-          aria-label="Operational clock"
-          data-tutorial="hud-clock"
-        >
-          <div className="live-war__date">
-            <span>{formatDate(game.operational.day)}</span>
-            <strong>
-              Day {game.operational.day} / {game.operational.maxDays}
-            </strong>
+            <strong>{playerName}</strong>
             <small>
-              Week {Math.min(game.maxTurns, Math.ceil(game.operational.day / 7))} · Doomsday{' '}
-              {formatDoomsday(game.clock.doomsday)}
+              {startTutorial
+                ? 'Practice · Unsaved'
+                : isObserver
+                  ? 'Observer'
+                  : formatDate(clock.day)}
             </small>
           </div>
-          <div className="live-war__speed" role="group" aria-label="Clock controls">
-            <button
-              type="button"
-              className="live-war__pause"
-              data-cue="toggle"
-              data-tutorial="end-turn"
-              onClick={handlePause}
-              disabled={game.phase === 'ended'}
-            >
-              {game.phase === 'ended' ? 'Ended' : isRunning ? 'Pause' : 'Resume'}
-            </button>
+        </div>
+        <div className="time-deck" data-tutorial="hud-clock">
+          <div className="day">
+            Day {clock.day} / {clock.maxDays}
+            <small>
+              {isRunning ? 'Running' : 'Paused'} · Week {game.turn}
+            </small>
+          </div>
+          <button
+            className="execute"
+            data-tutorial="end-turn"
+            data-sound="none"
+            onClick={handlePause}
+            disabled={game.phase !== 'orders'}
+            title="Pause or resume (P)"
+          >
+            <Icon name={isRunning ? 'pause' : 'resume'} />
+            {isRunning ? 'Pause' : 'Resume'}
+          </button>
+          <button
+            className="step-day"
+            disabled={isRunning || game.phase !== 'orders'}
+            onClick={advanceDay}
+            title="Advance one day while paused"
+          >
+            +1 day
+          </button>
+          <div className="rates" role="group" aria-label="Clock speed">
             {OPERATIONAL_SPEEDS.map((speed) => (
               <button
                 key={speed}
-                type="button"
-                className={game.operational.speed === speed ? 'is-active' : undefined}
-                aria-pressed={game.operational.speed === speed}
+                aria-pressed={clock.speed === speed}
                 onClick={() => handleSpeed(speed)}
               >
-                {speed}x
+                {speed}×
               </button>
             ))}
           </div>
         </div>
-
-        <div className="game-topbar__actions">
+        <div className="command-tools">
+          <button className="midnight" onClick={openObjectives}>
+            Doomsday <strong>{formatDoomsday(game.clock.doomsday)}</strong>
+          </button>
           <SoundToggle
+            compact
             preferences={preferences}
             onPreferencesChange={onPreferencesChange}
-            compact
           />
-          <button
-            type="button"
-            className="stamp-button stamp-button--ghost"
-            data-cue="back"
-            onClick={onExit}
-          >
-            Title
+          <button data-cue="back" onClick={onExit}>
+            Menu
           </button>
         </div>
       </header>
 
-      <nav className="game-nav live-campaign__nav" aria-label="Command sections">
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="select"
-          data-tutorial="research"
-          onClick={openResearch}
-          disabled={isObserver || game.phase !== 'orders'}
-        >
-          Research
+      <nav className="stations" aria-label="Command sections">
+        <button onClick={openObjectives}>
+          <Icon name="aim" />
+          Objectives{' '}
+          {!isObserver && (
+            <b>
+              {earned}/{available.length}
+            </b>
+          )}
         </button>
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="select"
-          onClick={() => {
-            setLabOpen(true)
-            playCue('select')
-          }}
-          disabled={isObserver || game.phase !== 'orders'}
-        >
-          Design Bureau{game.fieldedDesigns.length > 0 ? ` · ${game.fieldedDesigns.length}` : ''}
-        </button>
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="select"
-          onClick={() => {
-            setDiplomacyOpen(true)
-            playCue('select')
-          }}
-          disabled={isObserver || game.phase !== 'orders'}
-        >
-          Diplomacy
-        </button>
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="select"
-          data-tutorial="economy"
-          onClick={openEconomy}
-          disabled={isObserver || game.phase !== 'orders'}
-        >
-          Economy
-        </button>
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="archive"
-          onClick={() => openCodex()}
-        >
-          Field Archive
-        </button>
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="select"
-          onClick={() => {
-            setOverlay('log')
-            playCue('select')
-          }}
-        >
-          Field Log
-        </button>
-        <button
-          type="button"
-          className="game-nav__item"
-          data-cue="help"
-          onClick={onOpenHelp}
-        >
-          Field Manual
-        </button>
-      </nav>
-
-      <p className="game-alert game-alert--info live-war__hint" role="status">
-        {isObserver ? (
+        {!isObserver && (
           <>
-            <strong>Observer mode:</strong> the AI commands every bloc. Pause or change the speed
-            to watch; archive events resolve automatically.
-          </>
-        ) : (
-          <>
-            <strong>Live campaign:</strong> select a formation, then click a region. Click a
-            rival region to attack and your own region to move. Switch to Inspect to read the map
-            without issuing an order. Press Space to pause; an open overlay holds the clock.
+            <button data-tutorial="research" onClick={openResearch}>
+              <Icon name="lab" />
+              Research <b>{projects.length}/2</b>
+            </button>
+            <button data-tutorial="design" onClick={() => setLabOpen(true)}>
+              <Icon name="design" />
+              Design Bureau
+            </button>
+            <button data-tutorial="diplomacy" onClick={openDiplomacy}>
+              <Icon name="diplomacy" />
+              Diplomacy <b>{game.diplomacy.envoyPool} free</b>
+            </button>
+            <button data-tutorial="economy" onClick={openEconomy}>
+              <Icon name="industry" />
+              Economy
+            </button>
           </>
         )}
-      </p>
-
-      {saveError ? (
+        <button data-cue="archive" onClick={() => openCodex()}>
+          <Icon name="archive" />
+          Field archive
+        </button>
+        <button onClick={() => setOverlay('log')}>
+          <Icon name="log" />
+          Field log
+        </button>
+        <button data-cue="help" onClick={onOpenHelp}>
+          <Icon name="book" />
+          Field manual
+        </button>
+      </nav>
+      {saveError && (
         <p className="game-alert game-alert--error" role="alert">
           {saveError}
         </p>
-      ) : null}
+      )}
 
-      <section className="live-campaign__hud" aria-label="Strategic status">
-        <div>
-          <span className="live-campaign__hud-label">Industry</span>
-          <strong>{player.industry}</strong>
-          <small>+{economy.industryIncome}/week</small>
-        </div>
-        <div>
-          <span className="live-campaign__hud-label">Research</span>
-          <strong>{player.research}</strong>
-          <small>+{economy.researchIncome}/week</small>
-        </div>
-        <div>
-          <span className="live-campaign__hud-label">Political</span>
-          <strong>{player.political}</strong>
-          <small>+{economy.politicalIncome}/week</small>
-        </div>
-        <div>
-          <span className="live-campaign__hud-label">Stability</span>
-          <strong>{player.stability}</strong>
-          <small>{player.stability >= 50 ? 'Holding' : 'Under strain'}</small>
-        </div>
-        <div>
-          <span className="live-campaign__hud-label">Conventional</span>
-          <strong>{player.conventional}</strong>
-          <small>Replacement pool</small>
-        </div>
-        <div>
-          <span className="live-campaign__hud-label">Strategic</span>
-          <strong>{player.strategic}</strong>
-          <small>{game.clock.escalation} escalation</small>
-        </div>
-        <div>
-          <span className="live-campaign__hud-label">Regions</span>
-          <strong>{ownedCount}</strong>
-          <small>{playerUnits.length} formations</small>
-        </div>
+      <section className="reserves" aria-label="Resources and weekly income">
+        {[
+          ['Industry', player.industry, '+' + economy.industryIncome + '/wk'],
+          ['Research', player.research, '+' + economy.researchIncome + '/wk'],
+          ['Political', player.political, '+' + economy.politicalIncome + '/wk'],
+          ['Conventional', player.conventional, '+' + economy.conventionalGain + '/wk'],
+          ['Warheads', player.strategic, '+' + economy.strategicGain + '/wk'],
+          ['Stability', player.stability + '%', player.stability >= 50 ? 'Stable' : 'Strained'],
+          ['Regions', ownedCount, '/ 48'],
+          ['Escalation', game.clock.escalation + '%', game.flags['nuclear-winter'] ? 'Winter' : ''],
+        ].map(([label, value, detail]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+            <small>{detail}</small>
+          </div>
+        ))}
       </section>
-
-      {showOnboarding && !showTutorial ? (
-        <div className="live-campaign__onboarding" role="status">
-          <span>
-            {isObserver
-              ? 'Observer mode is running. The AI controls every bloc; you may pause, change speed, and read the archive.'
-              : 'New command? The Field Manual explains the clock, direct orders, research, design, and diplomacy.'}
-          </span>
-          <button
-            type="button"
-            className="stamp-button stamp-button--ghost"
-            data-cue="help"
-            onClick={() => {
-              rememberOnboarding()
-              setShowOnboarding(false)
-              onOpenHelp()
-            }}
-          >
-            Open manual
+      <div className="command-body">
+        <aside className="formations" id="forces">
+          <div className="bloc-art-wrap">
+            <div className={`bloc-art art-${game.playerBloc}`} />
+          </div>
+          <h3>
+            Formations <b>{playerUnits.length}</b>
+          </h3>
+          <div className="roster">
+            {playerUnits.map((u) => (
+              <button
+                key={u.id}
+                aria-pressed={effectiveSelectedUnitId === u.id}
+                onClick={() => handleUnitSelect(u.id)}
+              >
+                <span>
+                  <Icon name="army" />
+                  {u.name}
+                  <b>{Math.round(u.strength)}%</b>
+                </span>
+                <small>
+                  {regionName(u.regionId)} ·{' '}
+                  {u.engagedBattleId ? 'In battle' : u.order ? 'En route' : 'Ready'}
+                </small>
+                <i style={{ width: u.strength + '%' }} />
+              </button>
+            ))}
+          </div>
+          {!isObserver &&
+            lost.map((u) => (
+              <button
+                className="rebuild"
+                key={u.id}
+                onClick={() => {
+                  if (!selectedRegionId) return
+                  try {
+                    const next = rebuildFormation(game, u.id, selectedRegionId)
+                    onChange(next)
+                    setSelectedUnitId(u.id)
+                    announce(next)
+                  } catch (e) {
+                    if (e instanceof Error) setMessage(e.message)
+                  }
+                }}
+              >
+                Rebuild {u.name} · {REBUILD_COST} conventional{' '}
+                <small>At {selectedRegion?.name} · Choose safe friendly ground</small>
+              </button>
+            ))}
+          <h3>
+            Active fronts <b>{battles.length}</b>
+          </h3>
+          {!battles.length && <p>All fronts quiet.</p>}
+          {battles.map((b) => (
+            <button className="front" key={b.id} onClick={() => handleFrontSelect(b.regionId)}>
+              {regionName(b.regionId)} · {Math.round(b.progress)}%
+              <small>
+                {blocShortName(b.attackerBloc)} vs {blocShortName(b.defenderBloc)}
+              </small>
+            </button>
+          ))}
+          <button className="score" onClick={openObjectives}>
+            <h3>
+              War outlook <Icon name="next" />
+            </h3>
+            <StatBar label="Military" value={computeMilitaryVictory(game)} tone="tone-amber" />
+            <StatBar label="Survival" value={computeCivilizationIndex(game)} />
           </button>
-          <button
-            type="button"
-            className="stamp-button stamp-button--ghost"
-            data-cue="back"
-            onClick={() => {
-              rememberOnboarding()
-              setShowOnboarding(false)
-            }}
-          >
-            Dismiss
-          </button>
-        </div>
-      ) : null}
-
-      <div className="war-room__body live-war__body">
-        <aside className="region-rail live-war__rail" aria-label="Formations and fronts">
-          <div className="region-rail__header">
-            <div>
-              <p className="section-kicker">Order of battle</p>
-              <strong>
-                {playerUnits.length} {isObserver ? 'controlled' : 'friendly'} formations
-              </strong>
-            </div>
-            <span className="region-rail__hint">Live</span>
-          </div>
-
-          <div className="live-war__rail-section">
-            <p className="section-kicker">
-              {isObserver ? 'Controlled formations' : 'Friendly formations'}
-            </p>
-            <div className="live-unit-list">
-              {playerUnits.length === 0 ? (
-                <p className="empty-note">No friendly formations remain.</p>
-              ) : (
-                playerUnits.map((unit) => (
-                  <button
-                    key={unit.id}
-                    type="button"
-                    className={
-                      effectiveSelectedUnitId === unit.id
-                        ? 'live-unit-button is-selected'
-                        : 'live-unit-button'
-                    }
-                    aria-pressed={effectiveSelectedUnitId === unit.id}
-                    onClick={() => handleUnitSelect(unit.id)}
-                  >
-                    <span className="live-unit-button__name">{unit.name}</span>
-                    <span className="live-unit-button__meta">
-                      {regionName(unit.regionId)} · {Math.round(unit.strength)}% · org{' '}
-                      {Math.round(unit.organization)}
-                    </span>
-                    <span className="live-unit-button__bar">
-                      <span style={{ width: `${Math.max(0, Math.min(100, unit.strength))}%` }} />
-                    </span>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
-
-          <div className="live-war__rail-section live-war__rail-section--fronts">
-            <p className="section-kicker">Active fronts</p>
-            <div className="live-front-list">
-              {battles.length === 0 ? (
-                <p className="empty-note">
-                  No active battles. Move a formation to the front and click a rival region.
-                </p>
-              ) : (
-                battles.map((battle) => (
-                  <button
-                    key={battle.id}
-                    type="button"
-                    className={
-                      selectedRegionId === battle.regionId
-                        ? 'live-front-button is-selected'
-                        : 'live-front-button'
-                    }
-                    onClick={() => handleFrontSelect(battle.regionId)}
-                  >
-                    <span className="live-front-button__name">
-                      {regionName(battle.regionId)}
-                    </span>
-                    <span className="live-front-button__meta">
-                      {blocShortName(battle.attackerBloc)} vs {blocShortName(battle.defenderBloc)}
-                    </span>
-                    <span className="live-front-button__bar">
-                      <span
-                        style={{
-                          width: `${Math.max(0, Math.min(100, battle.progress))}%`,
-                        }}
-                      />
-                    </span>
-                    <span className="live-front-button__percent">
-                      {Math.round(battle.progress)}%
-                    </span>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
-
-          <div className="live-campaign__objective">
-            <p className="section-kicker">Campaign objective</p>
-            <p>
-              Hold the coalition together and reach a survivable ending. The war is not won by
-              the map alone.
-            </p>
-          </div>
         </aside>
-
-        <section
-          className="map-panel"
-          aria-label="Operational map"
-          data-tutorial="map"
-        >
-          <header className="map-panel__header">
-            <div>
-              <p className="section-kicker">Operational map / live</p>
-              <h2>{selectedRegion?.name ?? 'Select a region'}</h2>
-            </div>
-            <div className="map-panel__meta">
-              <span>{blocName(selectedRegionOwner)}</span>
-              <span>
-                {battles.length} active battle{battles.length === 1 ? '' : 's'}
-              </span>
-            </div>
-          </header>
-          <div className="map-panel__canvas">
-            <OperationalMap
-              state={operationalMapState(game)}
-              selectedRegionId={selectedRegionId}
-              selectedUnitId={effectiveSelectedUnitId}
-              onSelectRegion={handleRegionSelect}
-              onSelectUnit={handleUnitSelect}
-              onSelectBattle={handleFrontSelect}
-            />
-            <div className="map-panel__overlay" aria-hidden="true">
-              <span>
-                {ownedCount} regions / {playerUnits.length} formations
-              </span>
-              <span>{isRunning ? 'Clock running' : 'Clock paused'}</span>
-            </div>
+        <section className="theatre" data-tutorial="map" id="theatre">
+          <div className="map-heading">
+            <h3>World map</h3>
+            <select
+              aria-label="Inspect region"
+              value={selectedRegionId ?? ''}
+              onChange={(e) => handleRegionSelect(e.target.value)}
+            >
+              {regions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} · {blocShortName(r.owner)}
+                </option>
+              ))}
+            </select>
           </div>
-          <div className="map-panel__legend">
-            <span>
-              <i className={`legend-swatch ${ownerClass('atlantic')}`} /> Atlantic
-            </span>
-            <span>
-              <i className={`legend-swatch ${ownerClass('union')}`} /> Union
-            </span>
-            <span>
-              <i className={`legend-swatch ${ownerClass('shanghai')}`} /> Shanghai
-            </span>
-            <span>
-              <i className={`legend-swatch ${ownerClass('neutral')}`} /> Neutral
-            </span>
-            {!isObserver ? (
-              <div className="live-campaign__mode" role="group" aria-label="Map click mode">
-                <button
-                  type="button"
-                  className={commandMode === 'orders' ? 'is-active' : undefined}
-                  aria-pressed={commandMode === 'orders'}
-                  onClick={() => setCommandMode('orders')}
-                >
-                  Orders
-                </button>
-                <button
-                  type="button"
-                  className={commandMode === 'inspect' ? 'is-active' : undefined}
-                  aria-pressed={commandMode === 'inspect'}
-                  onClick={() => setCommandMode('inspect')}
-                >
-                  Inspect
-                </button>
-              </div>
-            ) : null}
+          <div className="faction-key">
+            {(['atlantic', 'union', 'shanghai', 'neutral'] as const).map((id) => (
+              <span className={ownerClass(id)} key={id}>
+                {blocShortName(id)}
+              </span>
+            ))}
           </div>
+          <OperationalMap
+            state={operationalMapState(game)}
+            selectedRegionId={selectedRegionId}
+            selectedUnitId={effectiveSelectedUnitId}
+            onSelectRegion={handleRegionSelect}
+            onSelectUnit={handleUnitSelect}
+            onSelectBattle={handleFrontSelect}
+            preview={plan?.order}
+          />
+          {isObserver ? (
+            <p>All blocs are under AI control. Select a region to inspect the front.</p>
+          ) : (
+            <section className="planner" data-tutorial="orders">
+              {selectedUnit && (
+                <>
+                  <div className="route-choice">
+                    <strong>
+                      {selectedUnit.name} · {regionName(selectedUnit.regionId)}
+                    </strong>
+                    <Icon name="arrow" />
+                    <select
+                      id="destination"
+                      aria-label="Choose destination"
+                      value={plan?.order ? (selectedRegionId ?? '') : ''}
+                      disabled={!targetOptions.length}
+                      onChange={(e) => handleRegionSelect(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        {selectedUnit.engagedBattleId
+                          ? 'In battle'
+                          : targetOptions.length
+                            ? 'Choose destination'
+                            : 'No routes'}
+                      </option>
+                      {targetOptions.map(({ region: r, plan: p }) => (
+                        <option key={r.id} value={r.id}>
+                          {p?.order?.kind === 'attack' ? 'Attack' : 'Move'} · {r.name} · {p?.days}d
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {plan?.order && selectedRegionId && !routeOrdered ? (
+                    <div className="route-review">
+                      <div>
+                        {plan.order.kind === 'attack'
+                          ? `Estimated power ${plan.attack} vs ${plan.defense} defense`
+                          : 'Friendly route'}
+                        <small>
+                          {plan.order.path.map(regionName).join(' → ')}
+                          {plan.escalation > 0 && ` · +${plan.escalation} escalation on capture`}
+                        </small>
+                      </div>
+                      <button className="execute" onClick={() => issueRoute(selectedRegionId)}>
+                        {plan.order.kind === 'attack' ? 'Attack' : 'Move'} · {plan.days}d
+                      </button>
+                    </div>
+                  ) : (
+                    <p>
+                      {plan?.error ??
+                        (selectedUnit.order
+                          ? orderSummary(selectedUnit) + (isRunning ? '' : '. Resume to advance.')
+                          : 'Select a region to preview a route. Choose Move or Attack to confirm.')}
+                    </p>
+                  )}
+                </>
+              )}
+              {!selectedUnit && (
+                <p>Choose a friendly region, then rebuild a formation from your reserves.</p>
+              )}
+            </section>
+          )}
+          <div className="map-shortcuts">
+            <button onClick={() => jumpTo('forces')}>Formations ↓</button>
+            <button onClick={() => jumpTo('details')}>
+              {isObserver ? 'Region file' : 'Regional orders'} ↓
+            </button>
+          </div>
+          <button className="ticker" onClick={() => setOverlay('log')}>
+            <Icon name="log" />
+            <span>{latest?.message}</span>
+            <Icon name="next" />
+          </button>
         </section>
 
-        <aside className="right-panel live-war__panel" aria-label="Formation and region details">
-          <div className="right-panel__tabs">
-            <span className="live-war__panel-title">Command</span>
-            <span className="right-panel__selected">
-              {selectedUnit ? selectedUnit.name : 'No formation selected'}
-            </span>
-          </div>
-
-          <div className="right-panel__content">
-            <section className="live-unit-card" data-tutorial="orders">
-              {selectedUnit ? (
-                <>
-                  <header className="live-unit-card__header">
-                    <div>
-                      <p className="section-kicker">Selected formation</p>
-                      <h2>{selectedUnit.name}</h2>
-                    </div>
-                    <span className={`live-unit-card__owner ${ownerClass(selectedUnit.bloc)}`}>
-                      {blocShortName(selectedUnit.bloc)}
-                    </span>
-                  </header>
-                  <p className="live-unit-card__order">{orderSummary(selectedUnit)}</p>
-                  <div className="live-unit-card__stats">
-                    <StatBar label="Strength" value={selectedUnit.strength} tone="tone-amber" />
-                    <StatBar
-                      label="Organization"
-                      value={selectedUnit.organization}
-                      tone="tone-sage"
-                    />
-                    <StatBar label="Supply" value={selectedUnit.supply} tone="tone-amber" />
-                  </div>
-                  {!isObserver ? (
-                  <div className="live-unit-card__actions">
-                    <button
-                      type="button"
-                      className="stamp-button stamp-button--ghost"
-                      data-cue="order"
-                      disabled={
-                        selectedUnit.bloc !== game.playerBloc ||
-                        selectedUnit.strength <= 0 ||
-                        selectedUnit.engagedBattleId !== null
-                      }
-                      onClick={handleHold}
-                    >
-                      Hold position
-                    </button>
-                    <button
-                      type="button"
-                      className="stamp-button stamp-button--ghost"
-                      data-cue="order"
-                      disabled={
-                        selectedUnit.bloc !== game.playerBloc ||
-                        selectedUnit.strength <= 0 ||
-                        selectedUnit.engagedBattleId !== null ||
-                        player.conventional < 2
-                      }
-                      onClick={handleReinforce}
-                    >
-                      Reinforce · 2 conv.
-                    </button>
-                  </div>
-                  ) : null}
-                </>
-              ) : (
-                <p className="empty-note">
-                  Select a friendly formation on the map or in the order of battle.
+        <aside id="details" className="intel" aria-label="Formation and region details">
+          {!isObserver && missions.length > 0 && (
+            <button className="mission" onClick={openObjectives}>
+              <span>
+                <Icon name="aim" />
+                {missions[0].name}
+                <Icon name="next" />
+              </span>
+              {missions[0].task}{' '}
+              <b>
+                +{missions[0].reward} {missions[0].resource}
+              </b>
+            </button>
+          )}
+          {selectedUnit && (
+            <section className="force">
+              <h3>
+                {selectedUnit.name} <b>{regionName(selectedUnit.regionId)}</b>
+              </h3>
+              <p>{orderSummary(selectedUnit)}</p>
+              <StatBar label="Strength" value={selectedUnit.strength} tone="tone-amber" />
+              <StatBar label="Organization" value={selectedUnit.organization} />
+              <StatBar label="Supply" value={selectedUnit.supply} />
+              {!isObserver && (
+                <div className="force-buttons">
+                  <button
+                    disabled={!selectedUnit.order || !!selectedUnit.engagedBattleId}
+                    onClick={handleHold}
+                  >
+                    Hold position
+                  </button>
+                  <button
+                    title="+8 strength and +4 organization for 2 conventional reserves"
+                    disabled={
+                      !!selectedUnit.engagedBattleId ||
+                      player.conventional < 2 ||
+                      (selectedUnit.strength >= 100 && selectedUnit.organization >= 100)
+                    }
+                    onClick={handleReinforce}
+                  >
+                    Reinforce · 2 conv.
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+          {selectedRegion && (
+            <section className="dossier">
+              <h3>
+                {selectedRegion.name} <b>{blocShortName(selectedRegionOwner)}</b>
+              </h3>
+              <p>
+                {selectedRegion.terrain} · Garrison {selectedRegion.garrison} · Forts{' '}
+                {selectedRegion.fortification}
+              </p>
+              {selectedBattle && <BattleSummary battle={selectedBattle} />}
+              <details>
+                <summary>
+                  Region file · {selectedRegionUnits.length}{' '}
+                  {selectedRegionUnits.length === 1 ? 'formation' : 'formations'}
+                </summary>
+                <p>{selectedRegion.description}</p>
+                <p>
+                  Industry {selectedRegion.industry} · Research {selectedRegion.research} ·
+                  Stability {selectedRegion.stability} · Value {selectedRegion.strategicValue}
                 </p>
-              )}
-            </section>
-
-            <section className="live-region-card">
-              <p className="section-kicker">Region file</p>
-              <h3>{selectedRegion?.name ?? 'No region selected'}</h3>
-              {selectedRegion ? (
-                <>
-                  <p className="live-region-card__meta">
-                    {blocName(selectedRegionOwner)} · {selectedRegion.terrain} · strategic value{' '}
-                    {selectedRegion.strategicValue} · garrison {selectedRegion.garrison} ·
-                    fortification {selectedRegion.fortification}
+                {selectedRegionUnits.map((u) => (
+                  <p key={u.id}>
+                    {u.name} · {blocShortName(u.bloc)} · {Math.round(u.strength)}%
                   </p>
-                  {selectedBattle ? <BattleSummary battle={selectedBattle} /> : null}
-                  {selectedRegionUnits.length > 0 ? (
-                    <ul className="live-region-units">
-                      {selectedRegionUnits.map((unit) => (
-                        <li key={unit.id}>
-                          <span>{unit.name}</span>
-                          <strong>
-                            {blocShortName(unit.bloc)} · {Math.round(unit.strength)}%
-                          </strong>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="empty-note">No formations in this region.</p>
-                  )}
-
-                  {!isObserver ? (
-                  <div className="live-campaign__region-orders">
-                    <p className="section-kicker">Region orders</p>
-                    <p className="live-campaign__small">
-                      Immediate orders cost political capital. Unit movement and combat run on
-                      the clock.
-                    </p>
-                    <div className="live-campaign__order-grid">
-                      {REGION_ORDERS.map((orderType) => {
-                        const definition = ORDER_BY_ID[orderType]
-                        const check = canIssueOrder(game, orderType, selectedRegion.id)
-                        return (
-                          <button
-                            key={orderType}
-                            type="button"
-                            className="live-campaign__order"
-                            data-cue="order"
-                            disabled={!check.ok}
-                            title={check.ok ? definition.effect : check.reason}
-                            onClick={() => handleRegionOrder(orderType)}
-                          >
-                            <span>{definition.name}</span>
-                            <small>{definition.cost} political</small>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                  ) : null}
-                </>
-              ) : (
-                <p className="empty-note">Select a region on the map to open its file.</p>
+                ))}
+                <button
+                  onClick={() =>
+                    openCodex(
+                      selectedRegionOwner === 'neutral' ? undefined : 'bloc:' + selectedRegionOwner,
+                    )
+                  }
+                >
+                  Field archive →
+                </button>
+              </details>
+              {!isObserver && (
+                <RegionalOrders
+                  game={game}
+                  region={selectedRegion}
+                  onDiplomacy={openDiplomacy}
+                  onOrder={(id) =>
+                    id === 'strategic-strike' ? setOverlay('strike') : handleRegionOrder(id)
+                  }
+                />
               )}
             </section>
-
-            <section className="live-log">
-              <p className="section-kicker">Dispatches</p>
-              <ul>
-                {logEntries.map((entry, index) => (
-                  <li key={`${entry.turn}-${entry.kind}-${index}`}>
-                    <span>T{entry.turn}</span>
-                    {entry.message}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          )}
+          <div className="map-shortcuts">
+            <button onClick={() => jumpTo('theatre')}>Map ↑</button>
+            <button onClick={() => jumpTo('command')}>Clock ↑</button>
           </div>
         </aside>
       </div>
+      {overlay === 'objectives' && (
+        <CampaignStatus game={game} onClose={() => setOverlay(null)} onOpen={openStation} />
+      )}
+      {overlay === 'strike' && selectedRegion && (
+        <StrikeReview
+          game={game}
+          region={selectedRegion}
+          onClose={() => setOverlay(null)}
+          confirm={() => {
+            setOverlay(null)
+            handleRegionOrder('strategic-strike')
+          }}
+        />
+      )}
 
       {message ? (
         <p className="game-toast" role="status" aria-live="polite">
@@ -1051,11 +969,7 @@ export function LiveCampaignRoom({
       ) : null}
       {overlay === 'allocation' ? (
         <Suspense fallback={null}>
-          <AllocationModal
-            game={game}
-            onChange={onChange}
-            onClose={() => setOverlay(null)}
-          />
+          <AllocationModal game={game} onChange={onChange} onClose={() => setOverlay(null)} />
         </Suspense>
       ) : null}
       {overlay === 'log' ? (
@@ -1083,7 +997,7 @@ export function LiveCampaignRoom({
             campaign={{
               research: player.research,
               industry: player.industry,
-              fielded: game.fieldedDesigns,
+              history: game,
               onField: handleFieldDesign,
             }}
           />
@@ -1104,10 +1018,12 @@ export function LiveCampaignRoom({
         <Suspense fallback={null}>
           <TutorialOverlay
             game={game}
+            hidden={hasOverlay}
             onClose={closeTutorial}
             onOpenResearch={openResearch}
             onOpenEconomy={openEconomy}
             onOpenManual={onOpenHelp}
+            onStation={openStation}
             onEndTurn={() => {
               if (game.operational.paused) handlePause()
             }}

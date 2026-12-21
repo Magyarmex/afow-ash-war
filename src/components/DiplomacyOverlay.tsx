@@ -3,6 +3,10 @@ import { BLOC_BY_ID } from '../data/blocs'
 import {
   OFFER_COST,
   OFFER_LABEL,
+  offerScore,
+  summitStatus,
+  holdSummit,
+  SUMMIT_COST,
   OFFER_THRESHOLD,
   canProposeOffer,
   pactActive,
@@ -22,12 +26,7 @@ interface DiplomacyOverlayProps {
   onClose: () => void
 }
 
-const OFFER_KINDS: DiplomaticOfferKind[] = [
-  'non-aggression',
-  'ceasefire',
-  'trade',
-  'alliance',
-]
+const OFFER_KINDS: DiplomaticOfferKind[] = ['non-aggression', 'ceasefire', 'trade', 'alliance']
 
 function daysLeft(until: number, day: number): number {
   return Math.max(0, until - day)
@@ -36,6 +35,7 @@ function daysLeft(until: number, day: number): number {
 export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayProps) {
   const [error, setError] = useState<string | null>(null)
   const rows = playerRelationRows(game)
+  const summit = summitStatus(game)
   const day = game.operational.day
 
   const run = (action: () => GameState, cue: 'select' | 'order' | 'error' = 'select') => {
@@ -66,11 +66,22 @@ export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayPr
           <strong>{game.diplomacy.envoyPool}</strong>
         </div>
         <p>
-          Envoys improve relations daily. Offers are answered after two days. A non-aggression
-          pact, ceasefire, or alliance blocks new attacks until you renounce it.
+          Each envoy adds 1 relation daily. Offers need the listed score in two days. Power,
+          exhaustion and relations affect the score. Trade gives both sides 2 industry and 2
+          research weekly. Other pacts block new attacks.
         </p>
       </div>
 
+      <div className="summit">
+        <button
+          className="stamp-button"
+          disabled={!!summit.reason}
+          onClick={() => run(() => holdSummit(game), 'order')}
+        >
+          Relief summit · {SUMMIT_COST} political
+        </button>
+        <span>−12 escalation · −5 exhaustion · Once per 30 days. {summit.reason}</span>
+      </div>
       {error ? (
         <p className="game-alert game-alert--error" role="alert">
           {error}
@@ -93,9 +104,7 @@ export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayPr
             pactActive(game, row.target, 'alliance') ? 'Alliance' : null,
           ].filter((label): label is string => label !== null)
           const pending = row.offers.find((offer) => offer.status === 'pending')
-          const history = row.offers
-            .filter((offer) => offer.status !== 'pending')
-            .slice(-3)
+          const history = row.offers.filter((offer) => offer.status !== 'pending').slice(-3)
 
           return (
             <article key={row.target} className="diplomacy-card">
@@ -162,16 +171,19 @@ export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayPr
                       disabled={!check.ok}
                       title={
                         check.ok
-                          ? `Requires relation ${OFFER_THRESHOLD[kind]}; costs ${OFFER_COST[kind]} political.`
+                          ? `Requires score ${OFFER_THRESHOLD[kind]}; costs ${OFFER_COST[kind]} political.`
                           : check.reason
                       }
-                      onClick={() =>
-                        run(() => proposeOffer(game, row.target, kind), 'order')
-                      }
+                      onClick={() => run(() => proposeOffer(game, row.target, kind), 'order')}
                     >
                       <span>{OFFER_LABEL[kind]}</span>
                       <small>
-                        {OFFER_COST[kind]} pol · relation {OFFER_THRESHOLD[kind]}+
+                        {OFFER_COST[kind]} political ·{' '}
+                        {kind === 'ceasefire' ? '14d' : kind === 'alliance' ? 'permanent' : '30d'}
+                        <br />
+                        {check.ok
+                          ? `Score now ${Math.floor(offerScore(game, row.target, kind))} / ${OFFER_THRESHOLD[kind]}`
+                          : check.reason}
                       </small>
                     </button>
                   )
@@ -183,10 +195,7 @@ export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayPr
                   <span>
                     {OFFER_LABEL[pending.kind]} sent · response day {pending.responseDay}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => run(() => withdrawOffer(game, pending.id))}
-                  >
+                  <button type="button" onClick={() => run(() => withdrawOffer(game, pending.id))}>
                     Withdraw
                   </button>
                 </div>
@@ -207,9 +216,8 @@ export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayPr
       </div>
 
       <p className="diplomacy-note">
-        A cold channel cannot carry an offer. Assign envoys and let relations warm before
-        proposing a ceasefire or alliance. Renouncing a pact costs relations and unlocks the
-        front again.
+        A cold channel cannot carry an offer. Assign envoys and let relations warm before proposing
+        a ceasefire or alliance. Renouncing a pact costs relations and unlocks the front again.
       </p>
     </Modal>
   )

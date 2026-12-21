@@ -70,7 +70,7 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
       </div>
       <dl className="ending-facts">
         <div>
-          <dt>Final turn</dt>
+          <dt>Final week</dt>
           <dd>
             {game.turn} / {game.maxTurns}
           </dd>

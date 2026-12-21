@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { setPlayerAllocation, validateAllocation } from '../engine/economy'
+import { calculateEconomy, setPlayerAllocation, validateAllocation } from '../engine/economy'
 import { DEFAULT_ALLOCATION } from '../engine/state'
 import type { EconomyAllocation, GameState } from '../engine/types'
 import { Modal } from './Modal'
@@ -43,6 +43,13 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
     ...game.blocs[game.playerBloc].allocation,
   }))
   const [error, setError] = useState<string | null>(null)
+  const forecast = calculateEconomy(
+    {
+      ...game,
+      blocs: { ...game.blocs, [game.playerBloc]: { ...game.blocs[game.playerBloc], allocation } },
+    },
+    game.playerBloc,
+  )
   const errors = validateAllocation(allocation)
   const total = Object.values(allocation).reduce((sum, value) => sum + value, 0)
 
@@ -69,8 +76,51 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
       tutorialId="economy-modal"
     >
       <p className="modal-note">
-        Set the standing shares of industrial capacity. They apply every turn until changed. The
-        five shares must total 100 percent before the directive can be filed.
+        Choose a production plan or adjust the sliders. Shares must total 100%. Production runs
+        every seventh day.
+      </p>
+      <div className="profiles">
+        {[
+          {
+            name: 'Mobilize',
+            conventional: 55,
+            strategic: 10,
+            infrastructure: 10,
+            civilDefense: 15,
+            research: 10,
+          },
+          {
+            name: 'Protect civilians',
+            conventional: 15,
+            strategic: 0,
+            infrastructure: 30,
+            civilDefense: 45,
+            research: 10,
+          },
+          {
+            name: 'Innovation',
+            conventional: 15,
+            strategic: 5,
+            infrastructure: 10,
+            civilDefense: 15,
+            research: 55,
+          },
+        ].map(({ name, ...plan }) => (
+          <button
+            className="stamp-button stamp-button--ghost"
+            key={name}
+            onClick={() => setAllocation(plan)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className="forecast" aria-live="polite">
+        {total === 100
+          ? `Weekly output · +${forecast.conventionalGain} conventional · +${forecast.strategicGain} warheads · +${forecast.infrastructureGain} power & trade · +${forecast.defenseGain} defense · +${forecast.researchIncome} research`
+          : total < 100
+            ? `Allocate ${100 - total}% more`
+            : `Reduce shares by ${total - 100}%`}
       </p>
       <div className="allocation-rows">
         {ALLOCATION_ROWS.map((row) => (
@@ -92,7 +142,11 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
           </label>
         ))}
       </div>
-      <div className={total === 100 ? 'allocation-total' : 'allocation-total allocation-total--invalid'}>
+      <div
+        className={
+          total === 100 ? 'allocation-total' : 'allocation-total allocation-total--invalid'
+        }
+      >
         <span>Total allocation</span>
         <strong>{total}%</strong>
       </div>

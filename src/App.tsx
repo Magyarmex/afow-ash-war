@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { GameSetup } from './components/GameSetup'
 import { TitleScreen } from './components/TitleScreen'
-import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
+import { SAVE_KEY, loadFromStorage, saveToStorage } from './engine/save'
 import { createGame } from './engine/state'
+import { awardMissions } from './engine/missions'
 import { isAudioCue, playCue, setMusicScene, unlockMusic, type MusicScene } from './ui/audio'
 import {
   applyPreferences,
@@ -19,6 +20,7 @@ import type {
 } from './engine/types'
 import './App.css'
 import './styles/game.css'
+import './styles/edition.css'
 
 type Screen = 'title' | 'setup' | 'game'
 
@@ -36,7 +38,8 @@ function loadSavedOperation(): GameState | null {
     return loadFromStorage(window.localStorage)
   } catch {
     try {
-      deleteSave(window.localStorage)
+      const raw = window.localStorage.getItem(SAVE_KEY)
+      if (raw) window.localStorage.setItem(SAVE_KEY + ':unreadable', raw)
     } catch {
       // The browser may refuse storage entirely; the war room still works without autosave.
     }
@@ -184,8 +187,10 @@ function App() {
     }
   }
 
-  const updateGame = (next: GameState) => {
+  const updateGame = (state: GameState) => {
+    const next = awardMissions(state)
     setGame(next)
+    if (tutorialRequested && screen === 'game') return
     try {
       saveToStorage(window.localStorage, next)
       setSavedGame(next)
@@ -216,13 +221,14 @@ function App() {
   const continueOperation = () => {
     if (!savedGame) return
     setTutorialRequested(false)
-    setGame(savedGame)
+    setGame({ ...savedGame, operational: { ...savedGame.operational, paused: true } })
     setGameKey((current) => current + 1)
     setScreen('game')
   }
 
   const startTutorial = () => {
-    updateGame(
+    setSaveError(null)
+    setGame(
       createGame({
         seed: 'AFOW-TUTORIAL',
         playerBloc: 'atlantic',

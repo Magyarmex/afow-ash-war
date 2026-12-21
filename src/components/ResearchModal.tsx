@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { calculateEconomy } from '../engine/economy'
 import { TECHS, TECH_BY_ID } from '../data/techs'
 import {
   availableTechs,
@@ -64,6 +65,10 @@ function effectEntries(tech: TechDefinition): string[] {
 export function ResearchModal({ game, onChange, onClose, onOpenCodex }: ResearchModalProps) {
   const [error, setError] = useState<string | null>(null)
   const bloc = game.blocs[game.playerBloc]
+  const [slot, setSlot] = useState<'military' | 'civil'>(
+    bloc.currentResearch && !bloc.currentCivilResearch ? 'civil' : 'military',
+  )
+  const income = calculateEconomy(game, game.playerBloc).researchIncome
   const currentProjects = [
     {
       slot: 'military' as const,
@@ -84,9 +89,7 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
     ),
   )
   const available = availableTechs(game, game.playerBloc)
-  const militaryAvailable = available.filter(
-    (tech) => researchSlotForTech(tech) === 'military',
-  )
+  const militaryAvailable = available.filter((tech) => researchSlotForTech(tech) === 'military')
   const civilAvailable = available.filter((tech) => researchSlotForTech(tech) === 'civil')
   const locked = TECHS.filter(
     (tech) =>
@@ -105,7 +108,11 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
   const begin = (techId: string) => {
     try {
       setError(null)
-      onChange(startResearch(game, techId))
+      const next = startResearch(game, techId)
+      onChange(next)
+      if (!next.blocs[game.playerBloc].currentCivilResearch) setSlot('civil')
+      else if (!next.blocs[game.playerBloc].currentResearch) setSlot('military')
+      document.querySelector('.modal--research .modal__body')?.scrollTo(0, 0)
     } catch (caught) {
       playCue('error')
       setError(caught instanceof Error ? caught.message : 'The project could not be started.')
@@ -129,7 +136,12 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
         </ul>
         <div className="tech-card__footer">
           <span className="tech-card__cost">
-            {researchStartupCost(tech)} reserve to open · {tech.cost} points
+            {researchStartupCost(tech)} reserve ·{' '}
+            {income ? Math.ceil(tech.cost / income) + ' weekly cycles' : 'No income'}
+            {!affordable &&
+              (currentProjects.some((p) => p.slot === slot && p.tech)
+                ? ' · Slot busy'
+                : ' · Low reserve')}
           </span>
           {onOpenCodex ? (
             <button
@@ -181,6 +193,10 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
         </div>
       </div>
 
+      <p className="forecast">
+        Each active project advances {income} points per week. Pay the opening cost once from your
+        reserve.
+      </p>
       <section className="research-current">
         <p className="section-kicker">Parallel projects</p>
         <div className="research-current-grid">
@@ -189,42 +205,37 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
             return (
               <div
                 key={project.slot}
-                className={
-                  tech ? 'tech-card tech-card--current' : 'tech-card tech-card--empty'
-                }
+                className={tech ? 'tech-card tech-card--current' : 'tech-card tech-card--empty'}
               >
                 <p className="section-kicker">{project.label}</p>
                 {tech ? (
                   <>
-                  <div className="tech-card__header">
-                    <span className="tech-card__branch">{tech.branch}</span>
-                    <span className="tech-card__tier">Tier {tech.tier}</span>
-                  </div>
-                  <h3>{tech.name}</h3>
-                  <p>{tech.description}</p>
-                  <div className="progress-bar progress-bar--research">
-                    <span
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          (project.progress / tech.cost) * 100,
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                  <p className="tech-card__progress">
-                    {project.progress} / {tech.cost} research points
-                  </p>
-                  {onOpenCodex ? (
-                    <button
-                      type="button"
-                      className="archive-link"
-                      data-cue="archive"
-                      onClick={() => onOpenCodex(tech.codexId)}
-                    >
-                      Open archive file
-                    </button>
-                  ) : null}
+                    <div className="tech-card__header">
+                      <span className="tech-card__branch">{tech.branch}</span>
+                      <span className="tech-card__tier">Tier {tech.tier}</span>
+                    </div>
+                    <h3>{tech.name}</h3>
+                    <p>{tech.description}</p>
+                    <div className="progress-bar progress-bar--research">
+                      <span
+                        style={{
+                          width: `${Math.min(100, (project.progress / tech.cost) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                    <p className="tech-card__progress">
+                      {project.progress} / {tech.cost} research points
+                    </p>
+                    {onOpenCodex ? (
+                      <button
+                        type="button"
+                        className="archive-link"
+                        data-cue="archive"
+                        onClick={() => onOpenCodex(tech.codexId)}
+                      >
+                        Open archive file
+                      </button>
+                    ) : null}
                   </>
                 ) : (
                   <p className="empty-note">No project in progress.</p>
@@ -236,14 +247,29 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
       </section>
 
       <section>
-        <p className="section-kicker">Available projects</p>
+        <div className="profiles">
+          <button
+            className="stamp-button"
+            aria-pressed={slot === 'military'}
+            onClick={() => setSlot('military')}
+          >
+            Military · {militaryAvailable.length}
+          </button>
+          <button
+            className="stamp-button"
+            aria-pressed={slot === 'civil'}
+            onClick={() => setSlot('civil')}
+          >
+            Civil · {civilAvailable.length}
+          </button>
+        </div>
         {available.length === 0 ? (
           <p className="empty-note">
             No projects are available. Complete prerequisites or finish a current project.
           </p>
         ) : (
           <>
-            <div className="research-branch">
+            <div className="research-branch" hidden={slot !== 'military'}>
               <h3>Military research</h3>
               {militaryAvailable.length === 0 ? (
                 <p className="empty-note">No military project is available.</p>
@@ -251,7 +277,7 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
                 <div className="tech-grid">{militaryAvailable.map(renderTech)}</div>
               )}
             </div>
-            <div className="research-branch">
+            <div className="research-branch" hidden={slot !== 'civil'}>
               <h3>Civil research</h3>
               {civilAvailable.length === 0 ? (
                 <p className="empty-note">No civil project is available.</p>
@@ -272,9 +298,7 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
                   <small>
                     Requires:{' '}
                     {tech.prerequisites.length > 0
-                      ? tech.prerequisites
-                          .map((id) => TECH_BY_ID[id]?.name ?? id)
-                          .join(', ')
+                      ? tech.prerequisites.map((id) => TECH_BY_ID[id]?.name ?? id).join(', ')
                       : 'no prerequisites'}
                   </small>
                 </li>

@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from '../engine/types'
-import {
-  TUTORIAL_STEPS,
-  tutorialBaseline,
-  tutorialStepComplete,
-} from '../ui/tutorial'
+import { TUTORIAL_STEPS, tutorialBaseline, tutorialStepComplete } from '../ui/tutorial'
 
 interface TutorialOverlayProps {
   game: GameState
+  hidden: boolean
   onClose: () => void
   onOpenResearch: () => void
   onOpenEconomy: () => void
   onOpenManual: () => void
+  onStation: (name: 'diplomacy' | 'design') => void
   onEndTurn: () => void
   onCloseOverlays: () => void
 }
@@ -22,10 +20,12 @@ function prefersReducedMotion(): boolean {
 
 export function TutorialOverlay({
   game,
+  hidden,
   onClose,
   onOpenResearch,
   onOpenEconomy,
   onOpenManual,
+  onStation,
   onEndTurn,
   onCloseOverlays,
 }: TutorialOverlayProps) {
@@ -42,7 +42,7 @@ export function TutorialOverlay({
       highlighted = null
     }
     const update = () => {
-      if (!step) return
+      if (!step || hidden) return
       const next =
         step.targets
           .map((selector) => document.querySelector(selector))
@@ -66,9 +66,9 @@ export function TutorialOverlay({
       observer.disconnect()
       clear()
     }
-  }, [step])
+  }, [step, hidden])
 
-  if (!step) return null
+  if (!step || hidden) return null
 
   const goNext = () => {
     onCloseOverlays()
@@ -92,6 +92,10 @@ export function TutorialOverlay({
       case 'economy':
         onOpenEconomy()
         break
+      case 'design':
+      case 'diplomacy':
+        onStation(step.action)
+        break
       case 'manual':
         onOpenManual()
         break
@@ -102,18 +106,15 @@ export function TutorialOverlay({
   }
 
   return (
-    <section className="tutorial-coach" aria-label="Guided tutorial" aria-live="polite">
+    <section data-step={step.id} className="tutorial-coach" aria-label="Guided tutorial" aria-live="polite">
       <header className="tutorial-coach__header">
         <div>
-          <p className="section-kicker">Guided tutorial / {index + 1} of {TUTORIAL_STEPS.length}</p>
+          <p className="section-kicker">
+            Guided tutorial / {index + 1} of {TUTORIAL_STEPS.length}
+          </p>
           <h2>{step.title}</h2>
         </div>
-        <button
-          type="button"
-          className="tutorial-coach__close"
-          data-cue="back"
-          onClick={onClose}
-        >
+        <button type="button" className="tutorial-coach__close" data-cue="back" onClick={onClose}>
           Skip tutorial
         </button>
       </header>
@@ -122,7 +123,9 @@ export function TutorialOverlay({
         <button
           type="button"
           className="stamp-button tutorial-coach__action"
-          data-cue={step.action === 'end-turn' ? undefined : step.action === 'manual' ? 'help' : 'select'}
+          data-cue={
+            step.action === 'end-turn' ? undefined : step.action === 'manual' ? 'help' : 'select'
+          }
           data-sound={step.action === 'end-turn' ? 'none' : undefined}
           onClick={runAction}
         >
@@ -130,7 +133,11 @@ export function TutorialOverlay({
         </button>
       ) : null}
       <p className={complete ? 'tutorial-coach__hint is-complete' : 'tutorial-coach__hint'}>
-        {complete ? 'Ready for the next step.' : step.hint}
+        {complete
+          ? isLast
+            ? 'Practice remains unsaved. Use Menu to start a campaign.'
+            : 'Ready for the next step.'
+          : step.hint}
       </p>
       <footer className="tutorial-coach__footer">
         <button
@@ -144,10 +151,7 @@ export function TutorialOverlay({
         </button>
         <div className="tutorial-coach__progress" aria-hidden="true">
           {TUTORIAL_STEPS.map((candidate, candidateIndex) => (
-            <i
-              key={candidate.id}
-              className={candidateIndex <= index ? 'is-filled' : undefined}
-            />
+            <i key={candidate.id} className={candidateIndex <= index ? 'is-filled' : undefined} />
           ))}
         </div>
         <div className="tutorial-coach__next">

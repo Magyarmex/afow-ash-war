@@ -18,7 +18,7 @@ export function LogModal({ game, onClose }: LogModalProps) {
         <ol className="log-list">
           {entries.map((entry, index) => (
             <li key={`${entry.turn}-${entry.kind}-${index}`} className="log-entry">
-              <span className="log-entry__turn">T{entry.turn}</span>
+              <span className="log-entry__turn">W{entry.turn}</span>
               <span className={`log-entry__kind log-entry__kind--${entry.kind}`}>{entry.kind}</span>
               <span className="log-entry__message">
                 {entry.bloc ? <strong>{blocShortName(entry.bloc)}: </strong> : null}
