@@ -1,6 +1,8 @@
 # Spike: Live War
 
-**Status:** experimental spike on branch `spike/live-war`. Not merged into the release candidate, not listed in the roadmap, and not connected to campaign saves, research, diplomacy, or the laboratory.
+> **Historical record — retired in M12.** The isolated `liveWar` engine, `LiveWarRoom` prototype, `?live=1` route, and title-screen prototype link were removed when the feature was integrated into the main campaign. The production implementation is in `src/engine/operational.ts`, `src/engine/operationalState.ts`, `src/engine/nations.ts`, `src/engine/design.ts`, `src/components/LiveCampaignRoom.tsx`, and `src/components/OperationalMap.tsx`. This document preserves the Phase 0 question, results, and cost measurement.
+
+**Status at the time of the spike:** experimental on branch `spike/live-war`. Not merged into the release candidate, not listed in the roadmap, and not connected to campaign saves, research, diplomacy, or the laboratory.
 
 ## Question
 

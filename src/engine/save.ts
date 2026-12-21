@@ -1,12 +1,21 @@
-import type { GameState, RegionState, SaveEnvelope } from './types'
+import type {
+  DiplomacyState,
+  GameState,
+  OperationalBattle,
+  OperationalUnit,
+  RegionState,
+  SaveEnvelope,
+} from './types'
 import { CIVILIZATION_EPILOGUES, civilizationOutcome } from './collapse'
 import { GAME_VERSION } from './state'
 import { EVENT_BY_ID } from '../data/events'
 import { REGION_BY_ID } from '../data/regions'
 import { TECH_BY_ID } from '../data/techs'
+import { createOperationalState } from './operationalState'
+import { createDiplomacyState } from './nations'
 
 export const SAVE_FORMAT = 'afow-save'
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 export const SAVE_KEY = 'afow:save'
 
 export interface SaveStorage {
@@ -78,6 +87,7 @@ function isBlocState(value: unknown): boolean {
       'industryBonus',
       'researchBonus',
       'researchProgress',
+      'civilResearchProgress',
     ])
   ) {
     return false
@@ -86,6 +96,13 @@ function isBlocState(value: unknown): boolean {
   if (
     value.currentResearch !== null &&
     !(value.currentResearch as string in TECH_BY_ID)
+  ) {
+    return false
+  }
+  if (!isNullableString(value.currentCivilResearch)) return false
+  if (
+    value.currentCivilResearch !== null &&
+    !(value.currentCivilResearch as string in TECH_BY_ID)
   ) {
     return false
   }
@@ -130,11 +147,102 @@ function isRegionState(value: unknown): boolean {
   return isNumber(value.alignment)
 }
 
+function isOperationalUnit(value: unknown): value is OperationalUnit {
+  if (!isRecord(value)) return false
+  if (!isString(value.id) || !isString(value.name) || !isString(value.shortName)) return false
+  if (!['atlantic', 'union', 'shanghai'].includes(value.bloc as string)) return false
+  if (!isString(value.regionId) || !(value.regionId in REGION_BY_ID)) return false
+  if (!hasNumbers(value, ['strength', 'organization', 'supply', 'daysToMove'])) return false
+  if (!['balanced', 'defensive', 'aggressive'].includes(value.stance as string)) return false
+  if (value.order !== null) {
+    if (!isRecord(value.order)) return false
+    if (!['move', 'attack', 'defend'].includes(value.order.kind as string)) return false
+    if (!isString(value.order.targetRegionId)) return false
+    if (
+      !Array.isArray(value.order.path) ||
+      !value.order.path.every((regionId) => isString(regionId) && regionId in REGION_BY_ID)
+    ) {
+      return false
+    }
+  }
+  if (!isNullableString(value.engagedBattleId)) return false
+  return true
+}
+
+function isOperationalBattle(value: unknown): value is OperationalBattle {
+  if (!isRecord(value)) return false
+  if (!isString(value.id) || !isString(value.regionId) || !(value.regionId in REGION_BY_ID)) {
+    return false
+  }
+  if (!['atlantic', 'union', 'shanghai'].includes(value.attackerBloc as string)) return false
+  if (!['atlantic', 'union', 'shanghai', 'neutral'].includes(value.defenderBloc as string)) {
+    return false
+  }
+  if (!Array.isArray(value.attackerUnits) || !value.attackerUnits.every(isString)) return false
+  if (!Array.isArray(value.defenderUnits) || !value.defenderUnits.every(isString)) return false
+  if (!hasNumbers(value, ['progress', 'days', 'lastDelta'])) return false
+  return (
+    (value.progress as number) >= 0 &&
+    (value.progress as number) <= 100 &&
+    (value.days as number) >= 0
+  )
+}
+
+function isOperationalState(
+  value: unknown,
+): value is { day: number; maxDays: number; paused: boolean; speed: number } {
+  if (!isRecord(value)) return false
+  if (!hasNumbers(value, ['day', 'maxDays'])) return false
+  if ((value.day as number) < 1 || (value.maxDays as number) < 1) return false
+  if (typeof value.paused !== 'boolean') return false
+  return [0.25, 0.5, 1, 2, 4].includes(value.speed as number)
+}
+
+function isPact(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  if (
+    !hasNumbers(value, ['nonAggressionUntil', 'ceasefireUntil', 'tradeUntil'])
+  ) {
+    return false
+  }
+  return typeof value.alliance === 'boolean'
+}
+
+function isDiplomacyState(value: unknown): value is DiplomacyState {
+  if (!isRecord(value)) return false
+  if (!isRecord(value.relations) || !isRecord(value.envoys) || !isRecord(value.pacts)) {
+    return false
+  }
+  for (const blocId of ['atlantic', 'union', 'shanghai', 'neutral']) {
+    const relation = value.relations[blocId]
+    const envoys = value.envoys[blocId]
+    if (!isNumber(relation) || relation < 0 || relation > 100) return false
+    if (!isNumber(envoys) || envoys < 0 || envoys > 3) return false
+    if (!isPact(value.pacts[blocId])) return false
+  }
+  if (!isNumber(value.envoyPool) || value.envoyPool < 0 || value.envoyPool > 3) return false
+  if (!Array.isArray(value.offers)) return false
+  for (const offer of value.offers) {
+    if (!isRecord(offer)) return false
+    if (!isString(offer.id) || !isString(offer.from) || !isString(offer.to)) return false
+    if (!['non-aggression', 'ceasefire', 'trade', 'alliance'].includes(offer.kind as string)) {
+      return false
+    }
+    if (!['pending', 'accepted', 'rejected', 'withdrawn'].includes(offer.status as string)) {
+      return false
+    }
+    if (!hasNumbers(offer, ['createdDay', 'responseDay'])) return false
+    if (!isString(offer.note)) return false
+  }
+  return true
+}
+
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false
   if (!isNumber(value.version) || value.version !== GAME_VERSION) return false
   if (!isString(value.seed) || !isNumber(value.rngState)) return false
   if (!isNumber(value.turn) || !isNumber(value.maxTurns)) return false
+  if (typeof value.live !== 'boolean') return false
   if (!['orders', 'event', 'ended'].includes(value.phase as string)) return false
   if (!['historical', 'alternate', 'sandbox', 'observer'].includes(value.mode as string)) {
     return false
@@ -153,6 +261,27 @@ function isGameState(value: unknown): value is GameState {
     if (!(regionId in REGION_BY_ID)) return false
     if (!isRegionState(region)) return false
     if ((region as { id: string }).id !== regionId) return false
+  }
+
+  const operational = value.operational
+  if (!isOperationalState(operational)) return false
+  if (
+    (operational.day as number) > (operational.maxDays as number) ||
+    (operational.maxDays as number) !== (value.maxTurns as number) * 7
+  ) {
+    return false
+  }
+  if (!isRecord(value.units)) return false
+  for (const [unitId, unit] of Object.entries(value.units)) {
+    if (!isOperationalUnit(unit) || unit.id !== unitId) return false
+  }
+  if (!isRecord(value.battles)) return false
+  for (const [battleId, battle] of Object.entries(value.battles)) {
+    if (!isOperationalBattle(battle) || battle.id !== battleId) return false
+  }
+  if (!isDiplomacyState(value.diplomacy)) return false
+  if (!Array.isArray(value.fieldedDesigns) || !value.fieldedDesigns.every(isString)) {
+    return false
   }
 
   if (!isRecord(value.clock)) return false
@@ -288,6 +417,42 @@ export function serializeSave(
   return JSON.stringify(envelope)
 }
 
+/**
+ * M11 and earlier saves predate the operational clock. They are upgraded to
+ * the live campaign, keeping their turn, ownership, economy, research, and
+ * events. Units are initialized from the current map after validation.
+ */
+function migrateV1State(state: Record<string, unknown>): void {
+  state.version = GAME_VERSION
+  state.live = true
+  const maxTurns = isNumber(state.maxTurns) ? state.maxTurns : 30
+  const turn = isNumber(state.turn) ? state.turn : 1
+  if (!isRecord(state.operational)) {
+    state.operational = {
+      day: Math.min(maxTurns * 7, Math.max(1, (turn - 1) * 7 + 1)),
+      maxDays: maxTurns * 7,
+      paused: true,
+      speed: 1,
+    }
+  }
+  if (!isRecord(state.units)) state.units = {}
+  if (!isRecord(state.battles)) state.battles = {}
+  if (!isRecord(state.diplomacy)) {
+    const playerBloc = state.playerBloc
+    if (playerBloc === 'atlantic' || playerBloc === 'union' || playerBloc === 'shanghai') {
+      state.diplomacy = createDiplomacyState(playerBloc)
+    }
+  }
+  if (!Array.isArray(state.fieldedDesigns)) state.fieldedDesigns = []
+  if (isRecord(state.blocs)) {
+    for (const bloc of Object.values(state.blocs)) {
+      if (!isRecord(bloc)) continue
+      if (bloc.currentCivilResearch === undefined) bloc.currentCivilResearch = null
+      if (bloc.civilResearchProgress === undefined) bloc.civilResearchProgress = 0
+    }
+  }
+}
+
 export function deserializeSave(json: string): GameState {
   let parsed: unknown
   try {
@@ -298,10 +463,12 @@ export function deserializeSave(json: string): GameState {
 
   if (!isRecord(parsed)) throw new Error('Save file must be a JSON object')
   if (parsed.format !== SAVE_FORMAT) throw new Error('Unsupported save format')
-  if (parsed.version !== SAVE_VERSION) {
+  if (parsed.version !== 1 && parsed.version !== SAVE_VERSION) {
     throw new Error(`Unsupported save version: ${String(parsed.version)}`)
   }
   if (!isRecord(parsed.state)) throw new Error('Save file has no state')
+  const legacyVersion = parsed.version === 1
+  if (legacyVersion) migrateV1State(parsed.state)
   if (!isGameState(parsed.state)) {
     throw new Error('Save state is missing required fields or uses an unsupported game version')
   }
@@ -336,6 +503,12 @@ export function deserializeSave(json: string): GameState {
     if (!state.ending.epilogue) {
       state.ending.epilogue = CIVILIZATION_EPILOGUES[state.ending.civilizationOutcome]
     }
+  }
+  if (legacyVersion) {
+    const operational = createOperationalState(state, { day: state.operational.day })
+    state.operational = operational.operational
+    state.units = operational.units
+    state.battles = operational.battles
   }
   return state
 }

@@ -3,7 +3,7 @@
 **Slogan:** *Win the war. Save the world.*
 **Tagline:** *Victory is not survival.*
 
-**Status:** approved and funded. M0–M11 complete and deployed. External gate reviews remain owner/Astra actions.
+**Status:** approved and funded. M0–M12 complete and deployed. External gate reviews remain owner/Astra actions.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
 **Target:** a complete, original, single-player browser game hosted on GitHub Pages.
 **Budget:** **300 MXN total** (250 MXN milestones + 50 MXN reserve). Cost is the clock; no human timelines.
@@ -26,7 +26,7 @@
 
 ## 2. What the game is
 
-**AFOW: The Ash War** is a turn-based geopolitical strategy game and an interactive military-history encyclopedia. It is set in an alternate 1983 during the seven-month Ash War. The player runs one of three blocs — the Atlantic alliance, the Union, or the Shanghai Pact — and tries to win the war without destroying the civilization that depends on it.
+**AFOW: The Ash War** is a pausable real-time operational strategy game and an interactive military-history encyclopedia. It is set in an alternate 1983 during the seven-month Ash War. The player runs one of three blocs — the Atlantic alliance, the Union, or the Shanghai Pact — and tries to win the war without destroying the civilization that depends on it.
 
 The political frame is alternate 1983. The technology is retrofuturistic hard sci-fi, 50–70 years after 2026 (about 2076–2096), unevenly distributed. The interface is a 1983 command archive looking at that hardware. The 1983 frame is not a hardware level; the systems are late-twenty-first-century.
 
@@ -37,7 +37,7 @@ The design follows the document's central idea: **winning a war and preserving a
 1. **The war room is the game.** The map, the situation reports, the clock, and the consequences are the interface. The player should feel like they are reading a classified archive and making decisions inside it.
 2. **Every order has a cost.** Industry spent on missiles is industry not spent on the grid. A strike that wins a province may push the world closer to midnight.
 3. **The encyclopedia is part of the game, not a wiki bolted on.** Codex entries explain the systems the player is using and the history they are changing.
-4. **The ending is the point.** The game should be playable in one sitting (30 weekly turns, roughly 45–90 minutes) and end with a report that tells the player what they won and what they lost.
+4. **The ending is the point.** The game should be playable in one sitting (210 operational days, 30 weekly strategic cycles, roughly 45–90 minutes) and end with a report that tells the player what they won and what they lost.
 5. **Original and restrained.** No real weapon specifications, no real attack modeling, no real bio/chem agent design. Historical systems are labeled "historical" or "historically inspired"; AFOW systems are labeled "original."
 6. **The future, filed in 1983.** The archive layer is paper, phosphor, stamps, and analog instruments; the hardware layer is orbital platforms, fusion power, autonomy, and directed energy. The contrast is the identity.
 
@@ -47,20 +47,20 @@ The design follows the document's central idea: **winning a war and preserving a
 
 - **Three playable blocs:** Atlantic (US-led Western bloc), Union (Soviet-led bloc), Shanghai Pact (China-led bloc). Each has different starting strengths, tech modifiers, and doctrine.
 - **Neutral states:** a set of regions that can be courted, pressured, or left alone. They can align with a bloc, resist, or collapse.
-- **A world map of ~48 strategic regions**, rendered as a command-center map with adjacency, ownership, and status.
-- **30 weekly turns** covering the seven-month Ash War.
+- **A world map of ~48 strategic regions**, rendered as a live operational map with adjacency, ownership, formations, routes, and battles.
+- **210 operational days** covering the seven-month Ash War, with weekly strategic resolution and 30 weekly cycles.
 - **Tech frame:** 2076–2096 hard sci-fi, unevenly distributed, viewed through a 1983 archive; no 1980s hardware regression.
 - **Economy and industry:** production allocation, infrastructure, civil defense, food, and research.
-- **Research:** four branches (conventional, nuclear/strategic, orbital, defense/civil) with ~36 technologies.
-- **Conventional warfare:** deployment, fortification, attacks, and defense with abstract unit pools and region garrisons.
+- **Research:** four branches (conventional, nuclear/strategic, orbital, defense/civil) with ~36 technologies and parallel military/civil project slots.
+- **Conventional warfare:** named formations on the map, direct move and attack orders, travel time, pinned battles, capture, retreat, reinforcement, and a campaign design bureau. Abstract pools and garrisons remain as support.
 - **Strategic warfare:** warheads, delivery platforms, interception, orbital assets, retaliation, and the Doomsday Clock.
-- **Diplomacy:** political capital, neutral alignment, diplomatic overtures, event-driven aid, and the Peace Battalion. Formal ceasefire offers were cut; peace is modeled through events and endings.
+- **Diplomacy:** political capital, neutral alignment, diplomatic overtures, event-driven aid, the Peace Battalion, and nation-level channels with envoys, non-aggression pacts, ceasefires, trade conventions, and alliances.
 - **Events:** ~18 scripted and conditional events with choices.
 - **Collapse simulation:** the six indicators from the document (electricity, food, medical capacity, trade, government stability, orbital infrastructure), nuclear winter, and a collapsed-civilization epilogue.
 - **Modes:** Historical Campaign, Alternate History, Sandbox, and Observer. Age of Ashes is an epilogue label, not a fifth mode.
 - **Encyclopedia:** 61 entries across eight sections, searchable and cross-linked, with procedural dossier art. The original 50–60 cap was raised by one to add a Historical entry.
-- **WMD laboratory:** a fictional project editor with modular visual parts, abstract stats, save/copy, and sandbox integration.
-- **Browser saves:** localStorage with versioned schema. Export/import functions exist in the engine; the release UI is built around browser saves.
+- **WMD laboratory and Design Bureau:** a fictional project editor with modular visual parts, abstract stats, save/copy, sandbox integration, and a campaign Design Bureau that fields a draft once for a permanent bonus.
+- **Browser saves:** localStorage with versioned schema. Saves round-trip the operational clock, formations, battles, research slots, diplomacy, and fielded designs; M11 saves migrate. Export/import functions exist in the engine; the release UI is built around browser saves.
 - **Desktop-first UI** with keyboard access, reduced-motion support, and a responsive codex.
 
 ### Not in 1.0
@@ -74,28 +74,24 @@ The design follows the document's central idea: **winning a war and preserving a
 
 ## 4. Game design
 
-### 4.1 Turn structure
+### 4.1 Operational clock and weekly cycle
 
-Each turn is one week. A turn has five phases:
+The campaign runs on a pausable day clock. Each day the AI may issue operational orders, formations move or fight, battles resolve, and units recover. Every seventh day is a weekly strategic cycle: AI strategic orders, industry and research income, global pressure, trade pacts, reinforcement, and a possible event. Events pause the campaign until resolved.
 
-1. **Situation report.** Events, intelligence, and changes from the last turn.
-2. **Home front.** Allocate industry to military production, infrastructure, civil defense, and research; choose the next research project.
-3. **Diplomacy.** Spend political capital on neutral regions, ceasefire offers, or crisis responses.
-4. **Orders.** Deploy units, fortify regions, plan conventional attacks, and prepare strategic strikes.
-5. **End turn.** The AI blocs act, combat and strikes resolve, damage and collapse indicators update, the Doomsday Clock advances, and new events fire.
+The player can pause, resume, and choose 0.25×–4× speed. Opening an overlay holds the clock. Direct orders are issued on the map: select a friendly formation, then click a friendly region to move or a rival region to attack. Regional orders (fortify, industrial grant, civil defense, garrison, diplomatic overture, strategic strike) remain immediate political actions. The player can use a hold order to clear a movement order, reinforce a formation from the conventional pool, and field a laboratory draft through the Design Bureau.
 
-The player can undo orders before ending the turn. Resolution is deterministic given the seed and orders, so saves and replays are stable.
+Resolution is deterministic given the seed, orders, and day, so saves and replays are stable. The legacy turn loop remains in the engine for tests, batch tools, and migration; the main campaign uses the operational clock.
 
 ### 4.2 Map
 
 - ~48 regions grouped into North America, South America, Europe, the Middle East and North Africa, sub-Saharan Africa, South Asia, East Asia, Southeast Asia/Oceania, and Russia/Central Asia.
 - Each region has: owner, population, industry, food, infrastructure, stability, garrison, fortification, strategic value, and adjacency.
-- The map shows landmass outlines, region nodes, ownership colors, and lines for adjacency. Selecting a region opens a dossier panel.
+- The map shows landmass outlines, region nodes, ownership colors, formations, travel orders, and active battles. Selecting a region opens its file; selecting a formation opens its order card.
 - The player's capital and core regions are marked. Neutral regions have their own alignment and can be contested.
 
 ### 4.3 Economy and industry
 
-- Industry is produced by regions and allocated each turn.
+- Industry is produced by regions and allocated weekly.
 - Production categories: conventional forces, strategic forces, infrastructure, civil defense, and research.
 - Food, medical capacity, trade, and electricity are modeled as regional indicators that degrade under war and recover with investment.
 - There is no complex supply-chain simulation. The numbers are abstract and tuned for decisions, not realism.
@@ -111,13 +107,14 @@ Four branches:
 
 Each technology has a cost, prerequisites, and a clear effect on the simulation. The codex links each technology to its entry.
 
+The player runs one military project and one civil project in parallel. Opening a project costs research reserve; weekly research income advances both slots. The Design Bureau fields a laboratory draft once for a permanent campaign bonus, spending research and industry.
+
 ### 4.5 Conventional warfare
 
-- Each bloc has pools of army, air, and naval strength plus region garrisons.
-- The player deploys strength to regions, fortifies them, and attacks adjacent enemy regions.
-- Combat compares attacker strength, defender strength, fortification, terrain, and technology modifiers, with seeded randomness.
-- Winning a battle flips the region and damages the garrison; losing costs units and may trigger a counterattack.
-- Air and naval strength modify attacks and defense; they are not separate unit stacks.
+- Each bloc starts with three named formations on the map. The player moves them through friendly territory, attacks rival regions, holds, reinforces from the conventional pool, and fights battles that pin both sides.
+- Combat compares formation strength, organization, supply, local defense, fortification, terrain, and technology modifiers, with seeded randomness. A battle can be won by the attacker, won by the defender, or drawn out by the day limit.
+- Winning a battle flips the region, moves surviving attackers into it, retreats or destroys defenders, and continues any remaining movement. A ceasefire or other pact blocks new attacks until renounced.
+- The conventional pool remains a replacement reserve and supports regional orders and reinforcement. Air, naval, and strategic power are abstract pools, not separate unit stacks.
 
 ### 4.6 Strategic layer
 
@@ -133,7 +130,8 @@ Each technology has a cost, prerequisites, and a clear effect on the simulation.
 
 - Neutral regions have alignment values. The player can spend political capital on aid, pressure, or propaganda; the AI does the same.
 - At thresholds, a neutral region aligns with a bloc, becomes a satellite, or collapses.
-- Formal ceasefire offers were cut from 1.0. Peace is modeled through events, the Peace Battalion, and the ending rules.
+- Nation-level diplomacy tracks relations, a pool of three envoys, and offers. Envoys improve relations daily; offers cost political capital and are answered after two days. Non-aggression pacts, ceasefires, trade conventions, and alliances have expiry or standing effects and block new attacks until renounced.
+- The AI can issue diplomatic overtures through its strategic orders; formal offers are initiated by the player and answered by the AI. The player can withdraw an offer or renounce an agreement. The Peace Battalion remains a brake on escalation.
 - Events are data-driven. The historical campaign uses fixed events; alternate history and sandbox use conditional events. Events can grant technologies, shift alignment, damage indicators, or offer choices with tradeoffs.
 
 ### 4.8 Collapse and Age of Ashes
@@ -183,6 +181,7 @@ This produces endings such as:
 - Fields: project designation, developer nation, technology classification, development status, visual design style, research cost, production capacity, maintenance, reliability, political approval, and effect tier.
 - Modular visual parts: body, nose, wings/fins, emitter or payload housing, markings, and palette. The preview is a procedural SVG emblem.
 - Save and copy a project configuration. In sandbox, a saved project appears as a researchable custom technology with abstract effects.
+- In the campaign, the Design Bureau can field a draft once for a permanent bonus. Fielding costs research and industry; the bonus is derived from the draft's abstract statistics.
 - Explicit in-game disclaimer: fictional systems, game balance only, no real specifications or instructions.
 
 ## 5. Technical architecture
@@ -202,7 +201,8 @@ This produces endings such as:
 ```
 src/
   engine/        state, rng, economy, research, combat, strategic, diplomacy,
-                 collapse, events, ai, turn, save, endings
+                 collapse, events, ai, turn, save, endings, operational,
+                 operationalState, nations, design
   data/          blocs, regions, techs, events, codex, projects, map
   ui/            screens, map, hud, panels, codex, lab, dialogs
   styles/        tokens, layout, components
@@ -212,8 +212,8 @@ scripts/         headless balance runs
 
 ### Key rules
 
-- The engine is a pure function: `simulateTurn(state, orders, rng) -> state`.
-- Saves are versioned JSON. Export/import is available.
+- The engine is pure TypeScript. Operational ticks and weekly cycles are pure functions of the previous state; the UI dispatches orders and reads the result.
+- Saves are versioned JSON (save version 2). M11 version 1 saves migrate to the live clock; export/import is available.
 - Every content reference is validated at build/test time (a tech must exist, a codex link must resolve, an event must have valid effects).
 - No backend, no accounts, no telemetry, no secrets.
 - Vite `base` is `/afow-ash-war/`; the app uses internal state, not server routing.
@@ -223,12 +223,12 @@ scripts/         headless balance runs
 
 1. **Title / mode select** — game name, New Operation, Continue, Codex, Lab, How to Play.
 2. **Setup** — mode, playable bloc, difficulty, optional sandbox overrides.
-3. **War room** — map, HUD, turn and Doomsday clocks, tabs for Industry, Research, Diplomacy, Forces, Strategic, and Log.
-4. **Situation report** — a start-of-turn modal with events and choices.
-5. **Region dossier** — the selected region's stats, garrison, adjacency, and orders.
+3. **The Living War room** — live operational map, order-of-battle rail, active fronts, formation card, region file, pausable day clock and speed, weekly HUD, and direct map orders. The same room opens Research, Design Bureau, Diplomacy, Economy, Field Archive, Field Log, and Field Manual.
+4. **Situation report** — an event modal that pauses the clock; events resolve before the weekly cycle continues.
+5. **Region file** — the selected region's owner, terrain, garrison, fortification, strategic value, formations, battle, and immediate regional orders.
 6. **Codex** — searchable list and entry view; reachable from the title and in-game.
-7. **WMD lab** — project editor, live preview, presets, save/copy; reachable from the title and sandbox.
-8. **End report** — war outcome, civilization outcome, indicators, epilogue decisions, final report, and export.
+7. **WMD lab / Design Bureau** — project editor, live preview, presets, save/copy, sandbox loadouts, and campaign fielding; reachable from the title and the live war room.
+8. **End report** — war outcome, civilization outcome, indicators, epilogue, final report, and export.
 
 The visual reference board in `docs/reference/` shows the target density and layouts for these screens: dark strategic command, paper research/encyclopedia, paper diplomacy/region, and dark Age of Ashes epilogue. Use it for M2–M8; replace real flags and insignia with original AFOW marks.
 
@@ -239,6 +239,11 @@ GameState {
   version, seed, rngState, turn, maxTurns, phase, mode, playerBloc,
   blocs: Record<BlocId, BlocState>,
   regions: Record<RegionId, RegionState>,
+  live, operational: { day, maxDays, paused, speed },
+  units: Record<string, OperationalUnit>,
+  battles: Record<string, OperationalBattle>,
+  diplomacy: { relations, envoys, envoyPool, offers, pacts },
+  fieldedDesigns: string[],
   clock: { doomsday, escalation, warExhaustion, peaceBattalion },
   indicators: { electricity, food, medical, trade, government, orbital },
   events: { seen: EventId[], pending: EventId[], history: EventHistoryEntry[] },
@@ -248,7 +253,7 @@ GameState {
 }
 ```
 
-The concrete types live in `src/engine/types.ts`. Each `BlocState` carries resources, force pools, one current research project, the researched list, relations, and a five-way allocation. Each `RegionState` carries the region definition plus garrison, fortification, and alignment. The engine is pure TypeScript and never imports React; the UI will call engine functions and never own simulation rules.
+The concrete types live in `src/engine/types.ts`. Each `BlocState` carries resources, force pools, military and civil research projects, the researched list, relations, and a five-way allocation. Each `RegionState` carries the region definition plus garrison, fortification, and alignment. The engine is pure TypeScript and never imports React; the UI calls engine functions and never owns simulation rules.
 
 ## 6. Content plan
 
@@ -257,7 +262,8 @@ The concrete types live in `src/engine/types.ts`. Each `BlocState` carries resou
 | Blocs | 3 |
 | Regions | ~48 |
 | Playable neutral states | 10–15 |
-| Weekly turns | 30 |
+| Weekly strategic cycles | 30 |
+| Operational days | 210 |
 | Technologies | ~36 |
 | Events | ~18 |
 | Codex entries | 50–60 |
@@ -299,15 +305,19 @@ The build is executed by the DeepSeek agent workflow in `docs/AGENT_WORKFLOW.md`
 | M7 | WMD laboratory | 15 |
 | M8 | Art, audio, polish, onboarding | 20 |
 | M9 | Balance, QA, release | 25 |
+| M10 | Red-team, sound, and tutorial | 25 |
+| M11 | Background music | 10 |
+| M12 | The Living War | 150 |
 
 The current measured spend and remaining budget are in `docs/cost-ledger.json`. The agent proceeds to the next eligible milestone when the current one passes its acceptance criteria. Gate reviews (G1 after M4, G3 after M9) are minimal and capped.
 
 ## 9. Testing and verification
 
 - **Engine tests:** economy, research, combat, strikes, interception, collapse, endings, save/load.
+- **Live campaign tests:** clock ticks, pause/speed, direct movement, battles and capture, parallel research, design fielding, diplomacy and pacts, observer AI control, M11 migration, and round-trip saves.
 - **Content validation:** every tech, event, codex entry, region, and project reference resolves; every event effect is valid.
-- **Balance runs:** headless AI-vs-AI simulations across many seeds; check for stalemates, runaway snowballing, and Doomsday Clock pacing.
-- **Browser smoke tests:** title → mode select → setup → play → end; codex search; lab save/copy; reload with save.
+- **Balance runs:** headless AI-vs-AI simulations across many seeds on both the legacy turn loop and the live operational clock; check for stalemates, runaway snowballing, and Doomsday Clock pacing. The live batch runner supports 100-campaign samples.
+- **Browser smoke tests:** title → mode select → setup → live play → end; direct orders, battles, events, research, design fielding, diplomacy, codex, lab save/copy, reload with save, and observer auto-run.
 - **Accessibility:** keyboard navigation, focus states, color contrast, non-color cues, reduced motion, text scaling.
 - **Deployment:** build, GitHub Actions, Pages URL, hard reload, and a final full playthrough on the live site.
 
@@ -330,20 +340,20 @@ The current measured spend and remaining budget are in `docs/cost-ledger.json`. 
 The game is done when:
 
 - The live GitHub Pages URL loads and plays without a backend.
-- A player can choose a bloc, play the full 30-turn Ash War, and reach an ending.
+- A player can choose a bloc, play the full 210-day Ash War with pause/speed and direct orders, and reach an ending.
 - Conventional war, strategic warfare, diplomacy, research, economy, events, collapse, and the Doomsday Clock all affect the outcome.
 - Historical Campaign, Alternate History, Sandbox, and Observer are selectable and functional. Age of Ashes is an epilogue label, not a mode.
 - The encyclopedia has 61 searchable, cross-linked entries.
-- The WMD lab can create, save, copy, and use a custom project in sandbox.
+- The WMD lab can create, save, copy, and use a custom project in sandbox; the campaign Design Bureau can field a draft once for a permanent bonus.
 - Saves persist across reloads. Export/import functions exist in the engine; the release UI is built around browser saves.
 - The game is keyboard-accessible, respects reduced motion, and holds up at desktop resolutions.
-- The engine and content tests pass, and 100 headless AI-vs-AI runs complete without crashes.
+- The engine and content tests pass, and 100 headless live AI-vs-AI runs complete without crashes.
 - The game carries clear fiction disclaimers and contains no real weapon specifications or bio/chem design information.
 
 ## 12. Next step
 
-M0–M11 are complete and deployed: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the 61-entry Field Archive is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, the six-step tutorial, and the four-track CC0 background score are in place, and the M10 red-team pass fixed the audited engine, content, and interface issues. The measured spend through M11 deployment verification is **40.75 MXN**; see `docs/cost-ledger.json`.
+M0–M12 are complete and deployed: the repository is populated, the engine and content model are tested, the live war room supports direct operational orders, formations, battles, capture, parallel research, a campaign Design Bureau, and nation-level diplomacy. The strategic layer, collapse outcomes, all four modes, the 61-entry Field Archive, the fictional laboratory and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, the live tutorial, and the four-track CC0 background score are in place. The measured spend through M12 deployment verification is in `docs/cost-ledger.json`.
 
-After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
+The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 
 **What the owner provides:** the budget (already provided: 300 MXN), gate decisions at G1/G3 if requested, and optional playtest feedback. The agent makes the design and implementation decisions, verifies each milestone, and reports evidence.

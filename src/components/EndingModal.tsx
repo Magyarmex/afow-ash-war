@@ -75,6 +75,14 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
             {game.turn} / {game.maxTurns}
           </dd>
         </div>
+        {game.live ? (
+          <div>
+            <dt>Final day</dt>
+            <dd>
+              {game.operational.day} / {game.operational.maxDays}
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>Doomsday Clock</dt>
           <dd>

@@ -2,6 +2,7 @@ import type {
   BlocId,
   BlocState,
   CreateGameOptions,
+  DiplomacyState,
   EconomyAllocation,
   GameState,
   Indicators,
@@ -12,8 +13,9 @@ import type {
 import { BLOCS, BLOC_BY_ID } from '../data/blocs'
 import { REGIONS } from '../data/regions'
 import { hashSeed } from './rng'
+import { createOperationalState } from './operationalState'
 
-export const GAME_VERSION = 1
+export const GAME_VERSION = 2
 export const DEFAULT_MAX_TURNS = 30
 export const MAX_DOOMSDAY = 60
 
@@ -86,6 +88,8 @@ export function createGame(options: CreateGameOptions = {}): GameState {
       researchBonus: 0,
       currentResearch: null,
       researchProgress: 0,
+      currentCivilResearch: null,
+      civilResearchProgress: 0,
       researched: [],
       allocation: { ...DEFAULT_ALLOCATION },
     }
@@ -108,6 +112,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     rngState: hashSeed(seed),
     turn: 1,
     maxTurns,
+    live: options.live ?? false,
     phase: 'orders',
     mode,
     playerBloc,
@@ -127,8 +132,23 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     flags: {},
     sandbox,
     labProject: mode === 'sandbox' ? options.labProject ?? null : null,
+    operational: {
+      day: 1,
+      maxDays: maxTurns * 7,
+      paused: true,
+      speed: 1,
+    },
+    units: {},
+    battles: {},
+    diplomacy: createInitialDiplomacy(playerBloc),
+    fieldedDesigns: [],
     ordersThisTurn: 0,
   }
+
+  const operational = createOperationalState(state)
+  state.operational = operational.operational
+  state.units = operational.units
+  state.battles = operational.battles
 
   if (sandbox) {
     const player = state.blocs[playerBloc]
@@ -176,6 +196,26 @@ export function createGame(options: CreateGameOptions = {}): GameState {
   }
 
   return state
+}
+
+function createInitialDiplomacy(playerBloc: PlayableBlocId): DiplomacyState {
+  return {
+    relations: {
+      atlantic: playerBloc === 'atlantic' ? 100 : 32,
+      union: playerBloc === 'union' ? 100 : 28,
+      shanghai: playerBloc === 'shanghai' ? 100 : 30,
+      neutral: 42,
+    },
+    envoys: { atlantic: 0, union: 0, shanghai: 0, neutral: 0 },
+    envoyPool: 3,
+    offers: [],
+    pacts: {
+      atlantic: { nonAggressionUntil: 0, ceasefireUntil: 0, tradeUntil: 0, alliance: false },
+      union: { nonAggressionUntil: 0, ceasefireUntil: 0, tradeUntil: 0, alliance: false },
+      shanghai: { nonAggressionUntil: 0, ceasefireUntil: 0, tradeUntil: 0, alliance: false },
+      neutral: { nonAggressionUntil: 0, ceasefireUntil: 0, tradeUntil: 0, alliance: false },
+    },
+  }
 }
 
 export function computeCivilizationIndex(state: GameState): number {

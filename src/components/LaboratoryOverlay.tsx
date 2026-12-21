@@ -7,6 +7,7 @@ import {
   LAB_STAT_MAXES,
   cloneLabProject,
   computeLabStats,
+  designFieldCost,
   projectToSandbox,
 } from '../data/lab'
 import {
@@ -22,6 +23,12 @@ import { Modal } from './Modal'
 
 interface LaboratoryOverlayProps {
   onClose: () => void
+  campaign?: {
+    research: number
+    industry: number
+    fielded: string[]
+    onField: (project: LabProject) => void
+  }
 }
 
 function newProjectId(): string {
@@ -99,7 +106,7 @@ function LabPreview({ project }: { project: LabProject }) {
   )
 }
 
-export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
+export function LaboratoryOverlay({ onClose, campaign }: LaboratoryOverlayProps) {
   const [savedProjects, setSavedProjects] = useState<LabProject[]>(() => {
     try {
       return loadLabProjects(window.localStorage)
@@ -113,6 +120,7 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
     preset: false,
   }))
   const [status, setStatus] = useState<string | null>(null)
+  const [fieldError, setFieldError] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [pendingAction, setPendingAction] = useState<'close' | 'delete' | 'load' | null>(null)
   const [pendingLoad, setPendingLoad] = useState<{
@@ -121,6 +129,16 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
   } | null>(null)
   const stats = computeLabStats(draft)
   const sandbox = projectToSandbox(draft)
+  const campaignCost = campaign ? designFieldCost(draft) : null
+  const alreadyFielded = campaign?.fielded.includes(draft.id) ?? false
+  const fieldedNames = campaign
+    ? campaign.fielded.map(
+        (id) =>
+          LAB_PRESETS.find((project) => project.id === id)?.name ??
+          savedProjects.find((project) => project.id === id)?.name ??
+          id,
+      )
+    : []
 
   const updateSlot = (slotId: LabSlotId, optionId: string) => {
     setDraft((current) => ({
@@ -244,16 +262,48 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
     remove()
   }
 
+  const fieldDesign = () => {
+    if (!campaign) return
+    try {
+      setFieldError(null)
+      campaign.onField(draft)
+      setStatus(`${draft.name || 'Untitled project'} fielded in the campaign.`)
+    } catch (caught) {
+      playCue('error')
+      setFieldError(caught instanceof Error ? caught.message : 'The design could not be fielded.')
+    }
+  }
+
   return (
     <Modal
-      title="Ashworks Laboratory"
-      eyebrow="Fictional systems / five modular slots"
+      title={campaign ? 'Design Bureau' : 'Ashworks Laboratory'}
+      eyebrow={
+        campaign
+          ? 'Campaign design / five modular slots'
+          : 'Fictional systems / five modular slots'
+      }
       onClose={requestClose}
       className="modal--lab"
     >
       <p className="lab-disclaimer" role="note">
         {LAB_DISCLAIMER}
       </p>
+      {campaign ? (
+        <p className="lab-campaign-note" role="note">
+          Design Bureau: field a draft to turn its character into a permanent campaign bonus.
+          Fielding costs research and industry, and each design can be fielded once.
+        </p>
+      ) : null}
+      {fieldedNames.length > 0 ? (
+        <div className="lab-fielded">
+          <p className="section-kicker">Fielded in this campaign / {fieldedNames.length}</p>
+          <ul>
+            {fieldedNames.map((name, index) => (
+              <li key={`${name}-${index}`}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div className="lab">
         <div className="lab__editor">
           <div className="lab__identity">
@@ -321,6 +371,32 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
           ))}
 
           <div className="lab__actions">
+            {campaign && campaignCost ? (
+              <button
+                type="button"
+                className="stamp-button"
+                data-cue="lab-save"
+                disabled={
+                  alreadyFielded ||
+                  campaign.research < campaignCost.research ||
+                  campaign.industry < campaignCost.industry
+                }
+                title={
+                  alreadyFielded
+                    ? 'This design has already been fielded.'
+                    : campaign.research < campaignCost.research
+                      ? `Requires ${campaignCost.research} research.`
+                      : campaign.industry < campaignCost.industry
+                        ? `Requires ${campaignCost.industry} industry.`
+                        : 'Field this design in the campaign.'
+                }
+                onClick={fieldDesign}
+              >
+                {alreadyFielded
+                  ? 'Design fielded'
+                  : `Field design · ${campaignCost.research} R / ${campaignCost.industry} I`}
+              </button>
+            ) : null}
             <button type="button" className="stamp-button" data-cue="lab-save" onClick={save}>
               Save project
             </button>
@@ -352,6 +428,11 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
               </button>
             ) : null}
           </div>
+          {fieldError ? (
+            <p className="form-error" role="alert">
+              {fieldError}
+            </p>
+          ) : null}
           {pendingAction ? (
             <div className="lab-confirm" role="alertdialog" aria-label="Confirm laboratory action">
               <p>

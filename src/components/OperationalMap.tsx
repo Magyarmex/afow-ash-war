@@ -5,8 +5,12 @@ import type { Feature, FeatureCollection } from 'geojson'
 import world from 'world-atlas/countries-110m.json'
 import { REGIONS, REGION_BY_ID } from '../data/regions'
 import { COUNTRY_REGION, REGION_COORDS } from '../data/worldRegions'
-import type { LiveBattle, LiveUnit, LiveWarState } from '../engine/liveWar'
-import type { RegionId } from '../engine/types'
+import type {
+  OperationalBattle,
+  OperationalMapState,
+  OperationalUnit,
+  RegionId,
+} from '../engine/types'
 import { blocShortName, ownerClass } from '../ui/format'
 
 const VIEW_WIDTH = 1000
@@ -22,12 +26,13 @@ type CountryCollection = FeatureCollection & {
   features: CountryFeature[]
 }
 
-interface LiveWarMapProps {
-  state: LiveWarState
+interface OperationalMapProps {
+  state: OperationalMapState
   selectedRegionId: RegionId | null
   selectedUnitId: string | null
   onSelectRegion: (regionId: RegionId) => void
   onSelectUnit: (unitId: string) => void
+  onSelectBattle?: (regionId: RegionId) => void
 }
 
 interface Marker {
@@ -37,7 +42,7 @@ interface Marker {
 }
 
 function pointsFor(
-  unit: LiveUnit,
+  unit: OperationalUnit,
   markers: Map<RegionId, Marker>,
 ): Array<{ x: number; y: number }> {
   if (!unit.order) return []
@@ -47,13 +52,14 @@ function pointsFor(
     .map((marker) => ({ x: marker.x, y: marker.y }))
 }
 
-export function LiveWarMap({
+export function OperationalMap({
   state,
   selectedRegionId,
   selectedUnitId,
   onSelectRegion,
   onSelectUnit,
-}: LiveWarMapProps) {
+  onSelectBattle,
+}: OperationalMapProps) {
   const map = useMemo(() => {
     const topology = world as unknown as {
       objects: { countries: unknown }
@@ -118,7 +124,7 @@ export function LiveWarMap({
   }, [map.markers])
 
   const unitsByRegion = useMemo(() => {
-    const grouped = new Map<RegionId, LiveUnit[]>()
+    const grouped = new Map<RegionId, OperationalUnit[]>()
     for (const unit of Object.values(state.units)) {
       if (unit.strength <= 0) continue
       const units = grouped.get(unit.regionId) ?? []
@@ -130,7 +136,7 @@ export function LiveWarMap({
   }, [state.units])
 
   const battlesByRegion = useMemo(() => {
-    const battles = new Map<RegionId, LiveBattle>()
+    const battles = new Map<RegionId, OperationalBattle>()
     for (const battle of Object.values(state.battles)) battles.set(battle.regionId, battle)
     return battles
   }, [state.battles])
@@ -177,9 +183,9 @@ export function LiveWarMap({
       className="war-map live-war-map"
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       role="group"
-      aria-label="Live war map with formations, movement arrows, and battles"
+      aria-label="Operational map with formations, movement arrows, and battles"
     >
-      <title>Live War prototype map. Select a friendly formation, then a region.</title>
+      <title>Operational map. Select a friendly formation, then a region.</title>
       <defs>
         <radialGradient id="live-war-ocean" cx="50%" cy="42%" r="75%">
           <stop offset="0%" stopColor="#172422" />
@@ -402,13 +408,13 @@ export function LiveWarMap({
               aria-label={`Battle for ${REGION_BY_ID[regionId]?.name ?? regionId}, ${Math.round(battle.progress)} percent`}
               onClick={(event) => {
                 event.stopPropagation()
-                onSelectRegion(regionId)
+                ;(onSelectBattle ?? onSelectRegion)(regionId)
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault()
                   event.stopPropagation()
-                  onSelectRegion(regionId)
+                  ;(onSelectBattle ?? onSelectRegion)(regionId)
                 }
               }}
             >

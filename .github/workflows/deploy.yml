@@ -29,7 +29,9 @@ jobs:
       - run: npm test
       - run: npm run validate
       - run: npm run simulate
+      - run: npm run simulate -- --live
       - run: npm run batch -- 100
+      - run: npm run batch -- 100 --live
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

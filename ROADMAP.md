@@ -8,7 +8,7 @@
 
 | Envelope | MXN | Purpose |
 |---|---:|---|
-| Milestones M0–M11 | 250 | Build, verify, and deploy the game |
+| Milestones M0–M12 | 250 | Build, verify, and deploy the game |
 | Reserve | 50 | GPT-6.3 Astra gate reviews, rework, contingency |
 | **Total** | **300** | Hard ceiling |
 
@@ -31,7 +31,12 @@
 | M7 | WMD laboratory | 15 | M6 | done |
 | M8 | Art, audio, polish, onboarding | 20 | M5, M7 | done |
 | M9 | Balance, QA, release | 25 | M8 | done |
-| | **Total** | **250** | | |
+| M10 | Red-team, sound, and tutorial | 25 | M9 | done |
+| M11 | Background music | 10 | M10 | done |
+| M12 | The Living War | 150 | M11 | done |
+| | **Budget ceiling** | **300** | | |
+
+The per-milestone caps are limits, not a sum of expected spend. Actual spend is tracked in [docs/cost-ledger.json](docs/cost-ledger.json). M12 is funded from the remaining milestone envelope and reserve; the project stops if the remaining budget falls below 60 MXN.
 
 The machine-readable source of truth is [docs/roadmap.json](docs/roadmap.json). This table is a human summary.
 
@@ -204,6 +209,26 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 - Title, command, tension, and ending scenes select the intended track.
 - Music can be muted independently while cues remain available.
 - Tests, lint, build, validation, CI, and live verification pass.
+
+### M12 — The Living War
+
+**Deliverables**
+- Pausable operational clock, named formations, direct move/attack orders, battles, retreat, reinforcement, and region capture in the main campaign.
+- Weekly economy, research, events, strategic warfare, and AI strategic orders running under the clock; the hard End turn loop replaced in the main war room.
+- Parallel military and civil research projects and a campaign Design Bureau that fields a laboratory draft once for a permanent bonus.
+- Nation-level diplomacy with envoys, non-aggression pacts, ceasefires, trade conventions, alliances, responses, withdrawal, and renunciation.
+- Save version 2 with M11 migration and round-trip coverage for the clock, formations, battles, research slots, diplomacy, and fielded designs.
+- Redesigned archive war room with the order-of-battle rail, active fronts, formation card, region file, weekly HUD, and pausable clock.
+- Tests, content validation, headless run, 100-campaign live batch, and desktop/mobile browser QA.
+- Documentation, roadmap, status, and measured cost ledger updates.
+
+**Acceptance**
+- A full live campaign can be played from title to ending with pause, speed, direct unit orders, and visible battles.
+- The research tree and Design Bureau can be used to open, advance, complete, and field projects.
+- Nation diplomacy can open, answer, withdraw, and renounce offers and alliances.
+- Old M11 saves migrate without loss and new saves round-trip clock, formations, battles, research, and diplomacy.
+- Build, lint, tests, content validation, headless run, and 100-campaign batch pass.
+- CI is green and the live site loads the deployed M12 build.
 
 ## Gates
 

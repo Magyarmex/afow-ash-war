@@ -29,31 +29,42 @@ export function HelpOverlay({
             <p className="section-kicker">Quick start</p>
             <ol className="help-steps">
               <li>
-                <strong>Read the map.</strong> Select a region on the map or in the region index.
-                The Orders and Dossier tabs show its available directives, owner, terrain,
-                garrison, stability, industry, and bloc influence.
+                <strong>Read the map.</strong> Select a formation in the order of battle or on the
+                map, then read its strength, organization, supply, and current order. The region
+                file shows owner, terrain, garrison, fortification, and active battles.
               </li>
               <li>
-                <strong>Issue up to two orders.</strong> Each order consumes one of your two order
-                slots and its listed political cost. Some orders also consume warheads or
-                industrial reserve. The order buttons show the price before you commit. Changed
-                your mind? Undo the last order before ending the turn.
+                <strong>Command the map.</strong> With a friendly formation selected, click a
+                friendly region to move there or a rival region to attack. Movement takes days;
+                a battle pins the formation until it resolves. Switch to Inspect to read the map
+                without issuing a movement order. Press Space to pause or resume the clock.
               </li>
               <li>
-                <strong>Keep the bureau busy.</strong> Open Research and start a project. Opening
-                a project costs research reserve; the project then advances with per-turn
-                research income. Only one project runs at a time, and locked projects list their
-                prerequisites.
+                <strong>Use regional orders.</strong> Fortify, industrial grant, civil defense,
+                garrison, diplomatic overture, and strategic strike are immediate political
+                orders. They cost political capital and, for a strike, warheads. They do not
+                replace the operational movement order.
+              </li>
+              <li>
+                <strong>Keep the bureaux busy.</strong> Open Research to run one military and one
+                civil project in parallel. Opening a project costs research reserve; projects
+                advance with weekly research income. Open the Design Bureau to field a laboratory
+                draft once for a permanent campaign bonus.
               </li>
               <li>
                 <strong>Set the industrial line.</strong> Open Economy to set five standing shares
-                of industrial capacity: conventional forces, strategic forces, infrastructure,
-                civil defense, and research. The shares persist until you change them.
+                of weekly industrial capacity: conventional forces, strategic forces,
+                infrastructure, civil defense, and research. The shares persist until changed.
               </li>
               <li>
-                <strong>End the turn.</strong> Events arrive before the next orders phase. Read the
-                choices and their likely effects, pick a response, read the outcome, and watch
-                the consequences in the field log.
+                <strong>Open a channel.</strong> Diplomacy uses envoys to warm relations. Offers
+                cost political capital and are answered after two days. Non-aggression,
+                ceasefire, and alliance pacts block new attacks until renounced.
+              </li>
+              <li>
+                <strong>Run the clock.</strong> Resuming the clock lets the AI blocs act, applies
+                weekly production and research, and may draw an event. Events pause the campaign
+                until you choose a response and read the outcome.
               </li>
             </ol>
           </section>
@@ -61,10 +72,10 @@ export function HelpOverlay({
           <section className="help-section">
             <p className="section-kicker">The seven-month clock</p>
             <p>
-              The campaign runs to its turn limit, to a bloc controlling 30 of the 48 regions, or
-              to midnight on the Doomsday Clock. Strategic strikes are fast and costly: they
-              damage a region and move the clock toward midnight. The ending report separates
-              military victory from civilization survival.
+              The campaign runs to day 210, to a bloc controlling 30 of the 48 regions, or to
+              midnight on the Doomsday Clock. Strategic strikes are fast and costly: they damage
+              a region and move the clock toward midnight. The ending report separates military
+              victory from civilization survival.
             </p>
             <p>
               During play, escalation at 80 or above advances the Doomsday Clock, war exhaustion
@@ -74,9 +85,9 @@ export function HelpOverlay({
               regions, or fewer than eight, cannot claim a victory ending.
             </p>
             <p>
-              The AI blocs issue one order each after you end your turn. They can assault rival
-              regions and, under extreme escalation, launch strategic strikes. In Observer mode
-              the AI plays every bloc and events resolve with the first choice.
+              AI blocs issue operational orders on alternating days, reinforce weekly, and may
+              launch strategic strikes under extreme escalation. They respect standing pacts.
+              In Observer mode the AI plays every bloc and events resolve with the first choice.
             </p>
           </section>
 
@@ -109,9 +120,9 @@ export function HelpOverlay({
             <p className="section-kicker">Guided tutorial</p>
             <p>
               The in-game tutorial walks through the map, orders, research, industrial
-              allocation, ending a turn, and reading the ending report. It stays beside the
-              interface, waits for each action, and can be skipped at any point. Open it from the
-              title screen, the first-turn callout, or the Tutorial button in the war room.
+              allocation, running the clock, and reading the ending report. It stays beside the
+              interface, waits for each action, and can be skipped at any point. Open it from
+              the title screen.
             </p>
           </section>
 
@@ -119,8 +130,9 @@ export function HelpOverlay({
             <p className="section-kicker">Reference</p>
             <p>
               The Field Archive contains the full encyclopedia: blocs, technologies, events, and
-              the history of the Ash War. The Ashworks Laboratory is a fictional modular project
-              editor; saved projects can be selected as Sandbox loadouts.
+              the history of the Ash War. The Design Bureau is the campaign face of the fictional
+              modular laboratory: fielding a draft costs research and industry and grants a
+              permanent bonus. Saved laboratory projects can also be selected as Sandbox loadouts.
             </p>
           </section>
         </div>
@@ -222,6 +234,12 @@ export function HelpOverlay({
                   <kbd>Enter</kbd> / <kbd>Space</kbd>
                 </dt>
                 <dd>Activate the focused control or region.</dd>
+              </div>
+              <div>
+                <dt>
+                  <kbd>Space</kbd> outside a control
+                </dt>
+                <dd>Pause or resume the operational clock.</dd>
               </div>
               <div>
                 <dt>

@@ -458,3 +458,28 @@ export function createCustomProject(
     preset: false,
   }
 }
+
+/** Cost to field a laboratory draft as a permanent campaign design. */
+export function designFieldCost(project: LabProject): { research: number; industry: number } {
+  const stats = computeLabStats(project)
+  return {
+    research: 2 + stats.reach + stats.subtlety,
+    industry: 2 + stats.resilience + stats.restraint,
+  }
+}
+
+/** Small, permanent campaign bonus from a fielded design. */
+export function designFieldBonus(project: LabProject): {
+  conventional: number
+  strategic: number
+  defense: number
+  stability: number
+} {
+  const stats = computeLabStats(project)
+  return {
+    conventional: Math.round(stats.reach * 1.5),
+    strategic: Math.round(stats.subtlety * 1.5),
+    defense: Math.round(stats.resilience * 1.5),
+    stability: Math.round(stats.restraint * 0.5),
+  }
+}

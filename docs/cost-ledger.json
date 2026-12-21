@@ -435,12 +435,28 @@
       "cost_mxn": 0.46,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M11 implementation measurement (40.29 MXN) to the final verification measurement (40.75 MXN). CI run 50727045907 passed; the live page references index-CWlhgOjf.js and index-D70jFE-3.css, matching the local production build. The four audio assets return HTTP 200 from GitHub Pages."
+    },
+    {
+      "id": "M12-live-war",
+      "milestone": "M12",
+      "date": "2026-12-21",
+      "description": "M12 The Living War: integrated the pausable operational clock, nine named formations, direct move/attack orders, battles, retreat, reinforcement, and capture; kept weekly economy, research, events, strategic layer, and AI; added parallel military/civil research and the campaign Design Bureau; added nation diplomacy with envoys, offers, pacts, responses, withdrawal, and renunciation; added observer live AI and event auto-resolution; save version 2 with M11 migration; redesigned the war room; added tests, headless/live batch support, browser QA, and documentation",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 6603155,
+      "output_tokens": 3153269,
+      "cached_input_tokens": 447218304,
+      "total_tokens": 456974728,
+      "cost_mxn": 12.26,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M11 final verification measurement (40.75 MXN) to the M12 implementation measurement (53.01 MXN). M12 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 40.75,
-  "remaining_mxn": 259.25,
-  "milestone_envelope_spent_mxn": 40.75,
-  "milestone_envelope_remaining_mxn": 209.25,
+  "total_spent_mxn": 53.01,
+  "remaining_mxn": 246.99,
+  "milestone_envelope_spent_mxn": 53.01,
+  "milestone_envelope_remaining_mxn": 196.99,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

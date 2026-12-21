@@ -27,6 +27,7 @@ import {
   resolveStrategicStrikeInPlace,
 } from './strategic'
 import { dominantBloc, finalizeGameInPlace } from './ending'
+import { canBlocAttack } from './nations'
 
 export const MAX_ORDERS_PER_TURN = 2
 /**
@@ -166,7 +167,11 @@ export function canIssueOrder(
   if (blocId === 'neutral') {
     return { ok: false, reason: 'Neutral states do not issue orders.' }
   }
-  if (blocId === state.playerBloc && state.ordersThisTurn >= MAX_ORDERS_PER_TURN) {
+  if (
+    !state.live &&
+    blocId === state.playerBloc &&
+    state.ordersThisTurn >= MAX_ORDERS_PER_TURN
+  ) {
     return { ok: false, reason: 'No order slots remain this turn.' }
   }
 
@@ -186,6 +191,14 @@ export function canIssueOrder(
     (region.owner === 'neutral' || region.owner === blocId)
   ) {
     return { ok: false, reason: 'Strategic strikes target rival blocs only.' }
+  }
+  if (
+    order.target === 'rival' &&
+    region.owner !== 'neutral' &&
+    region.owner !== blocId &&
+    !canBlocAttack(state, blocId, region.owner)
+  ) {
+    return { ok: false, reason: 'A standing pact blocks that strike.' }
   }
   if (bloc.political < order.cost) {
     return { ok: false, reason: `Not enough political capital (${order.cost} required).` }
@@ -313,7 +326,7 @@ export function applyOrder(
       break
   }
 
-  if (blocId === next.playerBloc) {
+  if (!next.live && blocId === next.playerBloc) {
     next.ordersThisTurn += 1
   }
 
@@ -443,6 +456,8 @@ export interface AiOrderOptions {
   includePlayer?: boolean
   /** Maximum orders each eligible bloc may issue in this resolution pass. */
   maxOrders?: number
+  /** Orders the AI should not consider, e.g. conventional assault in live mode. */
+  excludeOrders?: OrderType[]
 }
 
 export function resolveAiOrders(
@@ -460,7 +475,8 @@ export function resolveAiOrders(
     let strategicUsed = false
 
     while (issued < maxOrders && next.phase === 'orders') {
-      const priorities = [...AI_PRIORITY[blocId]]
+      const excluded = new Set(options.excludeOrders ?? [])
+      const priorities = AI_PRIORITY[blocId].filter((orderType) => !excluded.has(orderType))
       // Every third turn the AI turns from the front to the conference table.
       // It gets one diplomatic initiative per turn, not one per order slot.
       if (next.turn % 3 === 0 && !diplomacyUsed) priorities.unshift('diplomatic-overture')

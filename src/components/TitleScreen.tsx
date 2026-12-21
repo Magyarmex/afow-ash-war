@@ -21,7 +21,6 @@ interface TitleScreenProps {
   savedGame: GameState | null
   onOpenHelp: () => void
   onStartTutorial: () => void
-  onOpenLiveWar: () => void
   preferences: Preferences
   onPreferencesChange: (patch: Partial<Preferences>) => void
 }
@@ -32,7 +31,6 @@ export function TitleScreen({
   savedGame,
   onOpenHelp,
   onStartTutorial,
-  onOpenLiveWar,
   preferences,
   onPreferencesChange,
 }: TitleScreenProps) {
@@ -121,14 +119,6 @@ export function TitleScreen({
             onClick={onStartTutorial}
           >
             First time? Take the guided tutorial →
-          </button>
-          <button
-            type="button"
-            className="title-screen__tutorial title-screen__prototype"
-            data-cue="confirm"
-            onClick={onOpenLiveWar}
-          >
-            Prototype: Live War (pausable real-time) →
           </button>
           <p className="title-screen__note" role="status" aria-live="polite">
             {savedGame
