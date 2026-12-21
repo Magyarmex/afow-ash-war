@@ -1,11 +1,13 @@
 # Status
 
-**Current milestone:** M14 in progress
-**Last completed:** M13 — Command edition 1.4.0
+**Current milestone:** complete
+**Last completed:** M14 — War Table 1.5.0
 
 ## M14 verification
 
 Playtested the live 1.4 opening, implemented the War Table and soundtrack, and ran the [release checks](RELEASE_NOTES.md). No DSH session ID was available. No extra purchases were made.
+
+[Actions run 50929767659](https://github.com/Magyarmex/afow-ash-war/actions/runs/50929767659) built and deployed `6319856`. All 49 files in the rebuilt production output matched the public deployment, including the nine MP3s and updated credits. Chromium resumed a 1.4 day-two save in the Levant without changing stored data, committed a supply run and rotated a marked-up table. A second playthrough used the keyboard and map to preview and issue an attack, then committed a push and captured the region on day four. A touch-emulated phone verified the pinch and twist gestures, drawing, undo, music, master mute and saved battle orders.
 
 ## M13 verification
 
@@ -67,4 +69,4 @@ The 53.54 MXN figure is the measured cost of the concept, planning, repo foundat
 
 ## Next action
 
-Verify the M14 deployment on GitHub Pages. The older G1–G3 owner review gates remain open. Future device QA should include physical touchscreens, Safari and Firefox.
+M14 is live on GitHub Pages. The older G1–G3 owner review gates remain open. Future device QA should include physical touchscreens, Safari and Firefox.
