@@ -24,7 +24,7 @@ const ALLOCATION_ROWS: Array<{ key: keyof EconomyAllocation; label: string; note
   {
     key: 'infrastructure',
     label: 'Infrastructure',
-    note: 'Power, trade, and regional repair.',
+    note: 'Power and trade indicators.',
   },
   {
     key: 'civilDefense',
@@ -34,7 +34,7 @@ const ALLOCATION_ROWS: Array<{ key: keyof EconomyAllocation; label: string; note
   {
     key: 'research',
     label: 'Research',
-    note: 'Faster technology completion.',
+    note: 'Research reserve and project speed.',
   },
 ]
 
@@ -63,13 +63,14 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
   return (
     <Modal
       title="Industrial allocation"
-      eyebrow="Economic directive / current turn"
+      eyebrow="Economic directive / standing order"
       onClose={onClose}
       className="modal--allocation"
+      tutorialId="economy-modal"
     >
       <p className="modal-note">
-        Divide this turn’s industrial capacity. The five shares must total 100 percent before the
-        directive can be filed.
+        Set the standing shares of industrial capacity. They apply every turn until changed. The
+        five shares must total 100 percent before the directive can be filed.
       </p>
       <div className="allocation-rows">
         {ALLOCATION_ROWS.map((row) => (
@@ -96,7 +97,7 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
         <strong>{total}%</strong>
       </div>
       {errors.length > 0 ? (
-        <p className="form-error" role="alert">
+        <p className="form-error" role="status" aria-live="polite">
           {errors[0]}
         </p>
       ) : null}
@@ -109,6 +110,7 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
         <button
           type="button"
           className="stamp-button stamp-button--ghost"
+          data-cue="select"
           onClick={() => setAllocation({ ...DEFAULT_ALLOCATION })}
         >
           Reset to default
@@ -116,6 +118,7 @@ export function AllocationModal({ game, onChange, onClose }: AllocationModalProp
         <button
           type="button"
           className="stamp-button"
+          data-cue="allocation"
           onClick={apply}
           disabled={errors.length > 0}
         >

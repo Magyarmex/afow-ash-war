@@ -3,7 +3,7 @@ import { EVENT_BY_ID } from '../data/events'
 import { createGame } from './state'
 import { autoStartResearch } from './research'
 import { applyEventChoice } from './events'
-import { resolveAiOrders } from './orders'
+import { AI_ORDERS_PER_TURN, resolveAiOrders } from './orders'
 import { endTurn } from './turn'
 
 /**
@@ -31,8 +31,11 @@ export function runAiCampaign(
     }
 
     state = autoStartResearch(state, state.playerBloc)
-    state = resolveAiOrders(state, { includePlayer: true })
-    state = endTurn(state)
+    state = resolveAiOrders(state, {
+      includePlayer: true,
+      maxOrders: AI_ORDERS_PER_TURN,
+    })
+    state = endTurn(state, { skipAiOrders: true })
   }
 
   if (state.phase !== 'ended') {
@@ -57,6 +60,9 @@ export function advanceObserver(state: GameState): GameState {
   }
 
   let next = autoStartResearch(state, state.playerBloc)
-  next = resolveAiOrders(next, { includePlayer: true })
-  return endTurn(next)
+  next = resolveAiOrders(next, {
+    includePlayer: true,
+    maxOrders: AI_ORDERS_PER_TURN,
+  })
+  return endTurn(next, { skipAiOrders: true })
 }

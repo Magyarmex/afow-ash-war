@@ -1,8 +1,10 @@
-import { setAudioEnabled } from './audio'
+import { setAudioEnabled, setAudioVolume } from './audio'
 
 export interface Preferences {
   reducedMotion: boolean
   sound: boolean
+  /** Master volume for synthesized cues, from 0 to 1. */
+  volume: number
 }
 
 export const PREFERENCES_KEY = 'afow:settings'
@@ -23,7 +25,8 @@ function systemReducedMotion(): boolean {
 export function defaultPreferences(): Preferences {
   return {
     reducedMotion: systemReducedMotion(),
-    sound: false,
+    sound: true,
+    volume: 0.65,
   }
 }
 
@@ -40,7 +43,11 @@ export function loadPreferences(
         typeof parsed.reducedMotion === 'boolean'
           ? parsed.reducedMotion
           : defaults.reducedMotion,
-      sound: typeof parsed.sound === 'boolean' ? parsed.sound : false,
+      sound: typeof parsed.sound === 'boolean' ? parsed.sound : defaults.sound,
+      volume:
+        typeof parsed.volume === 'number' && Number.isFinite(parsed.volume)
+          ? Math.min(1, Math.max(0, parsed.volume))
+          : defaults.volume,
     }
   } catch {
     return defaults
@@ -56,6 +63,7 @@ export function applyPreferences(preferences: Preferences): void {
     document.documentElement.dataset.reducedMotion = preferences.reducedMotion ? 'true' : 'false'
   }
   setAudioEnabled(preferences.sound)
+  setAudioVolume(preferences.volume)
 }
 
 export function updatePreferences(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { runAiCampaign } from '../src/engine/ai'
+import { advanceObserver, runAiCampaign } from '../src/engine/ai'
 import { createGame } from '../src/engine/state'
 import { resolveAiOrders } from '../src/engine/orders'
 
@@ -61,5 +61,37 @@ describe('AI campaign', () => {
         (entry) => entry.kind === 'order' && entry.message.includes('Strategic strike'),
       ),
     ).toBe(true)
+  })
+
+  it('gives every bloc at most one order per AI pass', () => {
+    const game = createGame({ seed: 'AI-PARITY', mode: 'observer' })
+    const next = advanceObserver(game)
+    const counts = new Map<string, number>()
+    for (const entry of next.log) {
+      if (entry.kind !== 'order' || entry.turn !== 1) continue
+      counts.set(entry.bloc, (counts.get(entry.bloc) ?? 0) + 1)
+    }
+
+    expect(counts.size).toBeGreaterThan(0)
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(1)
+  })
+
+  it('lets a strong Peace Battalion restrain late strategic strikes', () => {
+    const game = createGame({ seed: 'AI-STRATEGIC' })
+    game.turn = 24
+    game.clock.escalation = 90
+    game.clock.peaceBattalion = 60
+    for (const bloc of Object.values(game.blocs)) {
+      bloc.political = 100
+      bloc.strategic = 10
+    }
+
+    const next = resolveAiOrders(game, { includePlayer: true })
+
+    expect(
+      next.log.some(
+        (entry) => entry.kind === 'order' && entry.message.includes('Strategic strike'),
+      ),
+    ).toBe(false)
   })
 })

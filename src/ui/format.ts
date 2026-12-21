@@ -1,7 +1,13 @@
 import { BLOC_BY_ID } from '../data/blocs'
 import { REGIONS, REGION_BY_ID } from '../data/regions'
 import { MAX_DOOMSDAY } from '../engine/state'
-import type { BlocId, RegionGroup, RegionId, SandboxOverrides } from '../engine/types'
+import type {
+  BlocId,
+  EventEffects,
+  RegionGroup,
+  RegionId,
+  SandboxOverrides,
+} from '../engine/types'
 
 const GROUP_CODES: Record<RegionGroup, string> = {
   'north-america': 'NA',
@@ -81,7 +87,7 @@ const SANDBOX_LABELS: Record<keyof SandboxOverrides, string> = {
   stability: 'Stability',
   conventional: 'Conventional',
   strategic: 'Strategic',
-  defense: 'Defence',
+  defense: 'Defense',
   orbital: 'Orbital',
   doomsday: 'Doomsday',
 }
@@ -90,4 +96,94 @@ export function sandboxSummary(overrides: SandboxOverrides): string {
   const entries = Object.entries(overrides) as Array<[keyof SandboxOverrides, number]>
   if (entries.length === 0) return 'No overrides'
   return entries.map(([key, value]) => `${SANDBOX_LABELS[key]} ${value}`).join(' · ')
+}
+
+const EFFECT_LABELS = {
+  industry: 'Industry',
+  research: 'Research',
+  political: 'Political',
+  stability: 'Stability',
+  conventional: 'Conventional',
+  strategic: 'Warheads',
+  defense: 'Defense',
+  orbital: 'Orbital',
+  industryBonus: 'Industry bonus',
+  researchBonus: 'Research bonus',
+} as const
+
+const INDICATOR_LABELS = {
+  electricity: 'Power',
+  food: 'Food',
+  medical: 'Medical',
+  trade: 'Trade',
+  government: 'Governance',
+  orbital: 'Orbital',
+} as const
+
+/**
+ * Turn an event's abstract effects into a compact preview. The engine still
+ * owns every number; this only makes the tradeoff legible before a choice.
+ */
+export function describeEventEffects(effects: EventEffects): string[] {
+  const lines: string[] = []
+
+  if (effects.bloc) {
+    for (const [key, value] of Object.entries(effects.bloc)) {
+      if (typeof value !== 'number' || value === 0) continue
+      const label = EFFECT_LABELS[key as keyof typeof EFFECT_LABELS] ?? key
+      lines.push(`${label} ${signed(value)}`)
+    }
+  }
+
+  if (effects.global) {
+    for (const key of ['doomsday', 'escalation', 'warExhaustion', 'peaceBattalion'] as const) {
+      const value = effects.global[key]
+      if (typeof value !== 'number' || value === 0) continue
+      const label =
+        key === 'doomsday'
+          ? 'Doomsday'
+          : key === 'warExhaustion'
+            ? 'War exhaustion'
+            : key === 'peaceBattalion'
+              ? 'Peace Battalion'
+              : 'Escalation'
+      lines.push(`${label} ${signed(value)}`)
+    }
+    for (const [key, value] of Object.entries(effects.global.indicators ?? {})) {
+      if (typeof value !== 'number' || value === 0) continue
+      const label = INDICATOR_LABELS[key as keyof typeof INDICATOR_LABELS] ?? key
+      lines.push(`${label} ${signed(value)}`)
+    }
+  }
+
+  for (const regionEffect of effects.regions ?? []) {
+    const regionName = REGION_BY_ID[regionEffect.regionId]?.name ?? regionEffect.regionId
+    if (regionEffect.owner !== undefined) {
+      lines.push(`${regionName} → ${blocName(regionEffect.owner)}`)
+    }
+    for (const key of [
+      'stability',
+      'infrastructure',
+      'food',
+      'alignment',
+      'garrison',
+      'fortification',
+    ] as const) {
+      const value = regionEffect[key]
+      if (typeof value !== 'number' || value === 0) continue
+      const label =
+        key === 'alignment'
+          ? 'alignment'
+          : key === 'infrastructure'
+            ? 'infrastructure'
+            : key
+      lines.push(`${regionName} ${label} ${signed(value)}`)
+    }
+  }
+
+  if ((effects.flags?.length ?? 0) > 0) {
+    lines.push('Unlocks a future file')
+  }
+
+  return [...new Set(lines)]
 }

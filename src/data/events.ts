@@ -17,6 +17,22 @@ function choice(
   return { id, label, description, effects, resultText }
 }
 
+/** Relative draw weights used by Alternate History. */
+export const EVENT_WEIGHTS: Partial<Record<EventId, number>> = {
+  'signal-in-the-noise': 3,
+  'border-incident': 3,
+  'harvest-shock': 2,
+  'grid-brownout': 2,
+  'research-leak': 2,
+  'neutral-delegation': 2,
+  'mutual-alarm': 2,
+  'the-long-winter': 2,
+  'command-succession': 2,
+  'arms-control-offer': 2,
+  'power-surge': 2,
+  'the-quiet-hospitals': 2,
+}
+
 function event(
   id: EventId,
   title: string,
@@ -24,7 +40,7 @@ function event(
   trigger: EventTrigger,
   body: string,
   choices: EventChoice[],
-  weight = 1,
+  weight = EVENT_WEIGHTS[id] ?? 1,
 ): EventDefinition {
   return {
     id,
@@ -54,14 +70,14 @@ export const EVENTS: EventDefinition[] = [
         'investigate',
         'Investigate quietly',
         'Divert analysts and a sensor platform to identify the source.',
-        { bloc: { research: 2, political: -1 }, global: { escalation: 1 }, flags: ['signal-investigated'] },
+        { bloc: { research: 2, political: -1 }, global: { escalation: 1 } },
         'The analysts find a fault in a relay, but the diversion sharpens the command’s appetite for more intelligence.',
       ),
       choice(
         'share',
         'Share the data',
         'Send the raw track to the other blocs and ask for confirmation.',
-        { bloc: { political: 1 }, global: { peaceBattalion: 2, escalation: -1 } },
+        { bloc: { political: 1 }, global: { peaceBattalion: 2, escalation: -1, doomsday: 1 } },
         'The track is confirmed as a test. The exchange builds a small reservoir of trust.',
       ),
       choice(
@@ -84,7 +100,7 @@ export const EVENTS: EventDefinition[] = [
         'deescalate',
         'Order it to withdraw',
         'Pull the patrol back and open a local channel.',
-        { bloc: { stability: 1 }, global: { escalation: -2, warExhaustion: 1 } },
+        { bloc: { stability: 1 }, global: { escalation: -2, warExhaustion: 1, doomsday: 1 } },
         'The patrol withdraws. The other side matches the gesture, and the boundary is quiet again.',
       ),
       choice(
@@ -114,15 +130,15 @@ export const EVENTS: EventDefinition[] = [
         'reserves',
         'Open the reserves',
         'Release stored grain and keep the markets calm.',
-        { bloc: { stability: 1 }, global: { indicators: { food: 2 } } },
-        'The reserves take the edge off the shortage. The granaries are thinner now.',
+        { bloc: { stability: 1, political: -1 }, global: { indicators: { food: 2 } } },
+        'The reserves take the edge off the shortage. The granaries are thinner, and the government pays for the release.',
       ),
       choice(
         'ration',
         'Ration and prioritize',
         'Introduce rationing and protect the cities first.',
         { bloc: { stability: -1 }, global: { indicators: { food: -1 } } },
-        'The ration cards are unpopular, but the cities stay fed.',
+        'The ration cards are unpopular, and the food index still slips as the shortage deepens.',
       ),
       choice(
         'imports',
@@ -174,7 +190,7 @@ export const EVENTS: EventDefinition[] = [
         'share',
         'Publish the results',
         'Release the findings and let the scientific community review them.',
-        { bloc: { research: 1 }, global: { peaceBattalion: 2, escalation: -1 } },
+        { bloc: { research: 1 }, global: { peaceBattalion: 2, escalation: -1, doomsday: 1 } },
         'The review is vigorous. The results are less exclusive, and a little less dangerous.',
       ),
       choice(
@@ -206,7 +222,7 @@ export const EVENTS: EventDefinition[] = [
         'Send a senior delegation and put concrete offers on the table.',
         {
           bloc: { political: -1, stability: 1 },
-          global: { peaceBattalion: 2, indicators: { trade: 1 } },
+          global: { peaceBattalion: 2, indicators: { trade: 1 }, doomsday: 1 },
           flags: ['neutral-conference'],
         },
         'The conference opens. The neutral states remember who showed up.',
@@ -222,7 +238,11 @@ export const EVENTS: EventDefinition[] = [
         'fund',
         'Fund the conference',
         'Provide logistics and a venue, but keep the talks informal.',
-        { bloc: { political: -2 }, global: { peaceBattalion: 2, indicators: { trade: 1 } } },
+        {
+          bloc: { political: -2 },
+          global: { peaceBattalion: 2, indicators: { trade: 1 }, doomsday: 1 },
+          flags: ['neutral-conference'],
+        },
         'The talks are modest, but the hotline network begins to take shape.',
       ),
     ],
@@ -268,7 +288,10 @@ export const EVENTS: EventDefinition[] = [
         'verify',
         'Verify before acting',
         'Use every sensor available and wait for confirmation.',
-        { bloc: { stability: 1 }, global: { escalation: -2, peaceBattalion: 1 } },
+        {
+          bloc: { stability: 1 },
+          global: { escalation: -2, peaceBattalion: 1, doomsday: 1 },
+        },
         'The track resolves into a sensor artifact. The command center exhales.',
       ),
       choice(
@@ -282,7 +305,10 @@ export const EVENTS: EventDefinition[] = [
         'standdown',
         'Stand down publicly',
         'Announce that the track is not a threat and invite the other side to say the same.',
-        { bloc: { political: -1 }, global: { escalation: -3, peaceBattalion: 2, warExhaustion: 1 } },
+        {
+          bloc: { political: -1 },
+          global: { escalation: -3, peaceBattalion: 2, warExhaustion: 1, doomsday: 1 },
+        },
         'The public stand-down lowers the temperature. Some commanders think it was too slow.',
       ),
     ],
@@ -306,7 +332,7 @@ export const EVENTS: EventDefinition[] = [
         'Fund hardier crops',
         'Divert research funds to short-season varieties.',
         { bloc: { research: -1 }, global: { indicators: { food: 2 } } },
-        'The new varieties are not ready for this winter, but they will matter next year.',
+        'The new varieties reach some fields in time. The harvest is better than feared, but the research bureau loses a season.',
       ),
       choice(
         'accept',
@@ -321,7 +347,7 @@ export const EVENTS: EventDefinition[] = [
     'command-succession',
     'Command Succession',
     'domestic',
-    { minTurn: 7, maxTurn: 30, maxStability: 75 },
+    { minTurn: 7, maxTurn: 30, maxStability: 55 },
     'A sudden leadership crisis has left the command structure without a clear successor.',
     [
       choice(
@@ -360,8 +386,12 @@ export const EVENTS: EventDefinition[] = [
         'Agree to the limits and open verification talks.',
         {
           bloc: { strategic: -2, stability: 1 },
-          global: { escalation: -3, warExhaustion: 2, peaceBattalion: 3 },
-          flags: ['arms-control-accepted'],
+          global: {
+            escalation: -3,
+            warExhaustion: 2,
+            peaceBattalion: 3,
+            doomsday: 2,
+          },
         },
         'The limits are signed. The strategic balance is less favorable on paper and more stable in practice.',
       ),
@@ -376,7 +406,10 @@ export const EVENTS: EventDefinition[] = [
         'counter',
         'Make a counteroffer',
         'Propose lower limits and a wider verification regime.',
-        { bloc: { political: -1 }, global: { escalation: -1, peaceBattalion: 2 } },
+        {
+          bloc: { political: -1 },
+          global: { escalation: -1, peaceBattalion: 2, doomsday: 1 },
+        },
         'The counteroffer keeps the talks alive. The details will take time.',
       ),
     ],
@@ -409,7 +442,7 @@ export const EVENTS: EventDefinition[] = [
         'warn',
         'Issue a public warning',
         'Name the behavior without naming a culprit, and offer a hotline.',
-        { global: { peaceBattalion: 2, indicators: { trade: 1 } } },
+        { bloc: { political: -1 }, global: { peaceBattalion: 2, indicators: { trade: 1 } } },
         'The warning is heard. The ships remain, but the lane stays open.',
       ),
     ],
@@ -455,7 +488,7 @@ export const EVENTS: EventDefinition[] = [
         'stockpiles',
         'Open the stockpiles',
         'Release the strategic medical reserve and keep the clinics open.',
-        { bloc: { stability: 1 }, global: { indicators: { medical: 2 } } },
+        { bloc: { stability: 1, political: -1 }, global: { indicators: { medical: 2 } } },
         'The clinics stay open. The reserve is now a memory.',
       ),
       choice(
@@ -522,15 +555,15 @@ export const EVENTS: EventDefinition[] = [
         'share',
         'Share it',
         'Publish the result and let other laboratories test it.',
-        { bloc: { research: 1 }, global: { peaceBattalion: 2 } },
+        { bloc: { research: 1 }, global: { peaceBattalion: 2, doomsday: 1 } },
         'The result is replicated. The arms race is a little less of a race.',
       ),
       choice(
         'shelve',
         'Shelve it',
         'Lock the result away until the safety case is stronger.',
-        { bloc: { research: -1, stability: 1 } },
-        'The team is disappointed. The risk is deferred.',
+        { bloc: { research: -1, stability: 1 }, global: { escalation: -1 } },
+        'The team is disappointed. The result is locked away, and the immediate risk recedes.',
       ),
     ],
   ),
@@ -538,7 +571,12 @@ export const EVENTS: EventDefinition[] = [
     'neutral-bases',
     'Neutral Bases',
     'diplomatic',
-    { minTurn: 11, maxTurn: 30, requiresFlag: 'neutral-conference' },
+    {
+      minTurn: 11,
+      maxTurn: 30,
+      requiresFlag: 'neutral-conference',
+      requiresAnyNeutral: ['mediterranean', 'arabia'],
+    },
     'Several neutral states are willing to discuss basing and transit rights. They want guarantees.',
     [
       choice(
@@ -570,8 +608,8 @@ export const EVENTS: EventDefinition[] = [
           bloc: { political: -2 },
           global: { peaceBattalion: 2, indicators: { trade: 1 } },
           regions: [
-            { regionId: 'mediterranean', stability: 2 },
-            { regionId: 'sahel', stability: 2 },
+            { regionId: 'mediterranean', stability: 2, alignment: 1 },
+            { regionId: 'sahel', stability: 2, alignment: 1 },
           ],
         },
         'The aid is welcome. The neutral states are friendlier, and no bases are built.',
@@ -599,7 +637,9 @@ export const EVENTS: EventDefinition[] = [
         {
           bloc: { industry: -1, political: -1 },
           global: { indicators: { food: 2 } },
-          regions: [{ regionId: 'sahel', stability: 3, infrastructure: 2, food: 2 }],
+          regions: [
+            { regionId: 'sahel', stability: 3, infrastructure: 2, food: 2, alignment: 2 },
+          ],
         },
         'The investment is slow, but the Sahel begins to recover. The region’s politics shift toward the bloc that helped.',
       ),
@@ -609,8 +649,8 @@ export const EVENTS: EventDefinition[] = [
         'Ask every bloc to contribute to a shared food program.',
         {
           bloc: { political: -1 },
-          global: { peaceBattalion: 3, indicators: { food: 2 } },
-          regions: [{ regionId: 'sahel', stability: 2, food: 2 }],
+          global: { peaceBattalion: 3, indicators: { food: 2 }, doomsday: 1 },
+          regions: [{ regionId: 'sahel', stability: 2, food: 2, alignment: 1 }],
         },
         'The appeal is oversubscribed. The Peace Battalion gains a rare concrete success.',
       ),

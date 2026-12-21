@@ -73,9 +73,9 @@ export const CONCEPT_ENTRIES: CodexEntry[] = [
     title: 'The Quiet Catalog',
     category: 'concept',
     section: 'Biological and Chemical Lore',
-    classification: 'Historical',
+    classification: 'Original AFOW',
     summary:
-      'A historical note on why AFOW files biological and chemical fear as public health, memory, and taboo rather than as a weapon list.',
+      'An in-universe archival note on why AFOW files biological and chemical fear as public health, memory, and taboo rather than as a weapon list.',
     body: `The Quiet Catalog is the archive’s name for a body of fear that predates the Ash War by generations. Long before the blocs built orbital sensors and hardened command networks, societies learned that biological and chemical dangers are different from other threats: they are invisible, they travel through ordinary contact, and they turn neighbors into suspects. The archive keeps this history because a strategy game that treats such dangers as ordinary ordnance would misunderstand both the fear and the institutions that grew around it.
 
 In AFOW, biological and chemical lore is filed under public health, verification, and civil defense. The game deliberately does not model real agents, precursors, delivery systems, or production methods. What it models is the social consequence of uncertainty: clinics that cannot keep up, rumors that move faster than diagnosis, and governments that must decide whether to close a border, publish a warning, or admit that they do not know. The Quiet Catalog is therefore a catalog of responses, not of weapons.
@@ -86,15 +86,40 @@ The game’s three blocs approach the problem differently. Atlantic Command emph
 
 The Quiet Catalog includes a warning about secrecy. A government that hides a biological or chemical incident may buy time, but it also teaches its own citizens to distrust official warnings. A government that overstates a threat may mobilize resources, but it also exhausts the public’s patience for the next alarm. The archive treats this as the central dilemma of the section: biological and chemical lore is not primarily about what a weapon can do, but about whether a society can remain truthful and caring under pressure.
 
-In the game’s collapse model, the relevant indicators are medical capacity, food, clean water, and government trust. They are not decorative numbers. A medical system that is already overloaded cannot absorb a new shock; a food system that depends on a single corridor is vulnerable to rumors as well as to blockades; a government that has lost public trust cannot ask people to change their behavior quickly. The Quiet Catalog is the archive’s way of saying that these are the systems that make a civilization worth defending.
+In the game’s collapse model, the relevant indicators are medical capacity, food, electricity, and government trust. They are not decorative numbers. A medical system that is already overloaded cannot absorb a new shock; a food system that depends on a single corridor is vulnerable to rumors as well as to blockades; a government that has lost public trust cannot ask people to change their behavior quickly. The Quiet Catalog is the archive’s way of saying that these are the systems that make a civilization worth defending.
 
 The entry closes with a note on language. The archive avoids the vocabulary of exotic weapons and miracle cures. It prefers the language of clinics, laboratories, water systems, and public trust, because that is where the real choices are made. The player will encounter biological and chemical fear in events about hospitals, food, research leaks, and public health. In each case, the question is not how to build a better weapon but how to keep a society from turning its fear against itself.`,
-    tags: ['bio', 'chem', 'public health', 'civil defense', 'historical note'],
+    tags: ['bio', 'chem', 'public health', 'civil defense', 'original AFOW'],
     related: [
       'tech:civ-health',
       'tech:civ-medical',
       'event:the-quiet-hospitals',
       'event:harvest-shock',
+      'concept:age-of-ashes',
+    ],
+  },
+  {
+    id: 'concept:crisis-hotline',
+    title: 'The Hotline',
+    category: 'concept',
+    section: 'The Seven Months',
+    classification: 'Historical',
+    summary:
+      'A historical note on direct crisis communication and why a reliable channel can matter more than a perfect one.',
+    body: `The Hotline is the archive’s shorthand for the direct communication channel established between Washington and Moscow after the Cuban Missile Crisis. The 1963 agreement was modest in scope: a teletype link, then later more capable channels, intended to reduce the risk that a crisis would be driven by delay, rumor, or misread signals. It did not end the Cold War or make either side trustworthy. It made one specific failure less likely.
+
+The historical lesson is narrower than the myth. A hotline is not a friendship. It is a procedure: a known channel, a known counterpart, and a shared expectation that the channel will be answered. Its value depends on the institutions behind it. A government that cannot decide what to say, or that treats every message as a propaganda opportunity, will not get much from a wire. A government that can keep a channel open while its public rhetoric hardens has a way to test intentions before committing to a response.
+
+The archive compares the hotline with the other crisis procedures in AFOW. The Neutral Delegation event is about building a channel before it is needed; the Mutual Alarm event is about using one when a warning system has produced an ambiguous track. Both events point to the same historical insight: warning time is only useful if there is a way to ask a question and receive an answer. A perfect sensor with no channel can still produce a war by accident.
+
+The Hotline also has limits. It can carry a message but not trust. It can clarify an intention but not guarantee that the other side will keep its word. It can be used to coordinate a de-escalation, and it can also be used to make a threat more credible. The archive treats it as an instrument, not a virtue. Its existence changes the cost of a miscommunication, but it does not remove the political reasons why leaders might still choose to escalate.
+
+This is why the archive classifies the entry as historical rather than as a piece of AFOW technology. The wire is old; the problem is not. The game’s future systems add orbital sensors, autonomous patrols, and faster decision loops, but the basic question remains: when a signal is ambiguous, is there a human institution on the other end that can answer? The Hotline is the archive’s reminder that the answer is not automatic.`,
+    tags: ['history', 'diplomacy', 'crisis communication', 'hotline', 'historical note'],
+    related: [
+      'event:neutral-delegation',
+      'event:mutual-alarm',
+      'event:arms-control-offer',
       'concept:age-of-ashes',
     ],
   },
@@ -112,11 +137,11 @@ The archive uses six indicators to describe the condition of civilization. Elect
 
 These indicators are deliberately ordinary. They are not a scoreboard for heroism. They are the things that a strategy game about nuclear war should force the player to notice: a military victory that leaves hospitals dark and fields unplanted is not a victory in any human sense. The game therefore separates military position from civilization survival. A bloc can dominate the map and still inherit an age of ashes. A bloc can lose the conventional war and still preserve the institutions that make recovery possible.
 
-The Doomsday Clock is the archive’s other measure. It is a countdown, but it is also a warning about time. Every strategic strike moves the clock closer to midnight; every diplomatic success and every act of restraint can buy minutes back. The clock is not a prophecy. It is a way of showing that escalation is a choice, and that choices have deadlines. When the clock reaches midnight, the game ends in a collapse even if some indicators remain high, because the political and ecological consequences of a strategic exchange overwhelm the ordinary measures of survival.
+The Doomsday Clock is the archive’s other measure. It is a countdown, but it is also a warning about time. Every strategic strike moves the clock closer to midnight; some diplomatic successes and acts of restraint can buy minutes back. The clock is not a prophecy. It is a way of showing that escalation is a choice, and that choices have deadlines. When the clock reaches midnight, the game ends in a collapse even if some indicators remain high, because the political and ecological consequences of a strategic exchange overwhelm the ordinary measures of survival.
 
-The end report distinguishes several kinds of ending. Midnight is the failure of the clock. Victory in the Ashes is a military victory won at a civilizational cost so high that the winner inherits ruin. The Cost of Victory is a military victory with serious but survivable damage. A Peace Worth Keeping is a settlement that preserves enough of society to be worth defending. Fragile Continuation is the ambiguous result: no decisive winner, no stable peace, and indicators that could still tip either way. These are not moral judgments about the player. They are different descriptions of what the archive has found.
+The end report distinguishes several kinds of ending. Midnight is the failure of the clock. Victory in the Ashes is a military victory won at a civilizational cost so high that the winner inherits ruin. The Cost of Victory is a military victory with serious but survivable damage. A Peace Worth Keeping is a settlement that preserves enough of society to be worth defending. Fragile Continuation is the ambiguous result: no decisive winner, no stable peace, and indicators that could still tip either way. Strategic Defeat is the loss of the map to a rival, whether or not the loser’s remaining stockpiles look impressive. These are not moral judgments about the player. They are different descriptions of what the archive has found.
 
-The Age of Ashes is also a playable epilogue in the player’s imagination. It is the time when the war is remembered, debated, and sometimes denied. The archive is written by people who survived, and its tone reflects that: it is careful, tired, and unwilling to glorify the weapons it describes. The player may notice that the archive often prefers the language of repair to the language of victory. That is intentional. The game’s title says that victory is not survival. The Age of Ashes is where that sentence becomes a report.
+The Age of Ashes is also a playable epilogue in the player’s imagination. It is the time when the war is remembered, debated, and sometimes denied. The archive is written by people who survived, and its tone reflects that: it is careful, tired, and unwilling to glorify the weapons it describes. The player may notice that the archive often prefers the language of repair to the language of victory. That is intentional. The game’s tagline says that victory is not survival. The Age of Ashes is where that sentence becomes a report.
 
 In the broader AFOW setting, the Age of Ashes is not a single event but a range of futures. A resilient outcome is one in which the grids, clinics, and trade routes survive well enough to support a difficult recovery. A fractured outcome is one in which institutions are damaged but still recognizable, and reconstruction becomes a generation-long political struggle. A collapsed outcome is one in which the systems that sustain an advanced civilization have broken, and the archive can only record what remains. The game’s epilogues are written to make those differences visible without pretending that any of them is a happy ending.
 

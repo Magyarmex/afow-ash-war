@@ -87,7 +87,6 @@ export function createGame(options: CreateGameOptions = {}): GameState {
       currentResearch: null,
       researchProgress: 0,
       researched: [],
-      relations: { atlantic: 0, union: 0, shanghai: 0, neutral: 0 },
       allocation: { ...DEFAULT_ALLOCATION },
     }
   }
@@ -133,6 +132,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
 
   if (sandbox) {
     const player = state.blocs[playerBloc]
+    const normalized: SandboxOverrides = {}
     const fields = [
       'industry',
       'research',
@@ -149,12 +149,15 @@ export function createGame(options: CreateGameOptions = {}): GameState {
       if (value === undefined) continue
       const limit = field === 'stability' ? 100 : 999
       player[field] = Math.round(clamp(value, 0, limit))
+      normalized[field] = player[field]
       reported.push(`${field}=${player[field]}`)
     }
     if (sandbox.doomsday !== undefined) {
-      state.clock.doomsday = Math.round(clamp(sandbox.doomsday, 0, 60))
+      state.clock.doomsday = Math.round(clamp(sandbox.doomsday, 1, MAX_DOOMSDAY))
+      normalized.doomsday = state.clock.doomsday
       reported.push(`doomsday=${state.clock.doomsday}`)
     }
+    state.sandbox = normalized
     state.flags.sandbox = true
     state.log.push({
       turn: 1,
@@ -191,13 +194,10 @@ export function militaryPower(state: GameState, blocId: BlocId): number {
   const ownedRegions = Object.values(state.regions).filter((region) => region.owner === blocId)
   const garrisons = ownedRegions.reduce((sum, region) => sum + region.garrison, 0)
   const fortifications = ownedRegions.reduce((sum, region) => sum + region.fortification, 0)
-  return Math.round(
-    bloc.conventional +
-      bloc.strategic +
-      bloc.defense +
-      bloc.orbital +
-      ownedRegions.length * 4 +
-      garrisons * 2 +
-      fortifications,
-  )
+  const territorialPower = ownedRegions.length * 4 + garrisons * 2 + fortifications
+  const fieldPower = bloc.conventional + bloc.strategic + bloc.defense + bloc.orbital
+  // Pools matter, but a command with no territory cannot turn stockpiles into
+  // a victory. Capping field power by the territory that sustains it also
+  // prevents a defensive stockpile from reading as strategic victory.
+  return Math.round(territorialPower + Math.min(fieldPower, territorialPower * 2))
 }

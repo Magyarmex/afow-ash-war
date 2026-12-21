@@ -5,7 +5,7 @@ import {
   dominantBloc,
   finalizeGame,
 } from '../src/engine/ending'
-import { createGame } from '../src/engine/state'
+import { createGame, militaryPower } from '../src/engine/state'
 import type { GameState } from '../src/engine/types'
 
 function setPlayerDominance(state: GameState, dominant: boolean): void {
@@ -91,5 +91,23 @@ describe('endings', () => {
 
     expect(dominantBloc(game)).toBe('union')
     expect(computeEnding(game).id).toBe('strategic-defeat')
+  })
+
+  it('does not award a victory ending without a territorial base', () => {
+    const game = createGame({ seed: 'ENDING' })
+    setPlayerDominance(game, true)
+    setIndicators(game, 50)
+    for (const region of Object.values(game.regions)) region.owner = 'neutral'
+
+    expect(computeMilitaryVictory(game)).toBe(0)
+    expect(computeEnding(game).id).toBe('strategic-defeat')
+  })
+
+  it('caps field power by the territory that sustains it', () => {
+    const game = createGame({ seed: 'ENDING' })
+    const before = militaryPower(game, 'atlantic')
+    game.blocs.atlantic.strategic = 100000
+
+    expect(militaryPower(game, 'atlantic')).toBe(before)
   })
 })

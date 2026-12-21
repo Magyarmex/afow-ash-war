@@ -6,7 +6,10 @@ import { CIVILIZATION_EPILOGUES, civilizationOutcome } from './collapse'
 const PLAYABLE_BLOCS = BLOCS.filter((bloc) => bloc.playable).map((bloc) => bloc.id)
 
 /** A bloc that controls this many regions has won the conventional war outright. */
-export const DECISIVE_REGION_COUNT = 34
+export const DECISIVE_REGION_COUNT = 30
+
+/** A command without a territorial base cannot claim a victory ending. */
+export const MIN_VICTORY_REGIONS = 8
 
 export function dominantBloc(state: GameState): PlayableBlocId | null {
   for (const blocId of PLAYABLE_BLOCS) {
@@ -31,6 +34,9 @@ export function computeEnding(state: GameState): Ending {
   let title: string
   let summary: string
   const dominant = dominantBloc(state)
+  const playerRegions = Object.values(state.regions).filter(
+    (region) => region.owner === state.playerBloc,
+  ).length
 
   if (state.clock.doomsday <= 0) {
     id = 'midnight'
@@ -40,11 +46,15 @@ export function computeEnding(state: GameState): Ending {
     id = 'strategic-defeat'
     title = 'Strategic Defeat'
     summary = 'A rival bloc controls the map. Your command remains, but the conventional war is lost.'
-  } else if (militaryVictory >= 55 && civilizationSurvival < 40) {
+  } else if (playerRegions === 0) {
+    id = 'strategic-defeat'
+    title = 'Strategic Defeat'
+    summary = 'Your command has lost its territorial base. Stockpiles and surviving forces cannot turn a map without ground into a victory.'
+  } else if (militaryVictory >= 55 && playerRegions >= MIN_VICTORY_REGIONS && civilizationSurvival < 40) {
     id = 'victory-in-the-ashes'
     title = 'Victory in the Ashes'
     summary = 'Your bloc stands alone over a broken world. The victory is real; so is the ruin.'
-  } else if (militaryVictory >= 55) {
+  } else if (militaryVictory >= 55 && playerRegions >= MIN_VICTORY_REGIONS) {
     id = 'cost-of-victory'
     title = 'The Cost of Victory'
     summary = 'Your bloc prevailed, but the victory was bought with a measurable loss of civilization.'

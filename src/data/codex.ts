@@ -76,10 +76,10 @@ const BLOC_SECTION_CONTEXT =
   'The Nations and Alliances section describes the three playable commands and the neutral states that bargain between them. Each entry combines a political portrait with a note on how the bloc’s institutions shape its behavior in the war room. The archive insists that alliances are not machines: they depend on credibility, memory, and the willingness of members to accept costs for a common purpose.'
 
 const EFFECT_LABELS: Record<string, string> = {
-  conventional: 'conventional',
-  strategic: 'strategic',
-  defense: 'defence',
-  orbital: 'orbital',
+  conventional: 'conventional pool',
+  strategic: 'strategic pool',
+  defense: 'defense pool',
+  orbital: 'orbital pool',
   industryBonus: 'industry bonus',
   researchBonus: 'research bonus',
   stability: 'stability',
@@ -87,6 +87,15 @@ const EFFECT_LABELS: Record<string, string> = {
   doomsday: 'Doomsday minutes',
   warExhaustion: 'war exhaustion',
   peaceBattalion: 'Peace Battalion',
+}
+
+const INDICATOR_LABELS: Record<string, string> = {
+  electricity: 'electricity index',
+  food: 'food index',
+  medical: 'medical index',
+  trade: 'trade index',
+  government: 'governance index',
+  orbital: 'orbital index',
 }
 
 function describeTechEffect(effect: TechEffect): string {
@@ -99,7 +108,7 @@ function describeTechEffect(effect: TechEffect): string {
   }
   for (const [key, value] of Object.entries(effect.indicators ?? {})) {
     if (typeof value !== 'number' || value === 0) continue
-    parts.push(`${value > 0 ? '+' : ''}${value} ${key}`)
+    parts.push(`${value > 0 ? '+' : ''}${value} ${INDICATOR_LABELS[key] ?? key}`)
   }
   return parts.length > 0 ? parts.join(', ') : 'no direct numeric effect'
 }
@@ -143,10 +152,11 @@ The archive records ${event.choices.length} choices for this event: ${event.choi
     .map((choice) => choice.label)
     .join(', ')}. Its weight in the alternate-history draw is ${event.weight}. The event belongs to the ${event.category} category and is one of the decision points that make the seven-month war different in every campaign.`,
   tags: [event.category, 'seven-months'],
-  related:
-    event.category === 'environmental' || event.id === 'the-quiet-hospitals'
-      ? ['concept:bio-chem-lore', 'concept:age-of-ashes']
-      : ['concept:age-of-ashes'],
+  related: ['harvest-shock', 'the-long-winter', 'the-quiet-hospitals', 'research-leak'].includes(
+    event.id,
+  )
+    ? ['concept:bio-chem-lore', 'concept:age-of-ashes']
+    : ['concept:age-of-ashes'],
 }))
 
 const blocEntries: CodexEntry[] = BLOCS.map((bloc) => ({

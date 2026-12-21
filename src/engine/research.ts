@@ -18,6 +18,11 @@ const BRANCH_PRIORITY: Record<BlocId, TechBranch[]> = {
   neutral: ['defense', 'conventional', 'orbital', 'strategic'],
 }
 
+/** The research reserve needed to open a project. */
+export function researchStartupCost(tech: TechDefinition): number {
+  return Math.max(1, Math.ceil(tech.cost * 0.25))
+}
+
 export function availableTechs(state: GameState, blocId: BlocId): TechDefinition[] {
   const bloc = state.blocs[blocId]
   const researched = new Set(bloc.researched)
@@ -35,15 +40,25 @@ export function canResearch(
   techId: TechId,
   blocId: BlocId = state.playerBloc,
 ): boolean {
+  if (state.mode === 'observer' || state.phase !== 'orders') return false
   const bloc = state.blocs[blocId]
   if (bloc.currentResearch !== null) return false
   const tech = TECH_BY_ID[techId]
   if (!tech) return false
   if (bloc.researched.includes(tech.id)) return false
-  return tech.prerequisites.every((prerequisite) => bloc.researched.includes(prerequisite))
+  if (!tech.prerequisites.every((prerequisite) => bloc.researched.includes(prerequisite))) {
+    return false
+  }
+  return bloc.research >= researchStartupCost(tech)
 }
 
 export function startResearch(state: GameState, techId: TechId): GameState {
+  if (state.mode === 'observer') {
+    throw new Error('Observer mode leaves research decisions to the AI')
+  }
+  if (state.phase !== 'orders') {
+    throw new Error('Research can only start during the orders phase')
+  }
   const bloc = state.blocs[state.playerBloc]
   const tech = TECH_BY_ID[techId]
 
@@ -55,10 +70,17 @@ export function startResearch(state: GameState, techId: TechId): GameState {
   if (!tech.prerequisites.every((prerequisite) => bloc.researched.includes(prerequisite))) {
     throw new Error(`Missing prerequisites for ${tech.name}`)
   }
+  const startupCost = researchStartupCost(tech)
+  if (bloc.research < startupCost) {
+    throw new Error(
+      `Not enough research reserve for ${tech.name} (${startupCost} required).`,
+    )
+  }
 
   const next = cloneState(state)
   next.blocs[next.playerBloc].currentResearch = techId
   next.blocs[next.playerBloc].researchProgress = 0
+  next.blocs[next.playerBloc].research -= startupCost
   return next
 }
 
@@ -201,11 +223,12 @@ export function autoStartResearch(state: GameState, blocId: BlocId): GameState {
     if (a.tier !== b.tier) return a.tier - b.tier
     return a.id.localeCompare(b.id)
   })
-  const tech = sorted[0]
+  const tech = sorted.find((candidate) => bloc.research >= researchStartupCost(candidate))
   if (!tech) return state
 
   const next = cloneState(state)
   next.blocs[blocId].currentResearch = tech.id
   next.blocs[blocId].researchProgress = 0
+  next.blocs[blocId].research -= researchStartupCost(tech)
   return next
 }

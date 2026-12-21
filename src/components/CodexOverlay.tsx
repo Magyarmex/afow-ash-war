@@ -168,6 +168,7 @@ export function CodexOverlay({
                   className={
                     entry.id === selected?.id ? 'codex-item is-selected' : 'codex-item'
                   }
+                  data-cue="codex-page"
                   onClick={() => setSelectedId(entry.id)}
                   aria-current={entry.id === selected?.id ? 'true' : undefined}
                 >
@@ -180,13 +181,13 @@ export function CodexOverlay({
             )}
           </nav>
 
-          <article className="codex__entry" aria-live="polite">
+          <article className="codex__entry">
             {selected ? (
               <>
                 <div className="codex__entry-head">
                   <div>
                     <p className="section-kicker">{selected.section}</p>
-                    <h3>{selected.title}</h3>
+                    <h3 aria-live="polite">{selected.title}</h3>
                     <p className="codex__entry-meta">
                       {selected.classification} / {selected.category}
                     </p>
@@ -211,6 +212,7 @@ export function CodexOverlay({
                             key={relatedId}
                             type="button"
                             className="codex-related"
+                            data-cue="codex-page"
                             onClick={() => selectRelated(relatedId)}
                           >
                             {related.title}

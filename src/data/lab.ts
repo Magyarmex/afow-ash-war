@@ -3,8 +3,6 @@ import type { LabOption, LabProject, LabSlot, LabStats } from '../engine/types'
 export const LAB_DISCLAIMER =
   'The Ashworks Laboratory is a work of fiction. Its modules, statistics, and presets are invented for the game. It contains no real technical specifications, materials, delivery data, or actionable design information, and nothing here should be read as guidance about real systems.'
 
-export const LAB_STAT_MAX = 15
-
 export const LAB_STATS: { id: keyof LabStats; label: string; note: string }[] = [
   {
     id: 'reach',
@@ -288,6 +286,17 @@ export const LAB_SLOTS: LabSlot[] = [
 export const LAB_SLOT_BY_ID = Object.fromEntries(
   LAB_SLOTS.map((slot) => [slot.id, slot]),
 ) as Record<LabSlot['id'], LabSlot>
+
+/** Per-stat ceilings are derived from the best legal option in each slot. */
+export const LAB_STAT_MAXES = Object.fromEntries(
+  LAB_STATS.map((stat) => [
+    stat.id,
+    LAB_SLOTS.reduce(
+      (sum, slot) => sum + Math.max(...slot.options.map((option) => option.stats[stat.id])),
+      0,
+    ),
+  ]),
+) as Record<keyof LabStats, number>
 
 export const LAB_OPTION_BY_ID = Object.fromEntries(
   LAB_SLOTS.flatMap((slot) => slot.options.map((candidate) => [candidate.id, candidate])),

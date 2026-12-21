@@ -80,17 +80,17 @@ Every encyclopedia entry is classified as one of:
 |---|---|---|
 | **Historical** | Real-world historical system or event, used as background | A real 20th-century tank or treaty, described at a high level |
 | **Historically inspired** | A fictional system extrapolated from a real historical lineage | A fictional railgun family inspired by late-20th-century research |
-| **Original AFOW** | A 2076–2096 system native to the setting | The Sundial megaproject, the Aegis orbital defence network |
+| **Original AFOW** | A 2076–2096 system native to the setting | The Peace Battalion, The Long Winter, Resilient Grid Islands |
 
 Historical entries give the world depth. Original AFOW entries are the main content. Do not present an original AFOW system as a real system.
 
 ## Naming rules
 
-- Use original names for 2076–2096 systems: **Sundial**, **Aegis**, **Orion**, **Peace Battalion**, **Ashfall**, **Long Winter**, and other AFOW-native names.
+- Use original names for 2076–2096 systems: **Peace Battalion**, **The Long Winter**, **Resilient Grid Islands**, **Adaptive Logistics Grid**, and other AFOW-native names.
 - Use real historical names only in **Historical** entries, and only at a high level.
 - Do not use real current-day system names for the 2076 hardware.
 - Do not use real bloc flags or insignia. The three blocs have original emblems.
-- The "Sundial" megaproject is the setting's signature experimental system. Keep it fictional and abstract.
+- The archive's signature motifs are the six civilization indicators and the Doomsday Clock. Recurring system names such as the Peace Battalion and The Long Winter stay fictional and abstract.
 
 ## Gameplay mapping
 
@@ -100,11 +100,11 @@ Historical entries give the world depth. Original AFOW entries are the main cont
 | Research | 4 branches: conventional, strategic, orbital, defence/civil |
 | Conventional war | Autonomous systems, railguns, drones, hypersonics, advanced naval/aerospace |
 | Strategic war | Legacy fission/thermonuclear plus advanced nuclear, orbital strike, layered defence |
-| Diplomacy | Blocs, neutrals, political capital, ceasefire, deterrence |
+| Diplomacy | Blocs, neutrals, political capital, deterrence, Peace Battalion |
 | Collapse | Six indicators: electricity, food, medical, trade, government, orbital |
-| Endings | Victory vs civilization survival; Age of Ashes; Midnight |
+| Endings | Victory vs civilization survival; Strategic Defeat; Fragile Continuation; Midnight |
 
-The visual references sometimes label the six indicators Power, Food, Medical, Industry, Stability, and Orbital. Those are display aliases; the canonical state keys are the six in the table.
+The visual references sometimes label the six indicators Power, Food, Medical, Industry, Stability, and Orbital. The shipped interface uses Power for electricity, Governance for government, and Orbital for orbital; Industry and Stability are separate HUD values, not civilization indicators. The canonical state keys remain the six in the table.
 
 ## The archive layer
 

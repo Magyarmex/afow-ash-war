@@ -1,9 +1,11 @@
 import { lazy, Suspense, useState } from 'react'
 import type { GameState } from '../engine/types'
 import { blocName } from '../ui/format'
+import type { Preferences } from '../ui/preferences'
 import { BlocEmblems } from './BlocEmblems'
 import { CommandCenter } from './CommandCenter'
 import { FeatureStrip } from './FeatureStrip'
+import { SoundToggle } from './SoundToggle'
 import { WarGlobe } from './WarGlobe'
 
 const CodexOverlay = lazy(() =>
@@ -18,6 +20,9 @@ interface TitleScreenProps {
   onContinue: () => void
   savedGame: GameState | null
   onOpenHelp: () => void
+  onStartTutorial: () => void
+  preferences: Preferences
+  onPreferencesChange: (patch: Partial<Preferences>) => void
 }
 
 export function TitleScreen({
@@ -25,6 +30,9 @@ export function TitleScreen({
   onContinue,
   savedGame,
   onOpenHelp,
+  onStartTutorial,
+  preferences,
+  onPreferencesChange,
 }: TitleScreenProps) {
   const [codexOpen, setCodexOpen] = useState(false)
   const [labOpen, setLabOpen] = useState(false)
@@ -33,7 +41,10 @@ export function TitleScreen({
     <main className="title-screen">
       <header className="title-bar">
         <span className="title-bar__mark">AFOW / Strategic Command</span>
-        <span className="title-bar__meta">Alternate 1983 / 11:57</span>
+        <span className="title-bar__tools">
+          <span className="title-bar__meta">Alternate 1983 / 11:30</span>
+          <SoundToggle preferences={preferences} onPreferencesChange={onPreferencesChange} />
+        </span>
       </header>
 
       <section className="title-screen__body">
@@ -58,13 +69,11 @@ export function TitleScreen({
           </p>
 
           <div className="title-block__actions">
-            <button type="button" className="operation-button" onClick={onNewOperation}>
-              New Operation
-            </button>
             {savedGame ? (
               <button
                 type="button"
-                className="operation-button operation-button--secondary"
+                className="operation-button"
+                data-cue="confirm"
                 onClick={onContinue}
               >
                 Continue Operation
@@ -72,7 +81,16 @@ export function TitleScreen({
             ) : null}
             <button
               type="button"
+              className={`operation-button${savedGame ? ' operation-button--secondary' : ''}`}
+              data-cue="confirm"
+              onClick={onNewOperation}
+            >
+              New Operation
+            </button>
+            <button
+              type="button"
               className="operation-button operation-button--secondary"
+              data-cue="archive"
               onClick={() => setCodexOpen(true)}
             >
               Field Archive
@@ -80,6 +98,7 @@ export function TitleScreen({
             <button
               type="button"
               className="operation-button operation-button--secondary"
+              data-cue="archive"
               onClick={() => setLabOpen(true)}
             >
               Ashworks Lab
@@ -87,11 +106,20 @@ export function TitleScreen({
             <button
               type="button"
               className="operation-button operation-button--secondary"
+              data-cue="help"
               onClick={onOpenHelp}
             >
               Field Manual
             </button>
           </div>
+          <button
+            type="button"
+            className="title-screen__tutorial"
+            data-cue="tutorial-step"
+            onClick={onStartTutorial}
+          >
+            First time? Take the guided tutorial →
+          </button>
           <p className="title-screen__note" role="status" aria-live="polite">
             {savedGame
               ? `Saved operation: turn ${savedGame.turn} of ${savedGame.maxTurns}, ${blocName(savedGame.playerBloc)}. Stored in this browser.`
@@ -105,12 +133,24 @@ export function TitleScreen({
       <CommandCenter />
       <FeatureStrip />
       {codexOpen ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="loading-overlay" role="status">
+              Opening Field Archive…
+            </div>
+          }
+        >
           <CodexOverlay onClose={() => setCodexOpen(false)} />
         </Suspense>
       ) : null}
       {labOpen ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="loading-overlay" role="status">
+              Opening Ashworks Laboratory…
+            </div>
+          }
+        >
           <LaboratoryOverlay onClose={() => setLabOpen(false)} />
         </Suspense>
       ) : null}

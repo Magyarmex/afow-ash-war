@@ -58,4 +58,49 @@ describe('economy', () => {
     expect(game.blocs.atlantic.allocation.conventional).toBe(30)
     expect(() => setPlayerAllocation(game, { ...DEFAULT_ALLOCATION, research: 30 })).toThrow()
   })
+
+  it('does not turn a one-percent share into free production', () => {
+    const game = createGame({ seed: 'ECON' })
+    const squeezed = setPlayerAllocation(game, {
+      conventional: 1,
+      strategic: 1,
+      infrastructure: 1,
+      civilDefense: 1,
+      research: 96,
+    })
+    const report = calculateEconomy(squeezed, 'atlantic')
+
+    expect(report.conventionalGain).toBe(0)
+    expect(report.strategicGain).toBe(0)
+    expect(report.defenseGain).toBe(0)
+    expect(report.infrastructureGain).toBe(0)
+    expect(report.researchIncome).toBeGreaterThan(0)
+  })
+
+  it('produces nothing from an empty industrial base', () => {
+    const game = createGame({ seed: 'ECON' })
+    for (const region of Object.values(game.regions)) {
+      if (region.owner === 'atlantic') region.industry = 0
+    }
+    game.blocs.atlantic.industryBonus = 0
+    const report = calculateEconomy(game, 'atlantic')
+
+    expect(report.industryIncome).toBe(0)
+    expect(report.conventionalGain).toBe(0)
+    expect(report.strategicGain).toBe(0)
+    expect(report.defenseGain).toBe(0)
+    expect(report.infrastructureGain).toBe(0)
+  })
+
+  it('reduces output when owned regions lose stability', () => {
+    const game = createGame({ seed: 'ECON' })
+    const healthy = calculateEconomy(game, 'atlantic').industryIncome
+    for (const region of Object.values(game.regions)) {
+      if (region.owner === 'atlantic') region.stability = 0
+    }
+    const unstable = calculateEconomy(game, 'atlantic').industryIncome
+
+    expect(unstable).toBeLessThan(healthy)
+    expect(unstable).toBeGreaterThan(0)
+  })
 })

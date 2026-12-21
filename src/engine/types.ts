@@ -30,7 +30,6 @@ export type GameEndingId =
   | 'cost-of-victory'
   | 'victory-in-the-ashes'
   | 'midnight'
-  | 'age-of-ashes'
   | 'fragile-continuation'
   | 'strategic-defeat'
 
@@ -166,7 +165,6 @@ export interface BlocState {
   currentResearch: TechId | null
   researchProgress: number
   researched: TechId[]
-  relations: Record<BlocId, number>
   allocation: EconomyAllocation
 }
 
@@ -238,6 +236,8 @@ export interface EventTrigger {
   requiresTech?: TechId
   requiresFlag?: string
   requiresOwner?: { regionId: RegionId; owner: BlocId }
+  /** At least one of these regions must still be neutral. */
+  requiresAnyNeutral?: RegionId[]
 }
 
 export interface BlocDelta {
@@ -330,6 +330,8 @@ export interface OrderDefinition {
   cost: number
   /** Strategic warheads consumed by the order, when applicable. */
   warheads?: number
+  /** Industrial reserve consumed by the order, when applicable. */
+  industry?: number
   target: 'owned' | 'neutral' | 'rival'
 }
 

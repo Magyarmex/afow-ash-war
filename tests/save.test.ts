@@ -166,4 +166,35 @@ describe('save/load', () => {
     expect(hasSave(storage)).toBe(false)
     expect(loadFromStorage(storage)).toBeNull()
   })
+
+  it('rejects inconsistent phases, endings, allocations, owners, and research ids', () => {
+    const base = serializeSave(createGame({ seed: 'SAVE' }))
+    const rejects = (change: (state: any) => void) => {
+      const envelope = JSON.parse(base) as { state: any }
+      change(envelope.state)
+      expect(() => deserializeSave(JSON.stringify(envelope))).toThrow()
+    }
+
+    rejects((state) => {
+      state.phase = 'event'
+      state.events.pending = []
+    })
+    rejects((state) => {
+      state.phase = 'event'
+      state.events.pending = ['missing-event']
+    })
+    rejects((state) => {
+      state.phase = 'ended'
+      state.ending = null
+    })
+    rejects((state) => {
+      state.blocs.atlantic.allocation.research = 200
+    })
+    rejects((state) => {
+      state.regions.northreach.owner = 'bogus'
+    })
+    rejects((state) => {
+      state.blocs.atlantic.currentResearch = 'missing-tech'
+    })
+  })
 })

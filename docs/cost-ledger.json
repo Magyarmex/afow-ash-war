@@ -371,12 +371,28 @@
       "cost_mxn": 0.84,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M9-qa measurement to the final verified release-candidate measurement. CI run 50597938913 passed, including the 100-campaign batch. The live page references the same JS and CSS bundles as the local dist; a fresh browser session loaded the Field Manual and started a new campaign without console errors."
+    },
+    {
+      "id": "M10-redteam",
+      "milestone": "M10",
+      "date": "2026-12-20",
+      "description": "M10 red-team, sound, and tutorial: engine/content/UI audit fixes, AI one-order parity, allocation floor and research-start reserve, industrial-grant industry cost, regional pressure, Peace Battalion restraint, territory-capped military power, ending thresholds and zero-region defeat, save-shape validation, weighted events, 61-entry codex with The Hotline, 35 audio cues on by default, six-step guided tutorial, mobile fixed-modal transform fix, dialog/map/title/setup UX fixes, 116 Vitest tests, validation, headless run, 300-campaign batch, and desktop/mobile browser QA",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 527612,
+      "output_tokens": -163694,
+      "cached_input_tokens": 51976192,
+      "total_tokens": 52340110,
+      "cost_mxn": 8.66,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M9-verify recorded total (28.76 MXN) to the current session cumulative measurement (37.42 MXN). The net output-token delta is negative because the session log was compacted; the measured cost delta is authoritative. M10 remains in_progress at recording; commit, push, CI, and live verification are pending."
     }
   ],
-  "total_spent_mxn": 28.76,
-  "remaining_mxn": 271.24,
-  "milestone_envelope_spent_mxn": 28.76,
-  "milestone_envelope_remaining_mxn": 221.24,
+  "total_spent_mxn": 37.42,
+  "remaining_mxn": 262.58,
+  "milestone_envelope_spent_mxn": 37.42,
+  "milestone_envelope_remaining_mxn": 212.58,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

@@ -1,15 +1,15 @@
 {
   "project": "AFOW: The Ash War",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-20",
   "budget": {
     "currency": "MXN",
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 28.76,
-    "remaining_mxn": 271.24,
-    "milestone_remaining_mxn": 221.24,
+    "spent_mxn": 37.42,
+    "remaining_mxn": 262.58,
+    "milestone_remaining_mxn": 212.58,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "complete",
+  "current_milestone": "M10",
   "gates": [
     {
       "id": "G0",
@@ -60,7 +60,7 @@
       "name": "Content complete",
       "review": "agent self-check + owner spot check",
       "evidence": [
-        "50-60 codex entries are browsable and linked",
+        "61 codex entries are browsable and linked",
         "lab projects can be created and used in sandbox",
         "all modes start and end"
       ],
@@ -213,7 +213,7 @@
       "status": "done",
       "depends_on": ["M4"],
       "deliverables": [
-        "50-60 entries, 12k-18k words, 8 sections",
+        "61 entries, 12k-18k words, 8 sections",
         "search, filters, cross-links, dossier art, classification labels",
         "Historical / Historically inspired / Original AFOW taxonomy"
       ],
@@ -280,6 +280,34 @@
         "a full human campaign reaches an ending",
         "the live site loads the final build",
         "release notes and disclaimers are present"
+      ]
+    },
+    {
+      "id": "M10",
+      "title": "Red-team, sound, and tutorial",
+      "cost_cap_mxn": 25,
+      "spent_mxn": 8.66,
+      "status": "in_progress",
+      "depends_on": ["M9"],
+      "deliverables": [
+        "full engine, content, and interface red-team audit with fixes and regression tests",
+        "one-order-per-bloc AI parity across campaign, observer, and end-turn paths",
+        "economy and research costs that cannot be bypassed by tiny allocations or zero industrial base",
+        "regional pressure, Peace Battalion restraint, and territory-capped military power",
+        "clearer ending thresholds, zero-region defeat, and a strategic-defeat ending",
+        "stronger save validation for phases, events, endings, allocations, owners, and research IDs",
+        "weighted alternate-history events, consumed flags, and a 61-entry codex with The Hotline",
+        "35 synthesized audio cues covering orders, events, endings, navigation, research, lab, and tutorial",
+        "six-step guided tutorial with real-action completion and persisted completion",
+        "mobile modal transform fix, keyboard map roving, dialog focus fixes, title/setup/tutorial UX fixes",
+        "116 Vitest tests across 21 files; build, lint, validation, headless run, and 300-campaign batch",
+        "desktop and mobile browser QA with no console errors"
+      ],
+      "acceptance": [
+        "all reported high- and medium-priority red-team findings are fixed or explicitly documented as limits",
+        "every order, event, and ending has a mapped audio cue and the tutorial can be completed",
+        "tests, lint, build, validation, headless run, and AI batch pass",
+        "the live site loads the final build and matches the local production bundles"
       ]
     }
   ]

@@ -14,9 +14,22 @@ const OUTCOME_LABELS = {
   collapsed: 'Collapsed',
 } as const
 
+const INDICATOR_ROWS = [
+  ['electricity', 'Power'],
+  ['food', 'Food'],
+  ['medical', 'Medical'],
+  ['trade', 'Trade'],
+  ['government', 'Governance'],
+  ['orbital', 'Orbital'],
+] as const
+
 export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps) {
   const ending = game.ending
   if (!ending) return null
+  const regionsHeld = Object.values(game.regions).filter(
+    (region) => region.owner === game.playerBloc,
+  ).length
+  const technologies = game.blocs[game.playerBloc].researched.length
 
   return (
     <Modal title={ending.title} eyebrow="End of operation" className="modal--ending">
@@ -44,6 +57,17 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
         {ending.civilizationOutcome === 'collapsed' ? 'Age of Ashes epilogue' : 'Epilogue'}
       </p>
       <p className="ending-epilogue">{ending.epilogue}</p>
+      <div className="ending-indicators" aria-label="Final civilization indicators">
+        {INDICATOR_ROWS.map(([key, label]) => (
+          <div key={key} className="ending-indicator">
+            <span>{label}</span>
+            <strong>{game.indicators[key]}</strong>
+            <span className="ending-indicator__bar">
+              <span style={{ width: `${game.indicators[key]}%` }} />
+            </span>
+          </div>
+        ))}
+      </div>
       <dl className="ending-facts">
         <div>
           <dt>Final turn</dt>
@@ -65,12 +89,39 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
           <dt>War exhaustion</dt>
           <dd>{game.clock.warExhaustion}%</dd>
         </div>
+        <div>
+          <dt>Regions held</dt>
+          <dd>{regionsHeld} / {Object.keys(game.regions).length}</dd>
+        </div>
+        <div>
+          <dt>Technologies</dt>
+          <dd>{technologies} completed</dd>
+        </div>
+        <div>
+          <dt>Events resolved</dt>
+          <dd>{game.events.history.length}</dd>
+        </div>
+        <div>
+          <dt>Nuclear winter</dt>
+          <dd>{game.flags['nuclear-winter'] ? 'Yes' : 'No'}</dd>
+        </div>
       </dl>
       <div className="modal__actions">
-        <button type="button" className="stamp-button stamp-button--ghost" onClick={onNewOperation}>
+        <button
+          type="button"
+          className="stamp-button stamp-button--ghost"
+          data-cue="confirm"
+          onClick={onNewOperation}
+        >
           New operation
         </button>
-        <button type="button" className="stamp-button" onClick={onTitle} autoFocus>
+        <button
+          type="button"
+          className="stamp-button"
+          data-cue="back"
+          onClick={onTitle}
+          autoFocus
+        >
           Return to title
         </button>
       </div>

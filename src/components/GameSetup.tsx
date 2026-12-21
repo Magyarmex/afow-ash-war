@@ -9,7 +9,10 @@ import type {
   PlayableBlocId,
   SandboxOverrides,
 } from '../engine/types'
+import type { Preferences } from '../ui/preferences'
+import { blocName } from '../ui/format'
 import { BlocEmblem, type Bloc } from './BlocEmblems'
+import { SoundToggle } from './SoundToggle'
 
 interface GameSetupProps {
   onBack: () => void
@@ -23,6 +26,8 @@ interface GameSetupProps {
   }) => void
   savedGame: GameState | null
   onContinue: () => void
+  preferences: Preferences
+  onPreferencesChange: (patch: Partial<Preferences>) => void
 }
 
 const MODES: Array<{
@@ -40,14 +45,14 @@ const MODES: Array<{
   {
     id: 'historical',
     name: 'Historical Campaign',
-    description: 'The canonical seven-month Ash War. Scripted event order.',
-    hint: 'The archive’s event sequence is fixed. The seed is pinned to AFOW-1983.',
+    description: 'The canonical seven-month Ash War, with events drawn in archive order.',
+    hint: 'The first eligible event in archive order is used. The seed is pinned to AFOW-1983.',
   },
   {
     id: 'sandbox',
     name: 'Sandbox',
     description: 'Custom starting conditions and campaign length.',
-    hint: 'Start with your own pools, indicators, or clock reading. Overrides are logged.',
+    hint: 'Start with your own pools, stability, Doomsday clock, and campaign length. Overrides are logged.',
   },
   {
     id: 'observer',
@@ -79,9 +84,9 @@ const SANDBOX_FIELDS: Array<{ key: SandboxField; label: string; min: number; max
   { key: 'stability', label: 'Stability', min: 0, max: 100 },
   { key: 'conventional', label: 'Conventional pool', min: 0, max: 999 },
   { key: 'strategic', label: 'Strategic warheads', min: 0, max: 999 },
-  { key: 'defense', label: 'Defence', min: 0, max: 999 },
+  { key: 'defense', label: 'Defense', min: 0, max: 999 },
   { key: 'orbital', label: 'Orbital', min: 0, max: 999 },
-  { key: 'doomsday', label: 'Doomsday minutes', min: 0, max: 60 },
+  { key: 'doomsday', label: 'Doomsday minutes', min: 1, max: 60 },
   { key: 'maxTurns', label: 'Campaign turns', min: 1, max: 60 },
 ]
 
@@ -92,7 +97,14 @@ const BLOC_STATS: Array<{ key: keyof (typeof PLAYABLE_BLOCS)[number]; label: str
   { key: 'startingStability', label: 'Stability' },
 ]
 
-export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupProps) {
+export function GameSetup({
+  onBack,
+  onStart,
+  savedGame,
+  onContinue,
+  preferences,
+  onPreferencesChange,
+}: GameSetupProps) {
   const [selectedBloc, setSelectedBloc] = useState<PlayableBlocId>('atlantic')
   const [selectedMode, setSelectedMode] = useState<GameMode>('alternate')
   const [seed, setSeed] = useState('AFOW-1983')
@@ -106,6 +118,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
   })
   const [selectedLabProjectId, setSelectedLabProjectId] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [confirmReplace, setConfirmReplace] = useState(false)
   const selected = PLAYABLE_BLOCS.find((bloc) => bloc.id === selectedBloc) ?? PLAYABLE_BLOCS[0]
   const selectedModeDefinition = MODES.find((mode) => mode.id === selectedMode) ?? MODES[0]
   const labProjects = [...LAB_PRESETS, ...savedLabProjects]
@@ -153,6 +166,10 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
         }
       }
     }
+    if (savedGame && !confirmReplace) {
+      setConfirmReplace(true)
+      return
+    }
     onStart({
       seed: selectedMode === 'historical' ? 'AFOW-1983' : trimmed,
       playerBloc: selectedBloc,
@@ -172,9 +189,17 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
             New operation / {selectedModeDefinition.name}
           </span>
         </div>
-        <button type="button" className="stamp-button stamp-button--ghost" onClick={onBack}>
-          Back to title
-        </button>
+        <span className="setup-bar__tools">
+          <SoundToggle preferences={preferences} onPreferencesChange={onPreferencesChange} />
+          <button
+            type="button"
+            className="stamp-button stamp-button--ghost"
+            data-cue="back"
+            onClick={onBack}
+          >
+            Back to title
+          </button>
+        </span>
       </header>
 
       <div className="setup-grid">
@@ -191,14 +216,24 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
               <div>
                 <span className="section-kicker">Saved operation</span>
                 <p>
-                  Turn {savedGame.turn} of {savedGame.maxTurns} · {savedGame.playerBloc} ·{' '}
-                  {savedGame.seed}
+                  Turn {savedGame.turn} of {savedGame.maxTurns} ·{' '}
+                  {blocName(savedGame.playerBloc)} · {savedGame.seed}
                 </p>
               </div>
-              <button type="button" className="stamp-button" onClick={onContinue}>
+              <button
+                type="button"
+                className="stamp-button"
+                data-cue="confirm"
+                onClick={onContinue}
+              >
                 Resume operation
               </button>
             </div>
+          ) : null}
+          {savedGame ? (
+            <p className="setup-warning">
+              Starting a new operation will replace the saved operation in this browser.
+            </p>
           ) : null}
 
           <section className="setup-section">
@@ -220,6 +255,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
                     .join(' ')}
                   onClick={() => selectMode(mode.id)}
                   aria-pressed={mode.id === selectedMode}
+                  data-cue="select"
                 >
                   <span className="mode-card__name">{mode.name}</span>
                   <span className="mode-card__description">{mode.description}</span>
@@ -257,6 +293,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
                       .join(' ')}
                     onClick={() => setSelectedBloc(bloc.id as PlayableBlocId)}
                     aria-pressed={selectedBlocCard}
+                    data-cue="select"
                   >
                     <BlocEmblem bloc={id} />
                     <span className="setup-bloc__name">{bloc.name}</span>
@@ -327,7 +364,7 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
               {selectedLabProject && selectedLabOverrides ? (
                 <p className="setup-hint">
                   {selectedLabProject.name} sets conventional {selectedLabOverrides.conventional},
-                  strategic {selectedLabOverrides.strategic}, defence {selectedLabOverrides.defense},
+                  strategic {selectedLabOverrides.strategic}, defense {selectedLabOverrides.defense},
                   and stability {selectedLabOverrides.stability}. Entered fields below override the
                   loadout. Laboratory loadouts are fictional and abstract.
                 </p>
@@ -358,8 +395,9 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
                 ))}
               </div>
               <p className="setup-hint">
-                Empty fields keep the default. Entered values are clamped to the game limits and
-                reported in the field log.
+                Empty fields keep the default. Pool and clock values are clamped to the game
+                limits; campaign turns must be a whole number from 1 to 60. Overrides are reported
+                in the field log.
               </p>
             </section>
           ) : null}
@@ -371,8 +409,13 @@ export function GameSetup({ onBack, onStart, savedGame, onContinue }: GameSetupP
           ) : null}
 
           <div className="setup-actions">
-            <button type="button" className="operation-button" onClick={begin}>
-              Begin operation
+            <button
+              type="button"
+              className="operation-button"
+              data-cue="confirm"
+              onClick={begin}
+            >
+              {savedGame && confirmReplace ? 'Replace saved operation' : 'Begin operation'}
             </button>
             <p className="setup-actions__note">
               The operation begins on turn 1. You may return to the title at any time; progress

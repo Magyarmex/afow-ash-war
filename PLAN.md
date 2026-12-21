@@ -3,7 +3,7 @@
 **Slogan:** *Win the war. Save the world.*
 **Tagline:** *Victory is not survival.*
 
-**Status:** approved and funded. M0–M9 complete and verified live. The release candidate is deployed; external gate reviews remain owner/Astra actions.
+**Status:** approved and funded. M0–M10 implemented. M10 is in final verification; external gate reviews remain owner/Astra actions.
 **Owner:** the project owner (budget, scope, gates) and the DeepSeek agent workflow (design, code, content, art, testing, deployment).
 **Target:** a complete, original, single-player browser game hosted on GitHub Pages.
 **Budget:** **300 MXN total** (250 MXN milestones + 50 MXN reserve). Cost is the clock; no human timelines.
@@ -45,7 +45,7 @@ The design follows the document's central idea: **winning a war and preserving a
 
 ### Included
 
-- **Three playable blocs:** Atlantic (US/NATO), Union (USSR/Warsaw Pact), Shanghai Pact (China). Each has different starting strengths, tech modifiers, and doctrine.
+- **Three playable blocs:** Atlantic (US-led Western bloc), Union (Soviet-led bloc), Shanghai Pact (China-led bloc). Each has different starting strengths, tech modifiers, and doctrine.
 - **Neutral states:** a set of regions that can be courted, pressured, or left alone. They can align with a bloc, resist, or collapse.
 - **A world map of ~48 strategic regions**, rendered as a command-center map with adjacency, ownership, and status.
 - **30 weekly turns** covering the seven-month Ash War.
@@ -54,13 +54,13 @@ The design follows the document's central idea: **winning a war and preserving a
 - **Research:** four branches (conventional, nuclear/strategic, orbital, defense/civil) with ~36 technologies.
 - **Conventional warfare:** deployment, fortification, attacks, and defense with abstract unit pools and region garrisons.
 - **Strategic warfare:** warheads, delivery platforms, interception, orbital assets, retaliation, and the Doomsday Clock.
-- **Diplomacy:** political capital, neutral alignment, aid/pressure/propaganda, and ceasefire attempts.
+- **Diplomacy:** political capital, neutral alignment, diplomatic overtures, event-driven aid, and the Peace Battalion. Formal ceasefire offers were cut; peace is modeled through events and endings.
 - **Events:** ~18 scripted and conditional events with choices.
-- **Collapse simulation:** the six indicators from the document (electricity, food, medical capacity, trade, government stability, orbital infrastructure), nuclear winter, and an Age of Ashes epilogue.
-- **Modes:** Historical Campaign, Alternate History, Sandbox, Observer, and Age of Ashes epilogue.
-- **Encyclopedia:** 50–60 entries across eight sections, searchable and cross-linked, with procedural dossier art.
+- **Collapse simulation:** the six indicators from the document (electricity, food, medical capacity, trade, government stability, orbital infrastructure), nuclear winter, and a collapsed-civilization epilogue.
+- **Modes:** Historical Campaign, Alternate History, Sandbox, and Observer. Age of Ashes is an epilogue label, not a fifth mode.
+- **Encyclopedia:** 61 entries across eight sections, searchable and cross-linked, with procedural dossier art. The original 50–60 cap was raised by one to add a Historical entry.
 - **WMD laboratory:** a fictional project editor with modular visual parts, abstract stats, save/copy, and sandbox integration.
-- **Browser saves:** localStorage with export/import, versioned schema.
+- **Browser saves:** localStorage with versioned schema. Export/import functions exist in the engine; the release UI is built around browser saves.
 - **Desktop-first UI** with keyboard access, reduced-motion support, and a responsive codex.
 
 ### Not in 1.0
@@ -105,7 +105,7 @@ The player can undo orders before ending the turn. Resolution is deterministic g
 Four branches:
 
 - **Conventional:** autonomy, drones, railguns, hypersonic strike, advanced aerospace, naval, precision, and doctrine.
-- **Strategic:** legacy fission and thermonuclear systems, advanced nuclear systems, hypersonic delivery, orbital strike, and the Sundial endgame project.
+- **Strategic:** legacy fission and thermonuclear systems, advanced nuclear systems, hypersonic delivery, orbital strike, and command-and-control technologies.
 - **Orbital:** launch and logistics, reconnaissance, communications, ASAT, orbital platforms, and space-based defense.
 - **Defense/civil:** radar, interceptors, directed energy, shelters, medical response, grid repair, cyber, and food security.
 
@@ -133,14 +133,14 @@ Each technology has a cost, prerequisites, and a clear effect on the simulation.
 
 - Neutral regions have alignment values. The player can spend political capital on aid, pressure, or propaganda; the AI does the same.
 - At thresholds, a neutral region aligns with a bloc, becomes a satellite, or collapses.
-- Ceasefires become possible when the Doomsday Clock is high, war exhaustion is high, or the Peace Battalion has gained influence.
+- Formal ceasefire offers were cut from 1.0. Peace is modeled through events, the Peace Battalion, and the ending rules.
 - Events are data-driven. The historical campaign uses fixed events; alternate history and sandbox use conditional events. Events can grant technologies, shift alignment, damage indicators, or offer choices with tradeoffs.
 
 ### 4.8 Collapse and Age of Ashes
 
-- The six indicators start at 100 and degrade from strikes, war duration, and decisions.
+- The six indicators start below 100 (electricity 80, food 78, medical 75, trade 78, government 72, orbital 61) and degrade from strikes, war duration, regional pressure, and decisions.
 - At the end of the war, or when the Doomsday Clock reaches midnight, the game computes surviving population and capacity.
-- The Age of Ashes epilogue presents three reconstruction decisions (for example: restore the grid, feed the cities, hold the coalition). Each has a tradeoff and changes the final report.
+- The shipped epilogue is an outcome-specific paragraph, not the planned three-decision reconstruction sequence. The final report still separates war outcome from civilization survival.
 - The final report is the game's thesis: war outcome versus civilization outcome.
 
 ### 4.9 Endings
@@ -172,7 +172,7 @@ This produces endings such as:
 ### 4.11 Encyclopedia
 
 - Eight sections: Nations and Alliances; Conventional Warfare; Nuclear Programs; Orbital Warfare; Biological and Chemical Lore; Strategic and Civil Defense; The Seven Months; The Age of Ashes.
-- 50–60 entries, each with a title, section, classification (historical / historically inspired / original AFOW), origin, introduction date, status, summary, body, abstract stats, related entries, and procedural dossier art.
+- 61 entries, each with a title, section, classification (historical / historically inspired / original AFOW), origin, introduction date, status, summary, body, abstract stats, related entries, and procedural dossier art.
 - Entries describe the 2076–2096 systems; historical entries provide background, historically inspired entries bridge the two, and original AFOW entries are the main content.
 - Search, section filters, classification filters, and cross-links from technologies, events, regions, and the lab.
 - All entries are browsable. Campaign events mark entries as "filed" and surface them in context.
@@ -280,7 +280,7 @@ See `docs/ART_DIRECTION.md` for the full system.
 - **Map:** muted landmass, region nodes with ownership rims and status rings, adjacency lines, graticules, and a subtle scanline texture.
 - **Codex:** dossier cards with procedural emblems, classification stamps, and schematic diagrams.
 - **Lab:** a drafting table with modular SVG parts and a live preview.
-- **Audio:** minimal synthesized UI tones and a low ambient drone, off by default, with a toggle. No external music.
+- **Audio:** 35 short synthesized cues for navigation, orders, events, endings, research, laboratory actions, and tutorial progress. On by default with a toggle and volume control. No ambient drone or external music.
 - **Motion:** restrained; one orchestrated reveal per screen; respect `prefers-reduced-motion`.
 
 ## 8. Milestones — cost-based execution
@@ -318,7 +318,7 @@ The current measured spend and remaining budget are in `docs/cost-ledger.json`. 
 | Scope creep | 1.0 scope and non-goals are explicit; multiplayer and full Age of Ashes are out |
 | AI opponents feel dumb | AI is tested headlessly; difficulty levels; AI uses the same order system as the player |
 | Balance collapses | Batch simulations and tunable data files; no hard-coded numbers in components |
-| Content volume | Codex is batched; templates and validation; 50–60 entries is the 1.0 target |
+| Content volume | Codex is batched; templates and validation; 61 entries is the shipped target |
 | "Vibe-coded" quality drift | Engine/UI separation, tests, content validation, and a final human-style playtest |
 | Art becomes a bottleneck | Procedural SVG/CSS, no commissioned assets, original emblems |
 | Sensitivity and legal risk | Fictional framing, no real specs, abstract bio/chem, original art, in-game disclaimers |
@@ -332,17 +332,17 @@ The game is done when:
 - The live GitHub Pages URL loads and plays without a backend.
 - A player can choose a bloc, play the full 30-turn Ash War, and reach an ending.
 - Conventional war, strategic warfare, diplomacy, research, economy, events, collapse, and the Doomsday Clock all affect the outcome.
-- Historical Campaign, Alternate History, Sandbox, Observer, and Age of Ashes epilogue are selectable and functional.
-- The encyclopedia has 50+ searchable, cross-linked entries.
+- Historical Campaign, Alternate History, Sandbox, and Observer are selectable and functional. Age of Ashes is an epilogue label, not a mode.
+- The encyclopedia has 61 searchable, cross-linked entries.
 - The WMD lab can create, save, copy, and use a custom project in sandbox.
-- Saves persist across reloads and can be exported/imported.
+- Saves persist across reloads. Export/import functions exist in the engine; the release UI is built around browser saves.
 - The game is keyboard-accessible, respects reduced motion, and holds up at desktop resolutions.
 - The engine and content tests pass, and 100 headless AI-vs-AI runs complete without crashes.
 - The game carries clear fiction disclaimers and contains no real weapon specifications or bio/chem design information.
 
 ## 12. Next step
 
-M0–M9 are complete and verified live: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the Field Archive encyclopedia is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, the Field Manual, audio settings, reduced motion, and onboarding are in place, and the release candidate passed its balance, human-playthrough, save-compatibility, performance, and live-release checks. The measured spend through M9 verification is **28.76 MXN**; see `docs/cost-ledger.json`.
+M0–M10 are implemented: the repository is populated, the engine and content model are tested, the map/command interface is playable, conventional combat, diplomacy, and AI campaigns work, the strategic layer and collapse outcomes are implemented, all four modes run, the 61-entry Field Archive is available, the Ashworks Laboratory supports custom fictional projects and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, and the six-step tutorial are in place, and the M10 red-team pass fixed the audited engine, content, and interface issues. The measured spend through the M10 implementation measurement is **37.42 MXN**; see `docs/cost-ledger.json`.
 
 After M0, the agent workflow continues through M1–M9 in order, subject to the cost caps and gates in `ROADMAP.md`. The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

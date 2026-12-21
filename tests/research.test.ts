@@ -4,9 +4,11 @@ import {
   autoStartResearch,
   availableTechs,
   canResearch,
+  researchStartupCost,
   startResearch,
 } from '../src/engine/research'
 import { createGame } from '../src/engine/state'
+import { TECH_BY_ID } from '../src/data/techs'
 
 describe('research', () => {
   it('enforces prerequisites and one current project', () => {
@@ -22,6 +24,22 @@ describe('research', () => {
     expect(() => startResearch(started, 'conv-rail')).toThrow()
     expect(() => startResearch(game, 'conv-net')).toThrow()
     expect(() => startResearch(game, 'does-not-exist')).toThrow()
+  })
+
+  it('spends research reserve to open a project', () => {
+    const game = createGame({ seed: 'RESEARCH' })
+    const tech = TECH_BY_ID['conv-logistics']
+    expect(tech).toBeDefined()
+    if (!tech) return
+    const cost = researchStartupCost(tech)
+    const next = startResearch(game, tech.id)
+
+    expect(next.blocs.atlantic.research).toBe(game.blocs.atlantic.research - cost)
+
+    const broke = createGame({ seed: 'RESEARCH' })
+    broke.blocs.atlantic.research = cost - 1
+    expect(() => startResearch(broke, tech.id)).toThrow()
+    expect(canResearch(broke, tech.id)).toBe(false)
   })
 
   it('advances progress and completes a technology', () => {
@@ -60,8 +78,15 @@ describe('research', () => {
   it('unlocks tier 2 after its prerequisite', () => {
     const game = startResearch(createGame({ seed: 'RESEARCH' }), 'conv-logistics')
     const complete = advanceResearch(game, 'atlantic', 30).state
+    const ready = {
+      ...complete,
+      blocs: {
+        ...complete.blocs,
+        atlantic: { ...complete.blocs.atlantic, research: complete.blocs.atlantic.research + 20 },
+      },
+    }
 
-    expect(canResearch(complete, 'conv-net')).toBe(true)
+    expect(canResearch(ready, 'conv-net')).toBe(true)
     expect(availableTechs(complete, 'atlantic').map((tech) => tech.id)).toContain('conv-net')
   })
 

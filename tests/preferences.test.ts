@@ -21,31 +21,35 @@ class MemoryStorage implements PreferenceStorage {
 }
 
 describe('interface preferences', () => {
-  it('defaults synthesized audio to off', () => {
-    expect(defaultPreferences().sound).toBe(false)
+  it('defaults synthesized audio to on at a moderate volume', () => {
+    expect(defaultPreferences().sound).toBe(true)
+    expect(defaultPreferences().volume).toBe(0.65)
   })
 
   it('round-trips saved preferences', () => {
     const storage = new MemoryStorage()
-    savePreferences(storage, { reducedMotion: true, sound: true })
-    expect(loadPreferences(storage)).toEqual({ reducedMotion: true, sound: true })
+    savePreferences(storage, { reducedMotion: true, sound: true, volume: 0.4 })
+    expect(loadPreferences(storage)).toEqual({ reducedMotion: true, sound: true, volume: 0.4 })
     expect(storage.getItem(PREFERENCES_KEY)).not.toBeNull()
   })
 
   it('falls back safely on malformed storage', () => {
     const storage = new MemoryStorage()
     storage.setItem(PREFERENCES_KEY, '{not valid json')
-    expect(loadPreferences(storage, { reducedMotion: false, sound: false })).toEqual({
+    expect(
+      loadPreferences(storage, { reducedMotion: false, sound: false, volume: 0.65 }),
+    ).toEqual({
       reducedMotion: false,
       sound: false,
+      volume: 0.65,
     })
   })
 
   it('merges a preference update and persists it', () => {
     const storage = new MemoryStorage()
-    savePreferences(storage, { reducedMotion: false, sound: false })
+    savePreferences(storage, { reducedMotion: false, sound: false, volume: 0.65 })
     const next = updatePreferences(storage, { sound: true })
-    expect(next).toEqual({ reducedMotion: false, sound: true })
+    expect(next).toEqual({ reducedMotion: false, sound: true, volume: 0.65 })
     expect(loadPreferences(storage).sound).toBe(true)
   })
 })

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { playCue } from '../ui/audio'
 
 interface ModalProps {
   title: string
@@ -6,11 +7,20 @@ interface ModalProps {
   onClose?: () => void
   children: ReactNode
   className?: string
+  tutorialId?: string
 }
 
-export function Modal({ title, eyebrow, onClose, children, className }: ModalProps) {
+export function Modal({
+  title,
+  eyebrow,
+  onClose,
+  children,
+  className,
+  tutorialId,
+}: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
 
   useEffect(() => {
@@ -29,7 +39,12 @@ export function Modal({ title, eyebrow, onClose, children, className }: ModalPro
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      const backdrops = document.querySelectorAll('.modal-backdrop')
+      if (backdrops[backdrops.length - 1] !== backdropRef.current) return
       if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        if (onCloseRef.current) playCue('back')
         onCloseRef.current?.()
         return
       }
@@ -44,6 +59,11 @@ export function Modal({ title, eyebrow, onClose, children, className }: ModalPro
         dialog.focus()
         return
       }
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault()
+        focusable[0].focus()
+        return
+      }
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
       if (event.shiftKey && document.activeElement === first) {
@@ -54,24 +74,41 @@ export function Modal({ title, eyebrow, onClose, children, className }: ModalPro
         first.focus()
       }
     }
+    const handleFocusIn = (event: FocusEvent) => {
+      const backdrops = document.querySelectorAll('.modal-backdrop')
+      if (backdrops[backdrops.length - 1] !== backdropRef.current) return
+      const target = event.target
+      if (target instanceof Node && dialog.contains(target)) return
+      const firstFocusable = dialog.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      ;(firstFocusable ?? dialog).focus()
+    }
     window.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('focusin', handleFocusIn)
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('focusin', handleFocusIn)
       if (previousFocus && document.contains(previousFocus)) previousFocus.focus()
     }
   }, [])
 
   return (
     <div
+      ref={backdropRef}
       className="modal-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose?.()
+        if (event.target === event.currentTarget && onClose) {
+          playCue('back')
+          onClose()
+        }
       }}
     >
       <section
         ref={dialogRef}
         tabIndex={-1}
         className={className ? `modal ${className}` : 'modal'}
+        data-tutorial={tutorialId}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -84,7 +121,12 @@ export function Modal({ title, eyebrow, onClose, children, className }: ModalPro
             </h2>
           </div>
           {onClose ? (
-            <button type="button" className="modal__close" onClick={onClose}>
+            <button
+              type="button"
+              className="modal__close"
+              data-cue="back"
+              onClick={onClose}
+            >
               Close
             </button>
           ) : null}

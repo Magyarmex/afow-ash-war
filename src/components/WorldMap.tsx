@@ -7,6 +7,7 @@ import { REGIONS } from '../data/regions'
 import { COUNTRY_REGION, REGION_COORDS } from '../data/worldRegions'
 import type { GameState, RegionId } from '../engine/types'
 import { blocShortName, ownerClass } from '../ui/format'
+import { playCue } from '../ui/audio'
 
 const VIEW_WIDTH = 1000
 const VIEW_HEIGHT = 560
@@ -89,10 +90,38 @@ export function WorldMap({ state, selectedRegionId, onSelectRegion }: WorldMapPr
   }, [])
 
   const select = (regionId: RegionId) => onSelectRegion(regionId)
-  const onKeyDown = (event: KeyboardEvent<SVGPathElement>, regionId: RegionId) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
+  const onKeyDown = (
+    event: KeyboardEvent<SVGPathElement>,
+    regionId: RegionId,
+    index: number,
+  ) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      select(regionId)
+      playCue('select')
+      return
+    }
+    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      return
+    }
     event.preventDefault()
-    select(regionId)
+    let nextIndex = index
+    if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = REGIONS.length - 1
+    else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % REGIONS.length
+    } else {
+      nextIndex = (index - 1 + REGIONS.length) % REGIONS.length
+    }
+    const next = REGIONS[nextIndex]
+    if (!next) return
+    select(next.id)
+    playCue('select')
+    requestAnimationFrame(() => {
+      document
+        .querySelector<SVGPathElement>(`path.map-region[data-region-id="${next.id}"]`)
+        ?.focus()
+    })
   }
 
   return (
@@ -116,7 +145,7 @@ export function WorldMap({ state, selectedRegionId, onSelectRegion }: WorldMapPr
       <path className="war-map__unclaimed" d={map.unclaimed} />
 
       <g>
-        {REGIONS.map((region) => {
+        {REGIONS.map((region, index) => {
           const d = map.paths.get(region.id)
           if (!d) return null
           const owner = state.regions[region.id]?.owner ?? region.owner
@@ -135,11 +164,12 @@ export function WorldMap({ state, selectedRegionId, onSelectRegion }: WorldMapPr
                 .filter(Boolean)
                 .join(' ')}
               role="button"
-              tabIndex={0}
+              tabIndex={selected || (!selectedRegionId && index === 0) ? 0 : -1}
+              data-cue="select"
               aria-label={`${region.name}, ${blocShortName(owner)}${selected ? ', selected' : ''}`}
               aria-pressed={selected}
               onClick={() => select(region.id)}
-              onKeyDown={(event) => onKeyDown(event, region.id)}
+              onKeyDown={(event) => onKeyDown(event, region.id, index)}
             >
               <title>{`${region.name} — ${blocShortName(owner)}`}</title>
             </path>
@@ -158,6 +188,7 @@ export function WorldMap({ state, selectedRegionId, onSelectRegion }: WorldMapPr
               key={marker.id}
               data-region-id={marker.id}
               aria-hidden="true"
+              data-cue="select"
               className={[
                 'map-marker',
                 ownerClass(owner),

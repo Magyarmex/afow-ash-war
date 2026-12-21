@@ -152,6 +152,7 @@ export function RegionDossier({
                 key={adjacentId}
                 type="button"
                 className="adjacent-button"
+                data-cue="select"
                 onClick={() => onSelectRegion(adjacentId)}
               >
                 <span className={`adjacent-dot ${ownerClass(adjacent.owner)}`} aria-hidden="true" />
@@ -165,6 +166,7 @@ export function RegionDossier({
         <button
           type="button"
           className="dossier-archive-button"
+          data-cue="archive"
           onClick={() => onOpenCodex(`bloc:${owner}`)}
         >
           Open field archive: {blocName(owner)}

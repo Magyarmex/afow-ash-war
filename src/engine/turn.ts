@@ -5,7 +5,7 @@ import { advanceResearch, autoStartResearch } from './research'
 import { selectEvent } from './events'
 import { dominantBloc, finalizeGameInPlace } from './ending'
 import { cloneState } from './state'
-import { resolveAiOrders } from './orders'
+import { AI_ORDERS_PER_TURN, resolveAiOrders } from './orders'
 import { applyGlobalPressureInPlace } from './collapse'
 
 const PLAYABLE_IDS = BLOCS.filter((bloc) => bloc.playable).map(
@@ -18,14 +18,19 @@ const PLAYABLE_IDS = BLOCS.filter((bloc) => bloc.playable).map(
  *
  * A pending event must be resolved before the next turn can end.
  */
-export function endTurn(state: GameState): GameState {
+export function endTurn(
+  state: GameState,
+  options: { skipAiOrders?: boolean } = {},
+): GameState {
   if (state.phase === 'ended') return state
   if (state.phase === 'event') {
     throw new Error('Cannot end the turn while an event is pending')
   }
 
   let current = cloneState(state)
-  current = resolveAiOrders(current)
+  if (!options.skipAiOrders) {
+    current = resolveAiOrders(current, { maxOrders: AI_ORDERS_PER_TURN })
+  }
   if (current.phase === 'ended') return current
   if (dominantBloc(current)) return finalizeGameInPlace(current)
   const reports = applyEconomyInPlace(current)

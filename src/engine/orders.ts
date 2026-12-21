@@ -26,9 +26,15 @@ import {
   STRATEGIC_STRIKE_WARHEADS,
   resolveStrategicStrikeInPlace,
 } from './strategic'
-import { finalizeGameInPlace } from './ending'
+import { dominantBloc, finalizeGameInPlace } from './ending'
 
 export const MAX_ORDERS_PER_TURN = 2
+/**
+ * One AI order per bloc per turn keeps the original balance intact. The
+ * resolver still accepts a higher cap so future difficulty levels can raise
+ * the AI tempo without duplicating the order policy.
+ */
+export const AI_ORDERS_PER_TURN = 1
 export const MAX_FORTIFICATION = 6
 export const MAX_GARRISON = 8
 
@@ -47,6 +53,7 @@ export const ORDERS: OrderDefinition[] = [
     description: 'Fund local fabrication and repair capacity.',
     effect: '+2 regional industry (max 100)',
     cost: 4,
+    industry: 2,
     target: 'owned',
   },
   {
@@ -93,7 +100,7 @@ export const ORDERS: OrderDefinition[] = [
     id: 'strategic-strike',
     name: 'Strategic strike',
     description: 'Launch a strategic warhead against a rival region.',
-    effect: `Consume ${STRATEGIC_STRIKE_WARHEADS} warheads; interception uses defence and orbital layers; advances the Doomsday Clock`,
+    effect: `Consume ${STRATEGIC_STRIKE_WARHEADS} warheads; interception uses defense and orbital layers; advances the Doomsday Clock`,
     cost: STRATEGIC_STRIKE_POLITICAL_COST,
     warheads: STRATEGIC_STRIKE_WARHEADS,
     target: 'rival',
@@ -183,6 +190,12 @@ export function canIssueOrder(
   if (bloc.political < order.cost) {
     return { ok: false, reason: `Not enough political capital (${order.cost} required).` }
   }
+  if (order.industry !== undefined && bloc.industry < order.industry) {
+    return {
+      ok: false,
+      reason: `Not enough industrial reserve (${order.industry} required).`,
+    }
+  }
   if (order.warheads !== undefined && bloc.strategic < order.warheads) {
     return {
       ok: false,
@@ -262,6 +275,9 @@ export function applyOrder(
   const bloc = next.blocs[blocId]
   const region = next.regions[regionId]
   bloc.political -= order.cost
+  if (order.industry !== undefined) {
+    bloc.industry = Math.max(0, bloc.industry - order.industry)
+  }
   if (order.warheads !== undefined) {
     bloc.strategic = Math.max(0, bloc.strategic - order.warheads)
   }
@@ -309,6 +325,9 @@ export function applyOrder(
   })
 
   if (next.clock.doomsday <= 0) {
+    return finalizeGameInPlace(next)
+  }
+  if (dominantBloc(next)) {
     return finalizeGameInPlace(next)
   }
 
@@ -422,6 +441,8 @@ function sortOwned(
 export interface AiOrderOptions {
   /** Also choose one order for the player's bloc. Used by AI-vs-AI batches. */
   includePlayer?: boolean
+  /** Maximum orders each eligible bloc may issue in this resolution pass. */
+  maxOrders?: number
 }
 
 export function resolveAiOrders(
@@ -429,28 +450,44 @@ export function resolveAiOrders(
   options: AiOrderOptions = {},
 ): GameState {
   let next = cloneState(state)
+  const maxOrders = Math.max(1, options.maxOrders ?? 1)
 
   for (const bloc of PLAYABLE_BLOCS) {
     if (!options.includePlayer && bloc.id === next.playerBloc) continue
     const blocId = bloc.id as PlayableBlocId
-    const priorities = [...AI_PRIORITY[blocId]]
-    // Every third turn the AI turns from the front to the conference table.
-    if (next.turn % 3 === 0) priorities.unshift('diplomatic-overture')
-    // Strategic weapons are reserved for a mature or already-nuclear crisis.
-    if (
-      next.flags['nuclear-exchange'] ||
-      (next.turn >= 24 && next.clock.escalation >= 85)
-    ) {
-      priorities.unshift('strategic-strike')
-    }
+    let issued = 0
+    let diplomacyUsed = false
+    let strategicUsed = false
 
-    for (const orderType of priorities) {
-      const regionId = sortOwned(next, blocId, orderType)[0]
-      if (!regionId) continue
-      const check = canIssueOrder(next, orderType, regionId, blocId)
-      if (!check.ok) continue
-      next = applyOrder(next, blocId, orderType, regionId)
-      break
+    while (issued < maxOrders && next.phase === 'orders') {
+      const priorities = [...AI_PRIORITY[blocId]]
+      // Every third turn the AI turns from the front to the conference table.
+      // It gets one diplomatic initiative per turn, not one per order slot.
+      if (next.turn % 3 === 0 && !diplomacyUsed) priorities.unshift('diplomatic-overture')
+      // Strategic weapons are reserved for a mature or already-nuclear crisis.
+      if (
+        !strategicUsed &&
+        next.clock.peaceBattalion < 60 &&
+        (next.flags['nuclear-exchange'] ||
+          (next.turn >= 24 && next.clock.escalation >= 85))
+      ) {
+        priorities.unshift('strategic-strike')
+      }
+
+      let acted = false
+      for (const orderType of priorities) {
+        const regionId = sortOwned(next, blocId, orderType)[0]
+        if (!regionId) continue
+        const check = canIssueOrder(next, orderType, regionId, blocId)
+        if (!check.ok) continue
+        next = applyOrder(next, blocId, orderType, regionId)
+        issued += 1
+        if (orderType === 'diplomatic-overture') diplomacyUsed = true
+        if (orderType === 'strategic-strike') strategicUsed = true
+        acted = true
+        break
+      }
+      if (!acted) break
     }
   }
 

@@ -4,7 +4,7 @@ import {
   LAB_PRESETS,
   LAB_SLOTS,
   LAB_STATS,
-  LAB_STAT_MAX,
+  LAB_STAT_MAXES,
   cloneLabProject,
   computeLabStats,
   projectToSandbox,
@@ -17,6 +17,7 @@ import {
   saveLabProject,
 } from '../engine/lab'
 import type { LabProject, LabSlotId, LabStats } from '../engine/types'
+import { playCue } from '../ui/audio'
 import { Modal } from './Modal'
 
 interface LaboratoryOverlayProps {
@@ -112,6 +113,12 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
     preset: false,
   }))
   const [status, setStatus] = useState<string | null>(null)
+  const [dirty, setDirty] = useState(false)
+  const [pendingAction, setPendingAction] = useState<'close' | 'delete' | 'load' | null>(null)
+  const [pendingLoad, setPendingLoad] = useState<{
+    kind: 'preset' | 'saved'
+    project: LabProject
+  } | null>(null)
   const stats = computeLabStats(draft)
   const sandbox = projectToSandbox(draft)
 
@@ -120,27 +127,55 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
       ...current,
       slots: { ...current.slots, [slotId]: optionId },
     }))
+    setDirty(true)
+    setPendingAction(null)
     setStatus(null)
   }
 
-  const loadPreset = (preset: LabProject) => {
+  const applyPreset = (preset: LabProject) => {
     setDraft({
       ...cloneLabProject(preset),
       id: newProjectId(),
       preset: false,
     })
+    setDirty(true)
+    setPendingAction(null)
+    setPendingLoad(null)
     setStatus(`Loaded preset ${preset.name} as a new draft.`)
   }
 
-  const loadSaved = (project: LabProject) => {
+  const loadPreset = (preset: LabProject) => {
+    if (dirty) {
+      setPendingAction('load')
+      setPendingLoad({ kind: 'preset', project: preset })
+      return
+    }
+    applyPreset(preset)
+  }
+
+  const applySaved = (project: LabProject) => {
     setDraft(cloneLabProject(project))
+    setDirty(false)
+    setPendingAction(null)
+    setPendingLoad(null)
     setStatus(`Loaded ${project.name}.`)
+  }
+
+  const loadSaved = (project: LabProject) => {
+    if (dirty) {
+      setPendingAction('load')
+      setPendingLoad({ kind: 'saved', project })
+      return
+    }
+    applySaved(project)
   }
 
   const save = () => {
     try {
       const next = saveLabProject(window.localStorage, draft)
       setSavedProjects(next)
+      setDirty(false)
+      setPendingAction(null)
       setStatus(`Saved ${draft.name || 'Untitled project'} for sandbox use.`)
     } catch (caught) {
       setStatus(caught instanceof Error ? caught.message : 'The project could not be saved.')
@@ -152,6 +187,7 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
       await navigator.clipboard.writeText(copyLabProject(draft))
       setStatus('Project JSON copied to the clipboard.')
     } catch {
+      playCue('error')
       setStatus('Clipboard access is unavailable in this browser.')
     }
   }
@@ -162,6 +198,8 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
       const next = saveLabProject(window.localStorage, copyProject)
       setSavedProjects(next)
       setDraft(copyProject)
+      setDirty(false)
+      setPendingAction(null)
       setStatus(`Saved ${copyProject.name}.`)
     } catch (caught) {
       setStatus(caught instanceof Error ? caught.message : 'The project could not be copied.')
@@ -177,19 +215,40 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
         id: newProjectId(),
         preset: false,
       })
+      setDirty(false)
+      setPendingAction(null)
       setStatus('Deleted the saved project and opened a new draft.')
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('.modal--lab .modal__close')?.focus()
+      })
     } catch (caught) {
       setStatus(caught instanceof Error ? caught.message : 'The project could not be deleted.')
     }
   }
 
   const isSaved = savedProjects.some((project) => project.id === draft.id)
+  const requestClose = () => {
+    if (dirty) {
+      setPendingAction('close')
+      setPendingLoad(null)
+      return
+    }
+    onClose()
+  }
+  const requestDelete = () => {
+    if (isSaved) {
+      setPendingAction('delete')
+      setPendingLoad(null)
+      return
+    }
+    remove()
+  }
 
   return (
     <Modal
       title="Ashworks Laboratory"
       eyebrow="Fictional systems / five modular slots"
-      onClose={onClose}
+      onClose={requestClose}
       className="modal--lab"
     >
       <p className="lab-disclaimer" role="note">
@@ -205,6 +264,8 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                 value={draft.name}
                 onChange={(event) => {
                   setDraft((current) => ({ ...current, name: event.target.value }))
+                  setDirty(true)
+                  setPendingAction(null)
                   setStatus(null)
                 }}
                 maxLength={48}
@@ -217,6 +278,8 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                 value={draft.note}
                 onChange={(event) => {
                   setDraft((current) => ({ ...current, note: event.target.value }))
+                  setDirty(true)
+                  setPendingAction(null)
                   setStatus(null)
                 }}
                 maxLength={120}
@@ -241,6 +304,7 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                         ? 'lab-option is-selected'
                         : 'lab-option'
                     }
+                    data-cue="select"
                     onClick={() => updateSlot(slot.id, candidate.id)}
                     aria-pressed={draft.slots[slot.id] === candidate.id}
                   >
@@ -257,21 +321,86 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
           ))}
 
           <div className="lab__actions">
-            <button type="button" className="stamp-button" onClick={save}>
+            <button type="button" className="stamp-button" data-cue="lab-save" onClick={save}>
               Save project
             </button>
-            <button type="button" className="stamp-button stamp-button--ghost" onClick={copy}>
+            <button
+              type="button"
+              className="stamp-button stamp-button--ghost"
+              data-cue="lab-copy"
+              onClick={copy}
+              aria-label="Copy draft JSON"
+            >
               Copy JSON
             </button>
-            <button type="button" className="stamp-button stamp-button--ghost" onClick={duplicate}>
+            <button
+              type="button"
+              className="stamp-button stamp-button--ghost"
+              data-cue="lab-save"
+              onClick={duplicate}
+            >
               Duplicate
             </button>
             {isSaved ? (
-              <button type="button" className="stamp-button stamp-button--ghost" onClick={remove}>
+              <button
+                type="button"
+                className="stamp-button stamp-button--ghost"
+                data-cue="lab-delete"
+              onClick={requestDelete}
+              >
                 Delete
               </button>
             ) : null}
           </div>
+          {pendingAction ? (
+            <div className="lab-confirm" role="alertdialog" aria-label="Confirm laboratory action">
+              <p>
+                {pendingAction === 'close'
+                  ? 'Discard the unsaved laboratory draft?'
+                  : pendingAction === 'delete'
+                    ? `Delete “${draft.name || 'Untitled project'}”? This cannot be undone.`
+                    : `Replace the unsaved laboratory draft with “${pendingLoad?.project.name || 'Untitled project'}”?`}
+              </p>
+              <span>
+                <button
+                  type="button"
+                  className="stamp-button"
+                  data-cue={
+                    pendingAction === 'close'
+                      ? 'back'
+                      : pendingAction === 'delete'
+                        ? 'lab-delete'
+                        : 'select'
+                  }
+                  onClick={() => {
+                    if (pendingAction === 'close') onClose()
+                    else if (pendingAction === 'delete') remove()
+                    else if (pendingAction === 'load' && pendingLoad) {
+                      if (pendingLoad.kind === 'preset') applyPreset(pendingLoad.project)
+                      else applySaved(pendingLoad.project)
+                    }
+                  }}
+                >
+                  {pendingAction === 'close'
+                    ? 'Discard and close'
+                    : pendingAction === 'delete'
+                      ? 'Delete project'
+                      : 'Load project'}
+                </button>
+                <button
+                  type="button"
+                  className="stamp-button stamp-button--ghost"
+                  data-cue="toggle"
+                  onClick={() => {
+                    setPendingAction(null)
+                    setPendingLoad(null)
+                  }}
+                >
+                  Keep editing
+                </button>
+              </span>
+            </div>
+          ) : null}
           {status ? (
             <p className="lab-status" role="status">
               {status}
@@ -293,13 +422,13 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                 <div>
                   <span>{stat.label}</span>
                   <strong>
-                    {stats[stat.id]} / {LAB_STAT_MAX}
+                    {stats[stat.id]} / {LAB_STAT_MAXES[stat.id]}
                   </strong>
                 </div>
                 <span className="lab-stat__bar">
                   <span
                     style={{
-                      width: `${Math.min(100, (stats[stat.id] / LAB_STAT_MAX) * 100)}%`,
+                      width: `${Math.min(100, (stats[stat.id] / LAB_STAT_MAXES[stat.id]) * 100)}%`,
                     }}
                   />
                 </span>
@@ -320,7 +449,7 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                 <dd>{sandbox.strategic}</dd>
               </div>
               <div>
-                <dt>Defence</dt>
+                <dt>Defense</dt>
                 <dd>{sandbox.defense}</dd>
               </div>
               <div>
@@ -341,6 +470,7 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                   key={preset.id}
                   type="button"
                   className="lab-preset"
+                  data-cue="select"
                   onClick={() => loadPreset(preset)}
                 >
                   {preset.name}
@@ -360,18 +490,23 @@ export function LaboratoryOverlay({ onClose }: LaboratoryOverlayProps) {
                     <button
                       type="button"
                       className="lab-saved-item__load"
+                      data-cue="select"
                       onClick={() => loadSaved(project)}
+                      aria-label={`Load ${project.name}`}
                     >
                       {project.name}
                     </button>
                     <button
                       type="button"
                       className="lab-saved-item__copy"
+                      data-cue="lab-copy"
+                      aria-label={`Copy ${project.name}`}
                       onClick={async () => {
                         try {
                           await navigator.clipboard.writeText(copyLabProject(project))
                           setStatus(`${project.name} copied to the clipboard.`)
                         } catch {
+                          playCue('error')
                           setStatus('Clipboard access is unavailable in this browser.')
                         }
                       }}

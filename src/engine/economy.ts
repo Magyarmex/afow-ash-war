@@ -40,8 +40,18 @@ export function validateAllocation(allocation: EconomyAllocation): string[] {
 export function calculateEconomy(state: GameState, blocId: BlocId): EconomyReport {
   const bloc = state.blocs[blocId]
   const ownedRegions = Object.values(state.regions).filter((region) => region.owner === blocId)
-  const industrialBase = ownedRegions.reduce((sum, region) => sum + region.industry, 0)
-  const researchBase = ownedRegions.reduce((sum, region) => sum + region.research, 0)
+  // Regional stability matters only once a region is in real trouble. Above
+  // 40 it has no effect, so normal campaigns keep their established economy.
+  const stabilityFactor = (stability: number): number =>
+    stability >= 40 ? 1 : 0.5 + 0.5 * (Math.max(0, stability) / 40)
+  const industrialBase = ownedRegions.reduce(
+    (sum, region) => sum + region.industry * stabilityFactor(region.stability),
+    0,
+  )
+  const researchBase = ownedRegions.reduce(
+    (sum, region) => sum + region.research * stabilityFactor(region.stability),
+    0,
+  )
 
   const industryIncome = Math.max(0, Math.floor(industrialBase * 0.04 + bloc.industryBonus))
   const researchIncome = Math.max(
@@ -58,8 +68,8 @@ export function calculateEconomy(state: GameState, blocId: BlocId): EconomyRepor
   )
 
   const gain = (share: number, multiplier: number): number => {
-    if (share <= 0) return 0
-    return Math.max(1, Math.floor(industryIncome * (share / 100) * multiplier))
+    if (share <= 0 || industryIncome <= 0) return 0
+    return Math.floor(industryIncome * (share / 100) * multiplier)
   }
 
   const conventionalGain = gain(bloc.allocation.conventional, 0.3)
@@ -130,6 +140,12 @@ export function setPlayerAllocation(
   state: GameState,
   allocation: EconomyAllocation,
 ): GameState {
+  if (state.mode === 'observer') {
+    throw new Error('Observer mode leaves economic decisions to the AI')
+  }
+  if (state.phase !== 'orders') {
+    throw new Error('Allocation can only change during the orders phase')
+  }
   const errors = validateAllocation(allocation)
   if (errors.length > 0) {
     throw new Error(`Invalid allocation: ${errors.join('; ')}`)

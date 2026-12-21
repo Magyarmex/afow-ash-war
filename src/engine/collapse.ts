@@ -44,6 +44,31 @@ export function applyGlobalPressureInPlace(state: GameState): void {
     state.clock.doomsday = Math.round(clamp(state.clock.doomsday - 1, 0, 60))
   }
 
+  // A strong Peace Battalion is a real brake on the crisis, not a decorative
+  // statistic. It cools escalation before the next turn's orders.
+  if (state.clock.peaceBattalion >= 60) {
+    state.clock.escalation = Math.round(clamp(state.clock.escalation - 1, 0, 100))
+  }
+
+  // Regional conditions are not cosmetic: a broad failure of food, power
+  // infrastructure, or local stability feeds the global collapse indicators.
+  const regions = Object.values(state.regions)
+  const average = (pick: (region: (typeof regions)[number]) => number): number =>
+    regions.reduce((sum, region) => sum + pick(region), 0) / regions.length
+  if (average((region) => region.food) < 30) {
+    state.indicators.food = Math.round(clamp(state.indicators.food - 1, 0, 100))
+  }
+  if (average((region) => region.infrastructure) < 30) {
+    state.indicators.electricity = Math.round(
+      clamp(state.indicators.electricity - 1, 0, 100),
+    )
+  }
+  if (average((region) => region.stability) < 30) {
+    state.indicators.government = Math.round(
+      clamp(state.indicators.government - 1, 0, 100),
+    )
+  }
+
   const severeIndicators = Object.values(state.indicators).filter((value) => value < 20).length
   if (severeIndicators >= 2) {
     for (const blocId of PLAYABLE_IDS) {

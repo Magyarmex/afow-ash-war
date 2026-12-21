@@ -8,7 +8,7 @@
 
 | Envelope | MXN | Purpose |
 |---|---:|---|
-| Milestones M0–M9 | 250 | Build, verify, and deploy the game |
+| Milestones M0–M10 | 250 | Build, verify, and deploy the game |
 | Reserve | 50 | GPT-6.3 Astra gate reviews, rework, contingency |
 | **Total** | **300** | Hard ceiling |
 
@@ -113,7 +113,7 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 ### M5 — Modes and scenarios
 
 **Deliverables**
-- Historical Campaign, Alternate History, Sandbox, Observer, and Age of Ashes epilogue.
+- Historical Campaign, Alternate History, Sandbox, and Observer. Age of Ashes is an epilogue label, not a mode.
 - Setup screens and mode-specific defaults.
 - Observer auto-run; sandbox overrides.
 
@@ -125,7 +125,7 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 ### M6 — Encyclopedia
 
 **Deliverables**
-- 50–60 entries, 12k–18k words, 8 sections.
+- 61 entries, 12k–18k words, 8 sections. The original 50–60 cap was raised by one for The Hotline.
 - Search, filters, cross-links, dossier art, and classification labels.
 - Historical / historically inspired / original AFOW taxonomy.
 
@@ -151,7 +151,7 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 **Deliverables**
 - Visual pass: map, dossier cards, emblems, transitions.
 - Tutorial/help, keyboard navigation, reduced motion, contrast.
-- Minimal synthesized audio, off by default.
+- 35 synthesized audio cues, on by default, with a mute toggle and persisted volume.
 - 1280×720 and 1920×1080 layout checks.
 
 **Acceptance**
@@ -173,6 +173,22 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 - The live site loads the final build.
 - Release notes and disclaimers are present.
 
+### M10 — Red-team, sound, and tutorial
+
+**Deliverables**
+- Full engine, content, and interface audit with fixes and regression tests.
+- AI one-order parity; allocation and research cost fixes; regional pressure; Peace Battalion restraint; territory-capped military power.
+- Ending thresholds and strategic-defeat handling; stronger save validation; weighted events; 61-entry codex.
+- 35 audio cues on by default; six-step guided tutorial with real-action completion.
+- Mobile modal transform fix, map keyboard roving, dialog/title/setup/lab UX fixes.
+- 116 Vitest tests; build, lint, validation, headless run, 300-campaign batch, desktop/mobile browser QA.
+
+**Acceptance**
+- Reported high- and medium-priority findings are fixed or documented as limits.
+- Every order, event, and ending has a mapped audio cue; the tutorial can be completed.
+- Tests, lint, build, validation, headless run, and batch pass.
+- The live site loads the final build and matches the local production bundles.
+
 ## Gates
 
 | Gate | After | What must be true | Review |
@@ -181,6 +197,8 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 | G1 | M4 | Full campaign playable with conventional + strategic layers; collapse and endings work | GPT-6.3 Astra (cap 25 MXN) + owner |
 | G2 | M7 | All content complete: codex, lab, modes | Agent self-check + owner spot check |
 | G3 | M9 | Release candidate verified live; tests and QA pass | GPT-6.3 Astra (cap 25 MXN) + owner |
+
+M10 is a post-release red-team pass. It does not add a new paid gate; the G1–G3 reviews remain owner/Astra actions. The M10 automated evidence is in [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md).
 
 **Gate status:** G0 passed. G1, G2, and G3 pending.
 

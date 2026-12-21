@@ -50,6 +50,20 @@ describe('region orders', () => {
     expect(game.regions.northreach.fortification).toBe(0)
   })
 
+  it('charges industrial reserve for an industrial grant', () => {
+    const game = createGame({ seed: 'ORDERS' })
+    const beforeIndustry = game.blocs.atlantic.industry
+    const beforeRegion = game.regions.northreach.industry
+    const next = issueOrder(game, 'industrial-grant', 'northreach')
+
+    expect(next.blocs.atlantic.industry).toBe(beforeIndustry - 2)
+    expect(next.regions.northreach.industry).toBe(beforeRegion + 2)
+
+    const broke = createGame({ seed: 'ORDERS' })
+    broke.blocs.atlantic.industry = 1
+    expect(canIssueOrder(broke, 'industrial-grant', 'northreach')).toMatchObject({ ok: false })
+  })
+
   it('caps orders per turn and lets the turn loop reset the slots', () => {
     let game = createGame({ seed: 'ORDERS' })
     game = issueOrder(game, 'fortify', 'northreach')

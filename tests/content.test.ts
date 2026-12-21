@@ -20,7 +20,7 @@ describe('AFOW content model', () => {
       regions: 48,
       techs: 36,
       events: 18,
-      codexEntries: 60,
+      codexEntries: 61,
       codexSections: 8,
       codexWords: result.counts.codexWords,
     })

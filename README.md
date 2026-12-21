@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M9 complete — release candidate live. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, the Field Archive encyclopedia, the Ashworks Laboratory, the Field Manual with audio and accessibility settings, and the final balance, QA, and release pass.**
+**M0–M10 complete — release candidate live. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, a 61-entry Field Archive, the Ashworks Laboratory, 35 audio cues, a six-step guided tutorial, the Field Manual with accessibility settings, and the M10 red-team pass.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
@@ -47,6 +47,7 @@ The production build is a static site; GitHub Pages serves it from the `dist` ar
 | [docs/ASSESSMENT.md](docs/ASSESSMENT.md) | Scale, cost, and revenue background |
 | [STATUS.md](STATUS.md) | Current milestone, budget, and next action |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | Release candidate highlights, verification evidence, and known limits |
+| [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md) | M10 findings, fixes, verification, and remaining limits |
 | [docs/roadmap.json](docs/roadmap.json) | Machine-readable roadmap state |
 | [docs/cost-ledger.json](docs/cost-ledger.json) | Measured cost ledger |
 

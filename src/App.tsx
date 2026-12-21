@@ -4,8 +4,14 @@ import { TitleScreen } from './components/TitleScreen'
 import { WarRoom } from './components/WarRoom'
 import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
 import { createGame } from './engine/state'
-import { playCue } from './ui/audio'
-import { applyPreferences, loadPreferences } from './ui/preferences'
+import { isAudioCue, playCue } from './ui/audio'
+import {
+  applyPreferences,
+  defaultPreferences,
+  loadPreferences,
+  updatePreferences,
+  type Preferences,
+} from './ui/preferences'
 import type {
   GameMode,
   GameState,
@@ -41,14 +47,32 @@ function App() {
   const [savedGame, setSavedGame] = useState<GameState | null>(loadSavedOperation)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [tutorialRequested, setTutorialRequested] = useState(false)
+  const [preferences, setPreferences] = useState<Preferences>(() => {
+    try {
+      return loadPreferences(window.localStorage)
+    } catch {
+      return defaultPreferences()
+    }
+  })
 
   useEffect(() => {
-    try {
-      applyPreferences(loadPreferences(window.localStorage))
-    } catch {
-      applyPreferences({ reducedMotion: false, sound: false })
+    applyPreferences(preferences)
+  }, [preferences])
+
+  useEffect(() => {
+    document.title =
+      screen === 'title'
+        ? 'AFOW: The Ash War'
+        : screen === 'setup'
+          ? 'New Operation — AFOW: The Ash War'
+          : 'War Room — AFOW: The Ash War'
+    const main = document.querySelector<HTMLElement>('main')
+    if (main) {
+      main.tabIndex = -1
+      main.focus({ preventScroll: true })
     }
-  }, [])
+  }, [screen])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -63,21 +87,69 @@ function App() {
       ) {
         return
       }
+      if (helpOpen) {
+        event.preventDefault()
+        setHelpOpen(false)
+        playCue('back')
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) return
       event.preventDefault()
-      setHelpOpen((current) => !current)
+      setHelpOpen(true)
+      playCue('help')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [helpOpen])
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null
-      if (target?.closest('button, [role="button"]')) playCue('click')
+      const trigger = target?.closest<HTMLElement>('[data-cue], button, [role="button"]')
+      if (!trigger || trigger.dataset.sound === 'none') return
+      const cue = trigger.dataset.cue
+      playCue(cue && isAudioCue(cue) ? cue : 'click')
+    }
+    const onChange = (event: Event) => {
+      const target = event.target
+      if (!(target instanceof HTMLElement)) return
+      if (target instanceof HTMLSelectElement) {
+        playCue('select')
+      } else if (target instanceof HTMLInputElement && target.type === 'range') {
+        playCue('slider')
+      } else if (
+        target instanceof HTMLInputElement &&
+        ['text', 'search', 'number'].includes(target.type)
+      ) {
+        playCue('select')
+      } else if (target instanceof HTMLTextAreaElement) {
+        playCue('select')
+      } else if (
+        target instanceof HTMLInputElement &&
+        (target.type === 'checkbox' || target.type === 'radio')
+      ) {
+        playCue('toggle')
+      }
     }
     window.addEventListener('click', onClick)
-    return () => window.removeEventListener('click', onClick)
+    window.addEventListener('change', onChange)
+    return () => {
+      window.removeEventListener('click', onClick)
+      window.removeEventListener('change', onChange)
+    }
   }, [])
+
+  const changePreferences = (patch: Partial<Preferences>) => {
+    try {
+      setPreferences(updatePreferences(window.localStorage, patch))
+    } catch {
+      setPreferences((current) => {
+        const next = { ...current, ...patch }
+        applyPreferences(next)
+        return next
+      })
+    }
+  }
 
   const updateGame = (next: GameState) => {
     setGame(next)
@@ -86,6 +158,7 @@ function App() {
       setSavedGame(next)
       setSaveError(null)
     } catch (caught) {
+      playCue('error')
       setSaveError(
         caught instanceof Error ? caught.message : 'The browser refused to store the operation.',
       )
@@ -100,6 +173,7 @@ function App() {
     sandbox?: SandboxOverrides
     labProject?: string
   }) => {
+    setTutorialRequested(false)
     updateGame(createGame(options))
     setGameKey((current) => current + 1)
     setScreen('game')
@@ -107,7 +181,21 @@ function App() {
 
   const continueOperation = () => {
     if (!savedGame) return
+    setTutorialRequested(false)
     setGame(savedGame)
+    setGameKey((current) => current + 1)
+    setScreen('game')
+  }
+
+  const startTutorial = () => {
+    updateGame(
+      createGame({
+        seed: 'AFOW-TUTORIAL',
+        playerBloc: 'atlantic',
+        mode: 'alternate',
+      }),
+    )
+    setTutorialRequested(true)
     setGameKey((current) => current + 1)
     setScreen('game')
   }
@@ -119,10 +207,17 @@ function App() {
         key={gameKey}
         game={game}
         onChange={updateGame}
-        onExit={() => setScreen('title')}
+        onExit={() => {
+          setTutorialRequested(false)
+          setScreen('title')
+        }}
         onNewOperation={() => setScreen('setup')}
         onOpenHelp={() => setHelpOpen(true)}
         saveError={saveError}
+        preferences={preferences}
+        onPreferencesChange={changePreferences}
+        startTutorial={tutorialRequested}
+        helpOpen={helpOpen}
       />
     )
   } else if (screen === 'setup') {
@@ -132,6 +227,8 @@ function App() {
         onStart={startNewOperation}
         savedGame={savedGame}
         onContinue={continueOperation}
+        preferences={preferences}
+        onPreferencesChange={changePreferences}
       />
     )
   } else {
@@ -141,6 +238,9 @@ function App() {
         onContinue={continueOperation}
         savedGame={savedGame}
         onOpenHelp={() => setHelpOpen(true)}
+        onStartTutorial={startTutorial}
+        preferences={preferences}
+        onPreferencesChange={changePreferences}
       />
     )
   }
@@ -149,8 +249,18 @@ function App() {
     <>
       {content}
       {helpOpen ? (
-        <Suspense fallback={null}>
-          <HelpOverlay onClose={() => setHelpOpen(false)} />
+        <Suspense
+          fallback={
+            <div className="loading-overlay" role="status">
+              Opening Field Manual…
+            </div>
+          }
+        >
+          <HelpOverlay
+            onClose={() => setHelpOpen(false)}
+            preferences={preferences}
+            onPreferencesChange={changePreferences}
+          />
         </Suspense>
       ) : null}
     </>

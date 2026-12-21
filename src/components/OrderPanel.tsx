@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { MAX_ORDERS_PER_TURN, ORDERS, canIssueOrder, issueOrder } from '../engine/orders'
 import { findAssaultTarget } from '../engine/combat'
 import type { GameState, OrderType, RegionId } from '../engine/types'
+import { orderCue, playCue } from '../ui/audio'
 import { blocShortName } from '../ui/format'
 
 interface OrderPanelProps {
   game: GameState
   regionId: RegionId | null
   onChange: (next: GameState) => void
+  onUndo?: () => void
+  canUndo?: boolean
 }
 
 function OrderIcon({ type }: { type: OrderType }) {
@@ -77,8 +80,15 @@ function OrderIcon({ type }: { type: OrderType }) {
   }
 }
 
-export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
+export function OrderPanel({
+  game,
+  regionId,
+  onChange,
+  onUndo,
+  canUndo = false,
+}: OrderPanelProps) {
   const [error, setError] = useState<string | null>(null)
+  const [showUnavailable, setShowUnavailable] = useState(false)
   const region = regionId ? game.regions[regionId] : null
   const remaining = Math.max(0, MAX_ORDERS_PER_TURN - game.ordersThisTurn)
   const player = game.blocs[game.playerBloc]
@@ -92,13 +102,30 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
     try {
       setError(null)
       onChange(issueOrder(game, orderType, regionId))
+      playCue(orderCue(orderType))
     } catch (caught) {
+      playCue('error')
       setError(caught instanceof Error ? caught.message : 'The order could not be issued.')
     }
   }
 
+  const rows = ORDERS.map((order) => {
+    const check = regionId
+      ? canIssueOrder(game, order.id, regionId)
+      : { ok: false, reason: 'Select a region first.' }
+    return {
+      order,
+      check,
+      disabled: !check.ok || game.phase !== 'orders',
+      available: check.ok && game.phase === 'orders',
+    }
+  })
+  const availableCount = rows.filter((row) => row.available).length
+  const showAll = showUnavailable || availableCount === 0
+  const visibleRows = showAll ? rows : rows.filter((row) => row.available)
+
   return (
-    <section className="orders">
+    <section className="orders" data-tutorial="orders">
       <header className="orders__header">
         <div>
           <p className="section-kicker">Orders / turn {game.turn}</p>
@@ -114,8 +141,9 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
 
       {region ? (
         <p className="orders__target">
-          Target: <strong>{region.name}</strong> · {blocShortName(region.owner)} ·{' '}
-          {player.political} political · {player.strategic} warheads
+          Target: <strong>{region.name}</strong> · {blocShortName(region.owner)} · garrison{' '}
+          {region.garrison} · fortification {region.fortification}/6 · {player.political}{' '}
+          political · {player.strategic} warheads
         </p>
       ) : (
         <p className="orders__target">Select a region on the map table to open its order sheet.</p>
@@ -124,13 +152,29 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
       {remaining === 0 ? (
         <p className="orders__notice">All order slots are used. End the turn to reset them.</p>
       ) : null}
+      {availableCount === 0 ? (
+        <p className="orders__notice">
+          No legal orders from this region. Select another region or review the dossier.
+        </p>
+      ) : null}
+      {onUndo && canUndo ? (
+        <button type="button" className="orders__undo" data-cue="back" onClick={onUndo}>
+          Undo last order
+        </button>
+      ) : null}
+      {availableCount > 0 && availableCount < rows.length ? (
+        <button
+          type="button"
+          className="orders__filter"
+          data-cue="select"
+          onClick={() => setShowUnavailable((current) => !current)}
+        >
+          {showUnavailable ? 'Hide unavailable orders' : `Show all orders (${rows.length})`}
+        </button>
+      ) : null}
 
       <div className="order-list">
-        {ORDERS.map((order) => {
-          const check = regionId
-            ? canIssueOrder(game, order.id, regionId)
-            : { ok: false, reason: 'Select a region first.' }
-          const disabled = !check.ok || game.phase !== 'orders'
+        {visibleRows.map(({ order, check, disabled }) => {
           return (
             <article key={order.id} className="order-row">
               <span className="order-row__icon">
@@ -142,18 +186,26 @@ export function OrderPanel({ game, regionId, onChange }: OrderPanelProps) {
                 <div className="order-row__meta">
                   <span>{order.effect}</span>
                   <span>{order.cost} political</span>
+                  {order.industry ? <span>{order.industry} industry</span> : null}
                   {order.warheads ? <span>{order.warheads} warheads</span> : null}
                   {order.id === 'assault' && assaultTarget ? (
                     <span>Target: {game.regions[assaultTarget]?.name}</span>
                   ) : null}
                 </div>
+                {disabled && check.reason ? (
+                  <p id={`order-reason-${order.id}`} className="order-row__reason">
+                    {check.reason}
+                  </p>
+                ) : null}
               </div>
               <button
                 type="button"
                 className="stamp-button order-row__button"
+                data-sound="none"
                 onClick={() => submit(order.id)}
                 disabled={disabled}
                 title={check.reason ?? order.description}
+                aria-describedby={disabled && check.reason ? `order-reason-${order.id}` : undefined}
                 aria-label={
                   region ? `Issue ${order.name} in ${region.name}` : `Issue ${order.name}`
                 }

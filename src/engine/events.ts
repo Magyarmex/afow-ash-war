@@ -135,6 +135,12 @@ function triggerMatches(state: GameState, trigger: EventTrigger): boolean {
     const region = state.regions[trigger.requiresOwner.regionId]
     if (!region || region.owner !== trigger.requiresOwner.owner) return false
   }
+  if (trigger.requiresAnyNeutral !== undefined) {
+    const anyNeutral = trigger.requiresAnyNeutral.some(
+      (regionId) => state.regions[regionId]?.owner === 'neutral',
+    )
+    if (!anyNeutral) return false
+  }
 
   return true
 }

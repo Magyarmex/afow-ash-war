@@ -2,6 +2,8 @@
 
 Decisions recorded here are settled. Agents should not re-litigate them unless the owner changes them.
 
+Later rows govern when they supersede an earlier row. In particular, M10's D-061–D-077 supersede the M6–M9 counts, clock, audio, and ending details where they conflict.
+
 | ID | Decision | Rationale |
 |---|---|---|
 | D-001 | Primary slogan: **Win the war. Save the world.** Secondary tagline: **Victory is not survival.** | The visual references use both lines. The pair captures the central distinction between military victory and civilization survival. |
@@ -64,6 +66,23 @@ Decisions recorded here are settled. Agents should not re-litigate them unless t
 | D-058 | The M9 human playthrough is recorded as a full 30-turn Atlantic Command campaign on seed `M9-HUMAN`, with UI-issued orders and event choices, ending in A Peace Worth Keeping (military 28%, civilization survival 80%, resilient). | Provides the required human-playthrough evidence for the release candidate. |
 | D-059 | The release candidate includes a root `RELEASE_NOTES.md` with feature highlights, QA evidence, performance measurements, and known limits. The final external G3 review remains an owner/Astra gate. | Makes the release auditable and keeps the remaining external gate explicit. |
 | D-060 | M9 verification is complete: CI run `50597938913` passed, the live page references the same JS/CSS bundles as local `dist`, and a fresh browser session loaded the Field Manual and started a campaign without console errors. The live bundle is `index-Dj7_IzGR.js` / `index-CBYrdhnv.css`. | Records the final release-candidate evidence and the deployed artifact identity. |
+| D-061 | M10 AI order parity: every AI bloc gets at most one order per turn. `resolveAiOrders` accepts a `maxOrders` cap; `runAiCampaign`, `advanceObserver`, and the end-turn path do not double-resolve AI orders. | Fixes the double-order bug without changing the one-order AI policy. |
+| D-062 | Research projects cost `max(1, ceil(cost × 0.25))` research reserve when opened. The reserve is checked and spent at start; AI and auto-start skip projects the bloc cannot afford. | Makes research reserve an opening decision rather than a free project slot. |
+| D-063 | Industrial grant costs 2 industry reserve and is refused when the reserve is short. | Stops industry from being created without an industrial base. |
+| D-064 | Allocation output has no minimum-one floor. A zero share or zero industry income produces zero. Owned-region stability below 40 scales industrial and research base from 0.5× at zero to 1× at 40. | Removes the 1% allocation exploit and makes regional stability matter. |
+| D-065 | Global pressure now reads regional averages: food below 30 reduces food by 1, infrastructure below 30 reduces electricity by 1, and stability below 30 reduces government by 1 each turn. | Makes the regional layer feed the civilization indicators. |
+| D-066 | Military power is `territorialPower + min(fieldPower, 2 × territorialPower)`. Zero territory means zero military power. | Stops stockpiled pools from reading as strategic victory without a territorial base. |
+| D-067 | Ending rules: 30 of 48 regions are decisive control; military victory requires at least 8 regions; zero regions is a strategic defeat. `strategic-defeat` and `fragile-continuation` are explicit endings; the unused Age of Ashes ending was removed while the collapsed epilogue label remains. | Makes the ending matrix reachable and removes a dead ending. This supersedes D-020 and D-029. |
+| D-068 | At a Peace Battalion of 60 or more, AI strategic strikes are blocked and escalation cools by 1 per turn. The HUD shows the value. | Gives the Peace Battalion a real brake on late-war escalation. |
+| D-069 | Alternate-history events use non-uniform `EVENT_WEIGHTS`; historical campaigns still take the first eligible event in archive order. Unused flags were removed; `neutral-bases` requires at least one named neutral state; several choices now apply real alignment, stability, industrial, research, political, or clock effects. | Makes the weighted-event claim real and reduces dead or dominant choices. |
+| D-070 | The codex now has 61 entries and 13,169 words. The Quiet Catalog is classified Original AFOW; The Hotline is a new Historical entry about the 1963 Washington–Moscow hotline. Content validation requires 61 entries. | Fills the Historical classification without pretending a fictional system is historical. This supersedes D-041 and D-045. |
+| D-071 | Save validation now checks phase/event consistency, ending shape, allocation sums, region owners, region keys, research IDs, clock and indicator ranges, flags, orders, and turn bounds. M1–M4 migrations remain. | Closes the audited save-shape holes without bumping the save version. |
+| D-072 | Audio has 35 named cues and is on by default at volume 0.65. Every order type and ending has a mapped cue; preferences persist and a refused audio context never interrupts play. | Meets the request for sound on every event/action. This supersedes D-052 and D-053. |
+| D-073 | A six-step guided tutorial covers the map, an order, research, allocation, ending a turn, and the ending/manual. Step completion requires the real action, not just Next; skip-step and skip-tutorial remain available; completion is stored in `afow:tutorial`. | Teaches the loop through play rather than a static manual. |
+| D-074 | Interface fixes: title clock 11:30; Continue is primary when a save exists; new-operation replacement needs a second confirmation; all five title actions fit one row; dialogs trap focus and the topmost Escape; `?` is ignored while a dialog is open; the map uses roving focus and arrow keys; mobile selection scrolls the dossier. | Fixes the high/medium UI findings from the red-team pass. |
+| D-075 | The game-root and setup entrance animation no longer keeps a transform after completion. | A retained transform created a containing block for fixed modals and made them scroll with the mobile page. |
+| D-076 | The laboratory confirms close, delete, and loading a preset/saved project over an unsaved draft. | Prevents silent loss of an unsaved laboratory draft. |
+| D-077 | M10 release evidence: 116 Vitest tests across 21 files; build, lint, validation, headless run, and 300-campaign batch pass. The live-bundle and CI identity are recorded in `RELEASE_NOTES.md` after deployment. | Keeps the milestone evidence auditable and distinguishes local verification from deployed verification. |
 
 ## Open questions
 

@@ -1,6 +1,9 @@
 import type { GameState, RegionState, SaveEnvelope } from './types'
 import { CIVILIZATION_EPILOGUES, civilizationOutcome } from './collapse'
 import { GAME_VERSION } from './state'
+import { EVENT_BY_ID } from '../data/events'
+import { REGION_BY_ID } from '../data/regions'
+import { TECH_BY_ID } from '../data/techs'
 
 export const SAVE_FORMAT = 'afow-save'
 export const SAVE_VERSION = 1
@@ -34,9 +37,14 @@ function hasNumbers(record: Record<string, unknown>, keys: string[]): boolean {
 
 function isAllocation(value: unknown): boolean {
   if (!isRecord(value)) return false
-  return ['conventional', 'strategic', 'infrastructure', 'civilDefense', 'research'].every((key) =>
-    isNumber(value[key]),
-  )
+  const keys = ['conventional', 'strategic', 'infrastructure', 'civilDefense', 'research']
+  let sum = 0
+  for (const key of keys) {
+    const share = value[key]
+    if (!isNumber(share) || share < 0 || share > 100) return false
+    sum += share
+  }
+  return sum === 100
 }
 
 function isSandboxOverrides(value: unknown): boolean {
@@ -56,7 +64,7 @@ function isSandboxOverrides(value: unknown): boolean {
 
 function isBlocState(value: unknown): boolean {
   if (!isRecord(value)) return false
-  if (!isString(value.id)) return false
+  if (!['atlantic', 'union', 'shanghai', 'neutral'].includes(value.id as string)) return false
   if (
     !hasNumbers(value, [
       'industry',
@@ -75,8 +83,15 @@ function isBlocState(value: unknown): boolean {
     return false
   }
   if (!isNullableString(value.currentResearch)) return false
+  if (
+    value.currentResearch !== null &&
+    !(value.currentResearch as string in TECH_BY_ID)
+  ) {
+    return false
+  }
   if (!Array.isArray(value.researched) || !value.researched.every(isString)) return false
-  if (!isRecord(value.relations)) return false
+  if (!value.researched.every((techId) => techId in TECH_BY_ID)) return false
+  if (new Set(value.researched).size !== value.researched.length) return false
   if (!isAllocation(value.allocation)) return false
   return true
 }
@@ -84,7 +99,10 @@ function isBlocState(value: unknown): boolean {
 function isRegionState(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (!isString(value.id) || !isString(value.owner)) return false
+  if (!(value.id in REGION_BY_ID)) return false
+  if (!['atlantic', 'union', 'shanghai', 'neutral'].includes(value.owner)) return false
   if (!Array.isArray(value.adjacent) || !value.adjacent.every(isString)) return false
+  if (!value.adjacent.every((regionId) => regionId in REGION_BY_ID)) return false
   if (
     !hasNumbers(value, [
       'population',
@@ -103,7 +121,9 @@ function isRegionState(value: unknown): boolean {
   if (isRecord(value.alignments)) {
     const alignments = value.alignments
     return ['atlantic', 'union', 'shanghai'].every((blocId) =>
-      isNumber(alignments[blocId]),
+      isNumber(alignments[blocId]) &&
+      (alignments[blocId] as number) >= 0 &&
+      (alignments[blocId] as number) <= 100,
     )
   }
   // M2 saves stored a single player-facing alignment value.
@@ -124,15 +144,31 @@ function isGameState(value: unknown): value is GameState {
   if (!isRecord(value.blocs)) return false
   for (const blocId of ['atlantic', 'union', 'shanghai', 'neutral']) {
     if (!isBlocState(value.blocs[blocId])) return false
+    if ((value.blocs[blocId] as { id: string }).id !== blocId) return false
   }
 
   if (!isRecord(value.regions)) return false
-  for (const region of Object.values(value.regions)) {
+  if (Object.keys(value.regions).length !== Object.keys(REGION_BY_ID).length) return false
+  for (const [regionId, region] of Object.entries(value.regions)) {
+    if (!(regionId in REGION_BY_ID)) return false
     if (!isRegionState(region)) return false
+    if ((region as { id: string }).id !== regionId) return false
   }
 
   if (!isRecord(value.clock)) return false
   if (!hasNumbers(value.clock, ['doomsday', 'escalation', 'warExhaustion', 'peaceBattalion'])) {
+    return false
+  }
+  if (
+    (value.clock.doomsday as number) < 0 ||
+    (value.clock.doomsday as number) > 60 ||
+    (value.clock.escalation as number) < 0 ||
+    (value.clock.escalation as number) > 100 ||
+    (value.clock.warExhaustion as number) < 0 ||
+    (value.clock.warExhaustion as number) > 100 ||
+    (value.clock.peaceBattalion as number) < 0 ||
+    (value.clock.peaceBattalion as number) > 100
+  ) {
     return false
   }
 
@@ -149,14 +185,60 @@ function isGameState(value: unknown): value is GameState {
   ) {
     return false
   }
+  if (
+    Object.values(value.indicators).some(
+      (indicator) => !isNumber(indicator) || indicator < 0 || indicator > 100,
+    )
+  ) {
+    return false
+  }
 
   if (!isRecord(value.events)) return false
   if (!Array.isArray(value.events.seen) || !value.events.seen.every(isString)) return false
   if (!Array.isArray(value.events.pending) || !value.events.pending.every(isString)) return false
+  if (!value.events.pending.every((eventId) => eventId in EVENT_BY_ID)) return false
+  if (!value.events.seen.every((eventId) => eventId in EVENT_BY_ID)) return false
   if (!Array.isArray(value.events.history)) return false
   if (!Array.isArray(value.log)) return false
-  if (!(value.ending === null || isRecord(value.ending))) return false
+  if (value.phase === 'event' && value.events.pending.length !== 1) return false
+  if (value.phase !== 'event' && value.events.pending.length !== 0) return false
+  if (value.phase === 'ended') {
+    if (!isRecord(value.ending)) return false
+    if (
+      ![
+        'peace-worth-keeping',
+        'cost-of-victory',
+        'victory-in-the-ashes',
+        'midnight',
+        'fragile-continuation',
+        'strategic-defeat',
+      ].includes(value.ending.id as string)
+    ) {
+      return false
+    }
+    if (
+      !hasNumbers(value.ending, ['militaryVictory', 'civilizationSurvival']) ||
+      !isString(value.ending.title) ||
+      !isString(value.ending.summary)
+    ) {
+      return false
+    }
+    if (
+      value.ending.civilizationOutcome !== undefined &&
+      !['resilient', 'fractured', 'collapsed'].includes(
+        value.ending.civilizationOutcome as string,
+      )
+    ) {
+      return false
+    }
+    if (value.ending.epilogue !== undefined && !isString(value.ending.epilogue)) {
+      return false
+    }
+  } else if (value.ending !== null) {
+    return false
+  }
   if (!isRecord(value.flags)) return false
+  if (!Object.values(value.flags).every((flag) => typeof flag === 'boolean')) return false
   if (
     value.sandbox !== undefined &&
     value.sandbox !== null &&
@@ -173,7 +255,19 @@ function isGameState(value: unknown): value is GameState {
   }
   if (
     value.ordersThisTurn !== undefined &&
-    (!isNumber(value.ordersThisTurn) || value.ordersThisTurn < 0)
+    (!isNumber(value.ordersThisTurn) ||
+      value.ordersThisTurn < 0 ||
+      value.ordersThisTurn > 2)
+  ) {
+    return false
+  }
+  if (
+    !isNumber(value.turn) ||
+    value.turn < 1 ||
+    !isNumber(value.maxTurns) ||
+    value.maxTurns < 1 ||
+    value.maxTurns > 60 ||
+    value.turn > value.maxTurns
   ) {
     return false
   }

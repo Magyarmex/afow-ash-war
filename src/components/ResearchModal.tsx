@@ -1,7 +1,13 @@
-import { useState } from 'react'
-import { TECH_BY_ID } from '../data/techs'
-import { availableTechs, startResearch } from '../engine/research'
+import { useEffect, useState } from 'react'
+import { TECHS, TECH_BY_ID } from '../data/techs'
+import {
+  availableTechs,
+  canResearch,
+  researchStartupCost,
+  startResearch,
+} from '../engine/research'
 import type { GameState, TechDefinition, TechEffect } from '../engine/types'
+import { playCue } from '../ui/audio'
 import { Modal } from './Modal'
 
 interface ResearchModalProps {
@@ -12,10 +18,10 @@ interface ResearchModalProps {
 }
 
 const EFFECT_LABELS: Record<Exclude<keyof TechEffect, 'indicators'>, string> = {
-  conventional: 'Conventional forces',
-  strategic: 'Strategic forces',
-  defense: 'Civil defense',
-  orbital: 'Orbital assets',
+  conventional: 'Conventional pool',
+  strategic: 'Strategic pool',
+  defense: 'Defense pool',
+  orbital: 'Orbital pool',
   industryBonus: 'Industry bonus',
   researchBonus: 'Research bonus',
   stability: 'Stability',
@@ -31,7 +37,7 @@ const INDICATOR_LABELS: Record<string, string> = {
   medical: 'Medical',
   trade: 'Trade',
   government: 'Governance',
-  orbital: 'Orbital',
+  orbital: 'Orbital index',
 }
 
 function effectEntries(tech: TechDefinition): string[] {
@@ -59,12 +65,24 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
   const bloc = game.blocs[game.playerBloc]
   const currentTech = bloc.currentResearch ? TECH_BY_ID[bloc.currentResearch] : null
   const available = availableTechs(game, game.playerBloc)
+  const locked = TECHS.filter(
+    (tech) =>
+      !bloc.researched.includes(tech.id) &&
+      tech.id !== bloc.currentResearch &&
+      !available.some((candidate) => candidate.id === tech.id),
+  )
+
+  useEffect(() => {
+    if (!currentTech) return
+    document.querySelector<HTMLElement>('.modal--research .modal__close')?.focus()
+  }, [currentTech])
 
   const begin = (techId: string) => {
     try {
       setError(null)
       onChange(startResearch(game, techId))
     } catch (caught) {
+      playCue('error')
       setError(caught instanceof Error ? caught.message : 'The project could not be started.')
     }
   }
@@ -75,10 +93,11 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
       eyebrow="Project register / 2076–2096"
       onClose={onClose}
       className="modal--research"
+      tutorialId="research-modal"
     >
       <div className="research-summary">
         <div>
-          <span className="research-summary__label">Research stockpile</span>
+          <span className="research-summary__label">Research reserve</span>
           <strong>{bloc.research}</strong>
         </div>
         <div>
@@ -111,6 +130,7 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
               <button
                 type="button"
                 className="archive-link"
+                data-cue="archive"
                 onClick={() => onOpenCodex(currentTech.codexId)}
               >
                 Open archive file
@@ -127,7 +147,9 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
             </p>
           ) : (
             <div className="tech-grid">
-              {available.map((tech, index) => (
+              {available.map((tech) => {
+                const affordable = canResearch(game, tech.id)
+                return (
                 <article key={tech.id} className="tech-card">
                   <div className="tech-card__header">
                     <span className="tech-card__branch">{tech.branch}</span>
@@ -141,12 +163,16 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
                     ))}
                   </ul>
                   <div className="tech-card__footer">
-                    <span className="tech-card__cost">{tech.cost} points</span>
+                    <span className="tech-card__cost">
+                      {researchStartupCost(tech)} reserve to open · {tech.cost} points
+                    </span>
                     {onOpenCodex ? (
                       <button
                         type="button"
                         className="archive-link"
+                        data-cue="archive"
                         onClick={() => onOpenCodex(tech.codexId)}
+                        aria-label={`Archive: ${tech.name}`}
                       >
                         Archive
                       </button>
@@ -154,16 +180,45 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
                     <button
                       type="button"
                       className="stamp-button"
+                      data-cue="research-start"
                       onClick={() => begin(tech.id)}
-                      autoFocus={index === 0}
+                      disabled={!affordable}
+                      title={
+                        affordable
+                          ? `Start ${tech.name}`
+                          : `Requires ${researchStartupCost(tech)} research reserve`
+                      }
+                      aria-label={`Start project: ${tech.name}`}
                     >
                       Start project
                     </button>
                   </div>
                 </article>
-              ))}
+                )
+              })}
             </div>
           )}
+          {locked.length > 0 ? (
+            <details className="tech-locked">
+              <summary>Locked projects ({locked.length})</summary>
+              <ul>
+                {locked.map((tech) => (
+                  <li key={tech.id}>
+                    <strong>{tech.name}</strong>
+                    <span>Tier {tech.tier}</span>
+                    <small>
+                      Requires:{' '}
+                      {tech.prerequisites.length > 0
+                        ? tech.prerequisites
+                            .map((id) => TECH_BY_ID[id]?.name ?? id)
+                            .join(', ')
+                        : 'no prerequisites'}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
         </section>
       )}
 

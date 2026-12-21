@@ -1,35 +1,20 @@
-import { useState } from 'react'
 import type { Preferences } from '../ui/preferences'
-import {
-  loadPreferences,
-  updatePreferences,
-} from '../ui/preferences'
 import { Modal } from './Modal'
 
 interface HelpOverlayProps {
   onClose: () => void
+  preferences: Preferences
+  onPreferencesChange: (patch: Partial<Preferences>) => void
 }
 
-function readPreferences(): Preferences {
-  try {
-    return loadPreferences(window.localStorage)
-  } catch {
-    return { reducedMotion: false, sound: false }
-  }
-}
-
-export function HelpOverlay({ onClose }: HelpOverlayProps) {
-  const [preferences, setPreferences] = useState<Preferences>(readPreferences)
-
+export function HelpOverlay({
+  onClose,
+  preferences,
+  onPreferencesChange,
+}: HelpOverlayProps) {
   const toggle = (key: keyof Preferences) => {
-    try {
-      const next = updatePreferences(window.localStorage, {
-        [key]: !preferences[key],
-      })
-      setPreferences(next)
-    } catch {
-      setPreferences((current) => ({ ...current, [key]: !current[key] }))
-    }
+    if (key === 'volume') return
+    onPreferencesChange({ [key]: !preferences[key] })
   }
 
   return (
@@ -46,24 +31,30 @@ export function HelpOverlay({ onClose }: HelpOverlayProps) {
             <ol className="help-steps">
               <li>
                 <strong>Read the map.</strong> Select a region on the map or in the region index.
-                Its dossier shows the owner, terrain, garrison, stability, industry, and bloc
-                influence.
+                The Orders and Dossier tabs show its available directives, owner, terrain,
+                garrison, stability, industry, and bloc influence.
               </li>
               <li>
-                <strong>Issue up to two orders.</strong> Each order costs political capital, a
-                warhead, or an order slot. The order buttons show the price before you commit.
+                <strong>Issue up to two orders.</strong> Each order consumes one of your two order
+                slots and its listed political cost. Some orders also consume warheads or
+                industrial reserve. The order buttons show the price before you commit. Changed
+                your mind? Undo the last order before ending the turn.
               </li>
               <li>
-                <strong>Keep the bureau busy.</strong> Open Research and start a project. Research
-                points accrue each turn, and completed technologies improve your pools.
+                <strong>Keep the bureau busy.</strong> Open Research and start a project. Opening
+                a project costs research reserve; the project then advances with per-turn
+                research income. Only one project runs at a time, and locked projects list their
+                prerequisites.
               </li>
               <li>
-                <strong>Set the industrial line.</strong> Open Economy to shift allocation between
-                industry, research, political capital, and stability.
+                <strong>Set the industrial line.</strong> Open Economy to set five standing shares
+                of industrial capacity: conventional forces, strategic forces, infrastructure,
+                civil defense, and research. The shares persist until you change them.
               </li>
               <li>
                 <strong>End the turn.</strong> Events arrive before the next orders phase. Read the
-                choices, pick a response, and watch the consequences in the field log.
+                choices and their likely effects, pick a response, read the outcome, and watch
+                the consequences in the field log.
               </li>
             </ol>
           </section>
@@ -71,14 +62,22 @@ export function HelpOverlay({ onClose }: HelpOverlayProps) {
           <section className="help-section">
             <p className="section-kicker">The seven-month clock</p>
             <p>
-              The campaign runs to its turn limit, to a dominant military position, or to midnight
-              on the Doomsday Clock. Strategic strikes are fast and costly: they damage a region
-              and move the clock toward midnight. The ending report separates military victory
-              from civilization survival.
+              The campaign runs to its turn limit, to a bloc controlling 30 of the 48 regions, or
+              to midnight on the Doomsday Clock. Strategic strikes are fast and costly: they
+              damage a region and move the clock toward midnight. The ending report separates
+              military victory from civilization survival.
             </p>
             <p>
-              Escalation, war exhaustion, and the six survival indicators continue to move after
-              the shooting stops. A high military position does not guarantee a survivable peace.
+              During play, escalation at 80 or above advances the Doomsday Clock, war exhaustion
+              at 80 or above reduces every bloc’s stability, two survival indicators below 20
+              reduce stability, and nuclear winter drains food, medical capacity, and electricity.
+              A high military position does not guarantee a survivable peace. A command with no
+              regions, or fewer than eight, cannot claim a victory ending.
+            </p>
+            <p>
+              The AI blocs issue one order each after you end your turn. They can assault rival
+              regions and, under extreme escalation, launch strategic strikes. In Observer mode
+              the AI plays every bloc and events resolve with the first choice.
             </p>
           </section>
 
@@ -87,7 +86,7 @@ export function HelpOverlay({ onClose }: HelpOverlayProps) {
             <dl className="help-definitions">
               <div>
                 <dt>Historical Campaign</dt>
-                <dd>The canonical event order and a pinned seed.</dd>
+                <dd>The first eligible event in archive order, with a pinned seed.</dd>
               </div>
               <div>
                 <dt>Alternate History</dt>
@@ -95,13 +94,26 @@ export function HelpOverlay({ onClose }: HelpOverlayProps) {
               </div>
               <div>
                 <dt>Sandbox</dt>
-                <dd>Your own starting pools, stability, clock, and campaign length.</dd>
+                <dd>Your own starting pools, stability, Doomsday clock, and campaign length.</dd>
               </div>
               <div>
                 <dt>Observer</dt>
-                <dd>The AI plays every bloc; you watch and may pause.</dd>
+                <dd>
+                  The AI plays every bloc; events resolve with the first choice; you watch and may
+                  pause.
+                </dd>
               </div>
             </dl>
+          </section>
+
+          <section className="help-section">
+            <p className="section-kicker">Guided tutorial</p>
+            <p>
+              The in-game tutorial walks through the map, orders, research, industrial
+              allocation, ending a turn, and reading the ending report. It stays beside the
+              interface, waits for each action, and can be skipped at any point. Open it from the
+              title screen, the first-turn callout, or the Tutorial button in the war room.
+            </p>
           </section>
 
           <section className="help-section">
@@ -120,6 +132,7 @@ export function HelpOverlay({ onClose }: HelpOverlayProps) {
             <button
               type="button"
               className="help-toggle"
+              data-cue="toggle"
               onClick={() => toggle('reducedMotion')}
               aria-pressed={preferences.reducedMotion}
             >
@@ -129,15 +142,32 @@ export function HelpOverlay({ onClose }: HelpOverlayProps) {
             <button
               type="button"
               className="help-toggle"
+              data-cue="toggle"
               onClick={() => toggle('sound')}
               aria-pressed={preferences.sound}
             >
               <span>Synthesized sound</span>
               <strong>{preferences.sound ? 'On' : 'Off'}</strong>
             </button>
+            <label className="help-volume">
+              <span>Sound volume</span>
+              <strong>{Math.round(preferences.volume * 100)}%</strong>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(preferences.volume * 100)}
+                aria-label="Sound volume"
+                onChange={(event) =>
+                  onPreferencesChange({ volume: Number(event.target.value) / 100 })
+                }
+              />
+            </label>
             <p>
-              Sound is off by default and uses short synthesized tones only. The reduced-motion
-              setting also follows your system preference until you change it.
+              Synthesized sound is on by default and marks every action, order, event, and ending
+              with a short cue. Use the speaker button in any header to mute it instantly. The
+              reduced-motion setting also follows your system preference until you change it.
             </p>
           </section>
 

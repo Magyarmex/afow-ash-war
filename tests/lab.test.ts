@@ -4,7 +4,7 @@ import {
   LAB_OPTION_BY_ID,
   LAB_PRESETS,
   LAB_SLOTS,
-  LAB_STAT_MAX,
+  LAB_STAT_MAXES,
   computeLabStats,
   projectToSandbox,
 } from '../src/data/lab'
@@ -59,9 +59,9 @@ describe('fictional laboratory content', () => {
         expect(LAB_OPTION_BY_ID[preset.slots[slot.id]]).toBeDefined()
       }
       const stats = computeLabStats(preset)
-      for (const value of Object.values(stats)) {
+      for (const [statId, value] of Object.entries(stats)) {
         expect(value).toBeGreaterThanOrEqual(0)
-        expect(value).toBeLessThanOrEqual(LAB_STAT_MAX)
+        expect(value).toBeLessThanOrEqual(LAB_STAT_MAXES[statId as keyof typeof LAB_STAT_MAXES])
       }
     }
   })

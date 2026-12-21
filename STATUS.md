@@ -1,6 +1,6 @@
 # Status
 
-**Current milestone:** complete — release candidate deployed
+**Current milestone:** M10 — Red-team, sound, and tutorial (in progress; local verification passed, deployment pending)
 **Last completed:** M9 — Balance, QA, release (done)
 
 ## Done
@@ -22,6 +22,7 @@
 - M7 laboratory: five modular slots with four options each, eight presets, custom project editor, live SVG schematic preview, abstract Reach/Subtlety/Resilience/Restraint statistics, save/copy JSON/duplicate/delete, visible fictional disclaimer, title and in-game access, and Sandbox loadout selection. A custom project was created, saved, duplicated, copied, and used in Sandbox; a manual sandbox field overrode the loadout; the project name was persisted and reported in the banner and field log. 91 Vitest tests pass, build and lint pass with no warnings, validation passes, the 30-turn headless run ends at `peace-worth-keeping` with fingerprint `586e1210`, and a 100-campaign AI-vs-AI batch completes with 0 failures. Browser QA covered the laboratory at desktop and narrow widths with no console errors. CI run `50594468185` passed, including the batch; the live page was checked after deployment and matches the local M7 bundles.
 - M8 art, audio, polish, and onboarding: Field Manual with quick start, modes, keyboard reference, display/audio settings, and fiction notice; persistent reduced-motion and synthesized-sound preferences with audio off by default; Web Audio cues for clicks, turns, events, and endings; global `?` shortcut; dialog focus trapping and restoration; first-turn onboarding callout; selected-region pulse, dossier accent, emblem depth, and screen transitions. 95 Vitest tests pass, build and lint pass with no warnings, validation passes, and the 30-turn headless run and 100-campaign batch complete with 0 failures. Browser QA covered the Field Manual from the title, setup, and war room, keyboard open/close, focus trapping, settings persistence, reduced-motion CSS, synthesized sound with no console errors, onboarding dismissal, keyboard region activation, and layouts at 1280×720 and 1920×1080 with no horizontal overflow. CI run `50596408837` passed, including the batch; the live page was checked after deployment and matches the local M8 bundles.
 - M9 balance, QA, and release: a 300-campaign sample completed with 0 failures; the AI strategic-strike targeting bug was fixed and covered by a regression test; a full 30-turn browser human playthrough reached A Peace Worth Keeping (military 28%, civilization survival 80%, resilient); save compatibility covers older saves without a laboratory loadout; the deployed page measured about 541 ms DOMContentLoaded and 672 ms first contentful paint; release notes document features, QA evidence, performance, and known limits. 97 Vitest tests pass, build and lint pass with no warnings, validation passes, and the 100-campaign batch completes with 0 failures. CI run `50597938913` passed, including the batch; the live page matches the local M9 bundles and a fresh browser session opened the Field Manual and started a new campaign without console errors.
+- M10 red-team, sound, and tutorial: engine/content/UI audit fixes; AI one-order parity; allocation floor and research-start reserve; industrial-grant industry cost; regional pressure; Peace Battalion restraint; territory-capped military power; ending thresholds and strategic-defeat handling; stronger save validation; weighted events; 61-entry codex with The Hotline; 35 audio cues on by default; six-step guided tutorial; mobile fixed-modal transform fix; title/setup/dialog/map/lab UX fixes. 116 Vitest tests across 21 files pass; build and lint pass with no warnings; validation passes (61 codex entries, 13,169 words); the headless run ends at `peace-worth-keeping` with fingerprint `0a793e68`; the 300-campaign batch completes with 0 failures. Browser QA covered the full tutorial, order/research/allocation/end-turn/event flow, undo, unavailable-order reasons, dialog Escape and `?` guard, lab dirty-load/close, observer auto-run and pause, keyboard map arrows, mobile dossier scroll, and mobile ending modal with no page errors. CI and live verification are pending for this commit.
 
 ## Measured cost
 
@@ -30,8 +31,8 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 28.76 MXN |
-| Remaining | 271.24 MXN |
+| Measured spend so far | 37.42 MXN |
+| Remaining | 262.58 MXN |
 | M2 spend | 8.44 MXN |
 | M3 spend | 1.92 MXN |
 | M4 spend | 1.00 MXN |
@@ -40,13 +41,14 @@
 | M7 spend | 1.15 MXN |
 | M8 spend | 1.43 MXN |
 | M9 spend | 1.66 MXN |
+| M10 spend | 8.66 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 28.76 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2 implementation, browser QA, and verification, the M3 implementation, browser QA, and verification, the M4 implementation, browser QA, and verification, the M5 implementation, browser QA, and verification, the M6 implementation, browser QA, and verification, the M7 implementation, browser QA, and verification, the M8 implementation, browser QA, and verification, and the M9 implementation, human playthrough, QA, and verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 37.42 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2–M9 implementations, browser QA, and verification, and the M10 red-team, sound, tutorial, and QA pass at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-No further build milestones. The release candidate is live. Remaining roadmap gates G1, G2, and G3 require owner spot checks and the external GPT-6.3 Astra reviews; the owner can use the release notes and CI/QA evidence as the review packet.
+Commit and push the M10 changes, wait for CI, verify the deployed bundle, and record the CI run and live bundle identity in the release notes and status files. Remaining roadmap gates G1, G2, and G3 require owner spot checks and the external GPT-6.3 Astra reviews.
 
 ## Blockers
 

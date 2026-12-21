@@ -6,6 +6,7 @@ import {
 } from '../src/engine/events'
 import { createGame } from '../src/engine/state'
 import type { GameState } from '../src/engine/types'
+import { EVENTS } from '../src/data/events'
 
 function withPending(eventId: string, turn = 3): GameState {
   const state = createGame({ seed: 'EVENTS' })
@@ -75,7 +76,35 @@ describe('events', () => {
     expect(next.regions.mediterranean?.stability).toBe(
       (game.regions.mediterranean?.stability ?? 0) + 2,
     )
+    expect(next.regions.sahel?.alignments.atlantic).toBe(
+      (game.regions.sahel?.alignments.atlantic ?? 0) + 1,
+    )
     expect(next.flags['neutral-conference']).toBeUndefined()
+  })
+
+  it('only offers neutral bases while at least one named state is neutral', () => {
+    const game = createGame({ seed: 'EVENTS' })
+    game.flags['neutral-conference'] = true
+    game.turn = 11
+    game.regions.mediterranean.owner = 'atlantic'
+    game.regions.arabia.owner = 'union'
+
+    expect(eligibleEvents(game).map((event) => event.id)).not.toContain('neutral-bases')
+
+    game.regions.mediterranean.owner = 'neutral'
+    expect(eligibleEvents(game).map((event) => event.id)).toContain('neutral-bases')
+  })
+
+  it('makes the last spring political alignment real', () => {
+    const game = withPending('the-last-spring', 12)
+    const before = game.regions.sahel.alignments.atlantic
+    const next = applyEventChoice(game, 'the-last-spring', 'invest')
+
+    expect(next.regions.sahel.alignments.atlantic).toBe(before + 2)
+  })
+
+  it('uses non-uniform event weights in alternate history', () => {
+    expect(new Set(EVENTS.map((event) => event.weight)).size).toBeGreaterThan(1)
   })
 
   it('rejects a choice for an event that is not pending', () => {

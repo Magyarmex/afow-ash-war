@@ -27,7 +27,7 @@ The archive layer is paper, phosphor, ink, stamps, and analog instruments. The h
 | `--red` | `#b43b2c` | Doomsday Clock, escalation, critical alerts |
 | `--red-deep` | `#7e241d` | Deep danger, stamps, midnight |
 | `--sage` | `#7f9384` | Map land, neutral states, secondary data |
-| `--blue` | `#4e6e8e` | NATO bloc accent |
+| `--blue` | `#4e6e8e` | Atlantic bloc accent |
 | `--gold` | `#b88a3d` | Shanghai Pact accent |
 | `--line` | `rgba(231,223,200,0.18)` | Hairlines, dividers, graticules |
 
@@ -46,10 +46,10 @@ The bloc colors are desaturated and archival. They are not neon team colors. The
 Composition: **poster-like cover — title left, globe right, command-center silhouette and feature strip at the bottom**.
 
 - Background: ink, a red/orange horizon glow, a paper grain, and a very low-contrast scanline. No glowing gradient orbs.
-- Top bar: `AFOW / STRATEGIC COMMAND` on the left; `ALTERNATE 1983 / 11:57` on the right. The `11:57` is the Doomsday Clock readout.
-- Left: three bloc banners (Atlantic teal, Union red, Shanghai gold) with original emblems; the title **AFOW: The Ash War** in Barlow Condensed 700; the slogan **Win the war. Save the world.** in display caps with red rules; the secondary tagline *Victory is not survival.*; a one-line frame: "A turn-based geopolitical strategy game and interactive military encyclopedia."; and the `New Operation` control with an honest status line.
+- Top bar: `AFOW / STRATEGIC COMMAND` on the left; `ALTERNATE 1983 / 11:30` on the right. The `11:30` is the starting Doomsday Clock readout.
+- Left: three bloc banners (Atlantic teal, Union red, Shanghai gold) with original emblems; the title **AFOW: The Ash War** in Barlow Condensed 700; the slogan **Win the war. Save the world.** in display caps with red rules; the secondary tagline *Victory is not survival.*; a one-line frame: "A turn-based geopolitical strategy game and interactive military encyclopedia."; and the primary operation control with an honest status line. `Continue Operation` is primary when a save exists; `New Operation` is secondary and requires confirmation before replacing a save.
 - Right: an orthographic globe with cream land, dark ocean, a red/orange horizon, an orbital ring, and a satellite/station. It is the hero visual, not a flat map.
-- Bottom: a command-center silhouette — three figures at a map table, monitors on either side, red/amber screen glow — behind a four-item feature strip: turn-based geopolitical strategy, interactive military encyclopedia, fictional WMD laboratory, civilization collapse & Age of Ashes.
+- Bottom: a command-center silhouette — three figures at a map table, monitors on either side, red/amber screen glow — behind a four-item feature strip: turn-based geopolitical strategy, interactive military encyclopedia, fictional WMD laboratory, civilization collapse & survival outcomes.
 - The paper Doomsday Clock dossier is no longer the title-screen hero; the Clock remains a recurring motif in the top bar, HUD, and end report. Paper dossiers remain the material of the research and diplomacy screens.
 - Motion: one page-load reveal (title and globe settle in), then stillness. Respect `prefers-reduced-motion`.
 
@@ -61,7 +61,7 @@ The full reference board is in `docs/reference/`. Use it for composition, densit
 - The HUD is a narrow instrument strip: turn, industry, research, political capital, war exhaustion, Doomsday Clock. Use mono numerals.
 - Region dossiers open as paper cards with a classification header, a small schematic, and a short paragraph.
 - The order panel is a typed order sheet, not a SaaS form. Buttons are stamped or underlined, not pill-shaped.
-- Tabs are file folders: Industry, Research, Diplomacy, Forces, Strategic, Log.
+- The right-hand panel uses two file-folder tabs, Orders and Dossier; the top navigation carries Research, Economy, Field Log, Field Archive, Laboratory, and Field Manual.
 
 ## Encyclopedia
 
@@ -79,7 +79,7 @@ The full reference board is in `docs/reference/`. Use it for composition, densit
 
 ## Emblems and iconography
 
-- Three original bloc emblems: NATO (blue), Warsaw (red), Shanghai (gold). Use geometric, archival marks: a compass rose, a broken ring, a tiered gate, a signal tower. No real flags, real coats of arms, or real military insignia.
+- Three original bloc emblems: Atlantic (blue), Union (red), Shanghai (gold). Use geometric, archival marks: a compass rose, a broken ring, a tiered gate, a signal tower. No real flags, real coats of arms, or real military insignia.
 - System icons are schematic line drawings: orbital platform, warhead, radar, railgun, shelter, reactor. Use consistent stroke weight and no glow.
 - The Doomsday Clock is a recurring motif: title, HUD, end report.
 
@@ -88,7 +88,7 @@ The full reference board is in `docs/reference/`. Use it for composition, densit
 - Motion answers action: a panel opens, a card stamps, a turn resolves. Do not animate every card on scroll.
 - One orchestrated title reveal. One turn-resolution sequence. One end-report reveal.
 - Reduced motion: no transitions, no scanline animation, no parallax.
-- Audio: minimal synthesized clicks, stamps, teletype, and low drones. Off by default. No external music. The user can enable it.
+- Audio: 35 short synthesized cues for navigation, orders, events, endings, research, laboratory actions, and tutorial progress. On by default at a modest volume; the user can mute it. No external music or audio assets.
 
 ## Do not
 

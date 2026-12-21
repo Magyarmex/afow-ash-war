@@ -51,4 +51,32 @@ describe('civilization collapse', () => {
     expect(game.clock.doomsday).toBe(doomsday - 1)
     expect(game.blocs.atlantic.stability).toBeLessThan(stability)
   })
+
+  it('cools escalation when the Peace Battalion is strong', () => {
+    const game = createGame({ seed: 'COLLAPSE' })
+    game.clock.escalation = 50
+    game.clock.peaceBattalion = 60
+
+    applyGlobalPressureInPlace(game)
+
+    expect(game.clock.escalation).toBe(49)
+  })
+
+  it('feeds broad regional failure into the global indicators', () => {
+    const game = createGame({ seed: 'COLLAPSE' })
+    for (const region of Object.values(game.regions)) {
+      region.food = 10
+      region.infrastructure = 10
+      region.stability = 10
+    }
+    const food = game.indicators.food
+    const electricity = game.indicators.electricity
+    const government = game.indicators.government
+
+    applyGlobalPressureInPlace(game)
+
+    expect(game.indicators.food).toBe(food - 1)
+    expect(game.indicators.electricity).toBe(electricity - 1)
+    expect(game.indicators.government).toBe(government - 1)
+  })
 })
