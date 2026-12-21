@@ -34,7 +34,9 @@ import type {
   OrderType,
   RegionId,
 } from '../engine/types'
-import { endingCue, playCue } from '../ui/audio'
+import { BattleOrders } from './BattleOrders'
+import { fieldOptions, nextReport, ourFront } from '../engine/field'
+import { endingCue, playCue, orderCue } from '../ui/audio'
 import { formatDoomsday } from '../ui/format'
 import { blocName, blocShortName, ownerClass } from '../ui/format'
 import type { Preferences } from '../ui/preferences'
@@ -90,7 +92,7 @@ interface LiveCampaignRoomProps {
   helpOpen?: boolean
 }
 
-type OverlayKind = 'research' | 'allocation' | 'log' | 'objectives' | 'strike' | null
+type OverlayKind = 'support' | 'research' | 'allocation' | 'log' | 'objectives' | 'strike' | null
 const START_DATE = Date.UTC(1983, 2, 1)
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -177,8 +179,20 @@ export function LiveCampaignRoom({
     () => playerUnits[0]?.id ?? null,
   )
   const [selectedRegionId, setSelectedRegionId] = useState<RegionId | null>(
-    () => playerUnits[0]?.regionId ?? 'rhine',
+    () =>
+      game.battles[playerUnits[0]?.engagedBattleId ?? '']?.regionId ??
+      playerUnits[0]?.regionId ??
+      'rhine',
   )
+  const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    const close = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) setExpanded(false)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [expanded])
   const [overlay, setOverlay] = useState<OverlayKind>(null)
   const [codexOpen, setCodexOpen] = useState(false)
   const [codexEntryId, setCodexEntryId] = useState<string | null>(null)
@@ -199,6 +213,7 @@ export function LiveCampaignRoom({
   const selectedBattle = selectedRegionId
     ? battles.find((battle) => battle.regionId === selectedRegionId)
     : undefined
+  const myFront = selectedBattle && ourFront(game, selectedBattle) ? selectedBattle : undefined
   const selectedRegionUnits = selectedRegionId
     ? Object.values(game.units)
         .filter((unit) => unit.regionId === selectedRegionId && unit.strength > 0)
@@ -219,6 +234,11 @@ export function LiveCampaignRoom({
   const plan = routes.find((r) => r.region.id === selectedRegionId)?.plan
   const available = campaignMissions(game)
   const missions = available.filter((m) => !missionDone(game, m))
+  // Guide players to the free envoy reward before the parallel project costs.
+  const suggested =
+    missions[0]?.id === 'research'
+      ? (missions.find((m) => m.id === 'envoy') ?? missions[0])
+      : missions[0]
   const earned = available.length - missions.length
   const lastGame = useRef(game)
   useEffect(() => {
@@ -238,6 +258,17 @@ export function LiveCampaignRoom({
         r.owner !== previous.regions[r.id].owner &&
         (r.owner === game.playerBloc || previous.regions[r.id].owner === game.playerBloc),
     )
+    const contact = Object.values(game.battles).find(
+      (b) => ourFront(game, b) && !previous.battles[b.id],
+    )
+    const held = Object.values(previous.battles).find(
+      (b) => ourFront(previous, b) && !game.battles[b.id],
+    )
+    if (changed) playCue(changed.owner === game.playerBloc ? 'secured' : 'retreat')
+    else if (fallen) playCue('retreat')
+    else if (contact) playCue('contact')
+    else if (held) playCue(held.defenderBloc === game.playerBloc ? 'secured' : 'retreat')
+    else if (reply) playCue(reply.status === 'accepted' ? 'treaty' : 'rejected')
     if (previous.clock.escalation < 80 && game.clock.escalation >= 80) {
       playCue('warning')
       setMessage(
@@ -251,13 +282,25 @@ export function LiveCampaignRoom({
             ? ' secured.'
             : ' lost to ' + blocShortName(changed.owner) + '.'),
       )
+    else if (contact)
+      setMessage(
+        'Battle for ' + regionName(contact.regionId) + '. Select the front for battle orders.',
+      )
+    else if (held)
+      setMessage(
+        regionName(held.regionId) +
+          (held.defenderBloc === game.playerBloc ? ' held.' : ' attack repelled.'),
+      )
     else if (reply) setMessage(blocShortName(reply.to) + ' ' + reply.status + ' your offer.')
   }, [game])
   const previousEarned = useRef(earned)
   useEffect(() => {
     if (earned > previousEarned.current) {
-      playCue('research-complete')
-      setMessage(game.log[game.log.length - 1]?.message ?? 'Mission complete')
+      playCue('objective')
+      const reward = game.log[game.log.length - 1]?.message ?? 'Mission complete'
+      setMessage((prior) =>
+        prior && reward.startsWith('New ground') ? prior + ' ' + reward : reward,
+      )
     }
     previousEarned.current = earned
   }, [earned, game.log])
@@ -265,7 +308,13 @@ export function LiveCampaignRoom({
   const isObserver = game.mode === 'observer'
   const isRunning = game.phase === 'orders' && !game.operational.paused
   const hasOverlay =
-    overlay !== null || codexOpen || labOpen || diplomacyOpen || helpOpen || game.phase !== 'orders'
+    expanded ||
+    overlay !== null ||
+    codexOpen ||
+    labOpen ||
+    diplomacyOpen ||
+    helpOpen ||
+    game.phase !== 'orders'
 
   useEffect(() => {
     if (!game.live || game.phase !== 'orders' || game.operational.paused) return
@@ -344,11 +393,11 @@ export function LiveCampaignRoom({
       if (hasOverlay || game.phase === 'ended') return
       event.preventDefault()
       onChange(toggleOperationalPause(game))
-      playCue('toggle')
+      playCue(isRunning ? 'pause' : 'toggle')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [game, hasOverlay, onChange])
+  }, [game, hasOverlay, onChange, isRunning])
 
   const announce = (next: GameState) => {
     setMessage(next.log[next.log.length - 1]?.message ?? null)
@@ -356,20 +405,26 @@ export function LiveCampaignRoom({
 
   const handlePause = () => {
     onChange(toggleOperationalPause(game))
-    playCue('toggle')
+    playCue(isRunning ? 'pause' : 'toggle')
   }
 
   const handleSpeed = (speed: OperationalSpeed) => {
     onChange(setOperationalSpeed(game, speed))
-    playCue('select')
+    playCue('speed')
   }
 
   const handleUnitSelect = (unitId: string) => {
     const unit = game.units[unitId]
     if (!unit) return
     setSelectedUnitId(unitId)
-    setSelectedRegionId(unit.regionId)
-    playCue('select')
+    if (window.innerWidth <= 720)
+      document.getElementById('theatre')?.scrollIntoView({ block: 'start' })
+    setSelectedRegionId(
+      unit.engagedBattleId
+        ? (game.battles[unit.engagedBattleId]?.regionId ?? unit.regionId)
+        : unit.regionId,
+    )
+    playCue('pin')
   }
 
   const handleRegionSelect = (regionId: RegionId) => {
@@ -385,7 +440,7 @@ export function LiveCampaignRoom({
       const next = issueOperationalOrder(game, effectiveSelectedUnitId, regionId)
       onChange(next)
       announce(next)
-      playCue('order')
+      playCue(next.units[effectiveSelectedUnitId].order?.kind === 'attack' ? 'assault' : 'deploy')
     } catch (caught) {
       playCue('error')
       setMessage(caught instanceof Error ? caught.message : 'The order could not be issued.')
@@ -394,7 +449,9 @@ export function LiveCampaignRoom({
 
   const handleFrontSelect = (regionId: RegionId) => {
     setSelectedRegionId(regionId)
-    playCue('select')
+    playCue('dispatch')
+    if (window.innerWidth <= 720)
+      document.getElementById('theatre')?.scrollIntoView({ block: 'start' })
   }
 
   const handleHold = () => {
@@ -404,7 +461,7 @@ export function LiveCampaignRoom({
       const next = cancelOperationalOrder(game, effectiveSelectedUnitId)
       onChange(next)
       announce(next)
-      playCue('order')
+      playCue('back')
     } catch (caught) {
       playCue('error')
       setMessage(caught instanceof Error ? caught.message : 'The order could not be cancelled.')
@@ -418,7 +475,7 @@ export function LiveCampaignRoom({
       const next = reinforceOperationalUnit(game, effectiveSelectedUnitId)
       onChange(next)
       announce(next)
-      playCue('order')
+      playCue('supplies')
     } catch (caught) {
       playCue('error')
       setMessage(
@@ -440,7 +497,7 @@ export function LiveCampaignRoom({
       const next = issueOrder(game, orderType, selectedRegionId)
       onChange(next)
       announce(next)
-      playCue('order')
+      playCue(orderCue(orderType))
     } catch (caught) {
       playCue('error')
       setMessage(caught instanceof Error ? caught.message : 'The order could not be issued.')
@@ -456,7 +513,7 @@ export function LiveCampaignRoom({
     const next = fieldDesign(game, project)
     onChange(next)
     setMessage(`Design fielded: ${project.name || 'Untitled project'}.`)
-    playCue('research-complete')
+    playCue('field')
   }
 
   const openResearch = () => {
@@ -501,6 +558,15 @@ export function LiveCampaignRoom({
     next.operational.paused = true
     onChange(next)
   }
+  const advanceToReport = () => {
+    const next = nextReport(game)
+    const contact = Object.values(next.battles).find(
+      (b) => ourFront(next, b) && !game.battles[b.id],
+    )
+    if (contact) setSelectedRegionId(contact.regionId)
+    setMessage('Advanced to day ' + next.operational.day + ' · Clock paused')
+    onChange(next)
+  }
   const playerName = blocName(game.playerBloc)
   const projects = [player.currentResearch, player.currentCivilResearch].filter(Boolean)
   const latest = game.log[game.log.length - 1]
@@ -516,7 +582,7 @@ export function LiveCampaignRoom({
     document.getElementById(target)?.scrollIntoView({ block: 'start' })
   return (
     <main className="command" id="command">
-      <header className="command-head">
+      <header className="command-head" inert={expanded}>
         <div className={`identity ${ownerClass(game.playerBloc)}`}>
           <BlocEmblem bloc={game.playerBloc} />
           <div>
@@ -551,11 +617,23 @@ export function LiveCampaignRoom({
           <button
             className="step-day"
             disabled={isRunning || game.phase !== 'orders'}
+            data-cue="day"
             onClick={advanceDay}
             title="Advance one day while paused"
           >
             +1 day
           </button>
+          {!isObserver && (
+            <button
+              className="step-day report-step"
+              data-cue="dispatch"
+              disabled={isRunning || game.phase !== 'orders'}
+              onClick={advanceToReport}
+              title="Skip to your next battle, arrival, offer reply or weekly report"
+            >
+              Next report
+            </button>
+          )}
           <div className="rates" role="group" aria-label="Clock speed">
             {OPERATIONAL_SPEEDS.map((speed) => (
               <button
@@ -583,7 +661,7 @@ export function LiveCampaignRoom({
         </div>
       </header>
 
-      <nav className="stations" aria-label="Command sections">
+      <nav className="stations" inert={expanded} aria-label="Command sections">
         <button onClick={openObjectives}>
           <Icon name="aim" />
           Objectives{' '}
@@ -632,7 +710,7 @@ export function LiveCampaignRoom({
         </p>
       )}
 
-      <section className="reserves" aria-label="Resources and weekly income">
+      <section className="reserves" inert={expanded} aria-label="Resources and weekly income">
         {[
           ['Industry', player.industry, '+' + economy.industryIncome + '/wk'],
           ['Research', player.research, '+' + economy.researchIncome + '/wk'],
@@ -651,7 +729,7 @@ export function LiveCampaignRoom({
         ))}
       </section>
       <div className="command-body">
-        <aside className="formations" id="forces">
+        <aside className="formations" inert={expanded} id="forces">
           <div className="bloc-art-wrap">
             <div className={`bloc-art art-${game.playerBloc}`} />
           </div>
@@ -688,6 +766,7 @@ export function LiveCampaignRoom({
                   try {
                     const next = rebuildFormation(game, u.id, selectedRegionId)
                     onChange(next)
+                    playCue('supplies')
                     setSelectedUnitId(u.id)
                     announce(next)
                   } catch (e) {
@@ -708,6 +787,7 @@ export function LiveCampaignRoom({
               {regionName(b.regionId)} · {Math.round(b.progress)}%
               <small>
                 {blocShortName(b.attackerBloc)} vs {blocShortName(b.defenderBloc)}
+                {!isObserver && ourFront(game, b) && !b.commitment && <b> · Orders ready</b>}
               </small>
             </button>
           ))}
@@ -719,9 +799,13 @@ export function LiveCampaignRoom({
             <StatBar label="Survival" value={computeCivilizationIndex(game)} />
           </button>
         </aside>
-        <section className="theatre" data-tutorial="map" id="theatre">
+        <section
+          className={expanded ? 'theatre is-expanded' : 'theatre'}
+          data-tutorial="map"
+          id="theatre"
+        >
           <div className="map-heading">
-            <h3>World map</h3>
+            <h3>{expanded ? 'War table · Paused' : 'War table'}</h3>
             <select
               aria-label="Inspect region"
               value={selectedRegionId ?? ''}
@@ -742,19 +826,54 @@ export function LiveCampaignRoom({
             ))}
           </div>
           <OperationalMap
+            expanded={expanded}
+            expand={() => setExpanded(!expanded)}
             state={operationalMapState(game)}
             selectedRegionId={selectedRegionId}
             selectedUnitId={effectiveSelectedUnitId}
             onSelectRegion={handleRegionSelect}
             onSelectUnit={handleUnitSelect}
             onSelectBattle={handleFrontSelect}
+            options={targetOptions.map(({ region, plan: p }) => ({
+              id: region.id,
+              days: p?.days ?? 0,
+              kind: p?.order?.kind ?? '',
+            }))}
             preview={plan?.order}
           />
           {isObserver ? (
             <p>All blocs are under AI control. Select a region to inspect the front.</p>
           ) : (
             <section className="planner" data-tutorial="orders">
-              {selectedUnit && (
+              {myFront && (
+                <div className="combat-strip">
+                  <div>
+                    <strong>
+                      {myFront.attackerBloc === game.playerBloc ? 'Attacking' : 'Defending'}{' '}
+                      {regionName(myFront.regionId)}
+                    </strong>
+                    <small>
+                      Attack {Math.round(myFront.progress)}% · {myFront.lastDelta >= 0 ? '+' : ''}
+                      {myFront.lastDelta.toFixed(1)} today · Day {myFront.days}/20
+                    </small>
+                  </div>
+                  {myFront.commitment ? (
+                    <b>
+                      {fieldOptions(game, myFront).find((o) => o.id === myFront.commitment)?.name}{' '}
+                      committed
+                    </b>
+                  ) : (
+                    <button
+                      className="execute"
+                      data-cue="dispatch"
+                      onClick={() => setOverlay('support')}
+                    >
+                      Battle orders
+                    </button>
+                  )}
+                </div>
+              )}
+              {selectedUnit && !(myFront && selectedUnit.engagedBattleId === myFront.id) && (
                 <>
                   <div className="route-choice">
                     <strong>
@@ -799,10 +918,19 @@ export function LiveCampaignRoom({
                     </div>
                   ) : (
                     <p>
-                      {plan?.error ??
+                      {selectedUnit.engagedBattleId ? (
+                        <button
+                          className="front-link"
+                          onClick={() => handleUnitSelect(selectedUnit.id)}
+                        >
+                          Go to {orderSummary(selectedUnit).replace('Engaged at ', '')} battle →
+                        </button>
+                      ) : (
+                        (plan?.error ??
                         (selectedUnit.order
                           ? orderSummary(selectedUnit) + (isRunning ? '' : '. Resume to advance.')
-                          : 'Select a region to preview a route. Choose Move or Attack to confirm.')}
+                          : 'Choose a destination to preview a route. Drag to pan or scroll to zoom.'))
+                      )}
                     </p>
                   )}
                 </>
@@ -825,17 +953,22 @@ export function LiveCampaignRoom({
           </button>
         </section>
 
-        <aside id="details" className="intel" aria-label="Formation and region details">
-          {!isObserver && missions.length > 0 && (
+        <aside
+          id="details"
+          className="intel"
+          inert={expanded}
+          aria-label="Formation and region details"
+        >
+          {!isObserver && suggested && (
             <button className="mission" onClick={openObjectives}>
               <span>
                 <Icon name="aim" />
-                {missions[0].name}
+                {suggested.name}
                 <Icon name="next" />
               </span>
-              {missions[0].task}{' '}
+              {suggested.task}{' '}
               <b>
-                +{missions[0].reward} {missions[0].resource}
+                +{suggested.reward} {suggested.resource}
               </b>
             </button>
           )}
@@ -924,6 +1057,17 @@ export function LiveCampaignRoom({
           </div>
         </aside>
       </div>
+      {overlay === 'support' && myFront && (
+        <BattleOrders
+          game={game}
+          battle={myFront}
+          onClose={() => setOverlay(null)}
+          onChange={(next) => {
+            onChange(next)
+            announce(next)
+          }}
+        />
+      )}
       {overlay === 'objectives' && (
         <CampaignStatus game={game} onClose={() => setOverlay(null)} onOpen={openStation} />
       )}

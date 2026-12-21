@@ -27,13 +27,26 @@ export function HelpOverlay({ onClose, preferences, onPreferencesChange }: HelpO
                 shows owner, terrain, garrison, fortification, and active battles.
               </li>
               <li>
+                <strong>Explore the war table.</strong> Expand pauses time. Drag to pan, scroll or
+                pinch to zoom, and twist or Shift-drag to rotate. Locate centers the selected
+                region. Choose Plan and drag to draw temporary arrows. They stay on this table until
+                you clear them or leave the operation. Switch to Pan to select a region. With map
+                focus, use WASD, Q/E, +/−, F and 0. Escape closes the expanded view.
+              </li>
+              <li>
+                <strong>Act at the front.</strong> While paused, Next report advances to an arrival,
+                a battle starting or ending, a diplomatic reply or the weekly report. Select one of
+                your active fronts for Battle orders. Spend reserves to push, resupply your
+                formations or evacuate civilians. You can do this once per battle.
+              </li>
+              <li>
                 <strong>Preview a route.</strong> Pick a region or use Choose destination. Move
                 through your own territory or attack across a friendly border. Compare power against
                 defense, then confirm Move or Attack. Other armies can join the same front. At 100%
-                attackers take the region. Capturing a region adds one escalation point, or two
-                for strategic value 5. At zero or after 20 days defenders hold. Use Hold
-                position to cancel a route before battle. Rebuild a lost army in uncontested
-                territory for 12 conventional reserves.
+                attackers take the region. Capturing a region adds one escalation point, or two for
+                strategic value 5. At zero or after 20 days defenders hold. Use Hold position to
+                cancel a route before battle. Rebuild a lost army in uncontested territory for 12
+                conventional reserves.
               </li>
               <li>
                 <strong>Use regional orders.</strong> Fortify, industrial grant, civil defense,
@@ -42,10 +55,16 @@ export function HelpOverlay({ onClose, preferences, onPreferencesChange }: HelpO
                 operational movement order.
               </li>
               <li>
+                <strong>Handle shortages.</strong> Crisis choices can spend more than you have.
+                Emergency levies cost one stability for every four missing reserve points, rounded
+                up. Check the levy before confirming.
+              </li>
+              <li>
                 <strong>Keep the bureaux busy.</strong> Open Research to run one military and one
                 civil project in parallel. Opening a project costs research reserve; projects
                 advance with weekly research income. Open the Design Bureau to field a laboratory
-                draft once for a permanent campaign bonus. To field another, use a new draft with a different mix of modules.
+                draft once for a permanent campaign bonus. To field another, use a new draft with a
+                different mix of modules.
               </li>
               <li>
                 <strong>Set the industrial line.</strong> Open Economy to set five standing shares

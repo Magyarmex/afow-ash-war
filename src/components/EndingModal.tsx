@@ -1,3 +1,4 @@
+import { campaignMissions, missionDone } from '../engine/missions'
 import type { GameState } from '../engine/types'
 import { blocName, formatCountdown, formatDoomsday } from '../ui/format'
 import { Modal } from './Modal'
@@ -34,6 +35,13 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
   return (
     <Modal title={ending.title} eyebrow="End of operation" className="modal--ending">
       <p className="ending-summary">{ending.summary}</p>
+      {game.mode !== 'observer' && (
+        <p className="crisis-pools">
+          Missions {campaignMissions(game).filter((m) => missionDone(game, m)).length}/
+          {campaignMissions(game).length} · Designs fielded {game.fieldedDesigns.length} ·
+          Agreements {game.diplomacy.offers.filter((o) => o.status === 'accepted').length}
+        </p>
+      )}
       <div className="ending-scores">
         <div className="ending-score">
           <span className="ending-score__label">Military position</span>
@@ -99,7 +107,9 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
         </div>
         <div>
           <dt>Regions held</dt>
-          <dd>{regionsHeld} / {Object.keys(game.regions).length}</dd>
+          <dd>
+            {regionsHeld} / {Object.keys(game.regions).length}
+          </dd>
         </div>
         <div>
           <dt>Technologies</dt>
@@ -123,13 +133,7 @@ export function EndingModal({ game, onTitle, onNewOperation }: EndingModalProps)
         >
           New operation
         </button>
-        <button
-          type="button"
-          className="stamp-button"
-          data-cue="back"
-          onClick={onTitle}
-          autoFocus
-        >
+        <button type="button" className="stamp-button" data-cue="back" onClick={onTitle} autoFocus>
           Return to title
         </button>
       </div>

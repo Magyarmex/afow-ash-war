@@ -42,7 +42,7 @@ export function DiplomacyOverlay({ game, onChange, onClose }: DiplomacyOverlayPr
     try {
       setError(null)
       onChange(action())
-      playCue(cue)
+      playCue(cue === 'order' ? 'diplomacy' : cue)
     } catch (caught) {
       playCue('error')
       setError(caught instanceof Error ? caught.message : 'The diplomatic action failed.')

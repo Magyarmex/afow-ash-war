@@ -889,3 +889,81 @@
     width: clamp(270px, 23.5vw, 365px);
   }
 }
+.combat-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 7px;
+  color: var(--amber);
+}
+.combat-strip strong {
+  font: 600 19px var(--display);
+  text-transform: uppercase;
+}
+.combat-strip b {
+  font: 500 12px var(--mono);
+  text-align: right;
+}
+.command .front b,
+.command .front-link {
+  color: var(--amber);
+}
+.intervention progress {
+  width: 100%;
+  accent-color: var(--amber);
+}
+.intervention b {
+  font: 500 13px var(--mono);
+  color: var(--amber);
+}
+.intervention button:not(.stamp-button) {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  background: #191c18;
+  border: 1px solid #70624a;
+  color: var(--cream);
+  font: 400 13px/1.5 var(--mono);
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+}
+.intervention button:not(.stamp-button) strong {
+  font: 600 21px var(--display);
+  color: var(--amber);
+}
+.intervention button:not(.stamp-button):hover {
+  border-color: var(--amber);
+  background: #34291b;
+}
+.intervention button:disabled {
+  opacity: 0.6;
+}
+.intervention p {
+  margin: 10px 0;
+}
+.command .report-step {
+  color: var(--amber);
+}
+.command:has(.is-expanded) .game-toast {
+  bottom: 10px;
+}
+@media (max-width: 720px) {
+  .command .time-deck:has(.report-step) {
+    grid-template-columns: 1fr auto auto auto;
+    gap: 4px;
+  }
+  .command .time-deck:has(.report-step) .day {
+    display: block;
+    font-size: 14px;
+  }
+  .command .time-deck .day small {
+    max-width: none;
+    font-size: 9px;
+  }
+  .command .combat-strip .execute {
+    font-size: 15px;
+    padding: 9px;
+  }
+}

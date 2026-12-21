@@ -1,0 +1,162 @@
+.command .theatre.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  min-height: 0;
+  overflow: auto;
+  background-color: #101816;
+}
+body:has(.theatre.is-expanded) {
+  overflow: hidden;
+}
+.command .is-expanded :is(.ticker, .map-shortcuts) {
+  display: none;
+}
+.command .atlas {
+  margin: 7px 0 4px;
+  border: 1px solid #85baa735;
+  min-height: 195px;
+}
+.atlas svg.war-map {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.atlas .war-map:active {
+  cursor: grabbing;
+}
+.atlas[data-tool='rotate'] .war-map,
+.atlas[data-tool='rotate'] .war-map * {
+  cursor: ew-resize;
+}
+.atlas[data-tool='plan'] .war-map,
+.atlas[data-tool='plan'] .war-map * {
+  cursor: crosshair;
+}
+.atlas .war-map__graticule {
+  stroke: #aad7bd33;
+  stroke-width: 0.65;
+}
+.atlas .live-map-region {
+  stroke-width: 0.7;
+}
+.chart-labels {
+  pointer-events: none;
+  font: 500 10px var(--mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #faf5de;
+  filter: drop-shadow(0 1px 2px #111);
+}
+.chart-labels text {
+  stroke: #111b1a;
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.chart-labels .priority {
+  font-weight: 600;
+  font-size: 12px;
+  fill: #ffde89;
+}
+.chart-tools {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 2px 0 7px;
+}
+.command .chart-tools button {
+  border: 1px solid #83938e50;
+  color: #d1d9ce;
+  flex: 1;
+  font: 500 12px var(--mono);
+  padding: 7px 4px;
+  white-space: nowrap;
+  background: #0c15158c;
+}
+.command .chart-tools button[aria-pressed='true'] {
+  color: var(--amber);
+  border-color: #ba9355;
+  background: #41331f;
+}
+.command .chart-tools .expand-map {
+  color: #fbdfb3;
+}
+.chart-readout,
+.chart-note {
+  position: absolute;
+  padding: 4px 7px;
+  background: #071514ce;
+  color: #cfddce;
+  pointer-events: none;
+  left: 5px;
+  bottom: 4px;
+  font: 500 11px var(--mono);
+}
+.chart-readout b {
+  display: inline-block;
+  color: #ffbb77;
+  font-size: 16px;
+}
+.chart-note {
+  top: 4px;
+  bottom: auto;
+  color: #ffda75;
+}
+@media (max-width: 1190px) {
+  .command .chart-tools button {
+    font-size: 11px;
+    padding: 7px 3px;
+  }
+  .chart-tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 720px) {
+  .command .chart-tools {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .command .chart-tools button {
+    padding: 8px 0;
+    min-height: 37px;
+  }
+  .chart-tools .expand-map {
+    grid-column: span 2;
+  }
+  .command .atlas {
+    min-height: 238px;
+    margin-inline: -6px;
+  }
+  .command .chart-labels {
+    font-size: 9px;
+  }
+  .is-expanded .map-heading h3 {
+    font-size: 14px;
+  }
+}
+.atlas .standing-route {
+  fill: none;
+  stroke: #fff0c3;
+  stroke-width: 1.8;
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
+.atlas .live-map-arrow {
+  filter: drop-shadow(0 1px 1px #000);
+}
+.atlas .war-map:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: -2px;
+}
+.atlas .war-map:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas .live-map-arrow {
+    animation: none;
+  }
+}
+html[data-reduced-motion='true'] .atlas :is(.live-map-arrow, .live-battle-bubble__pulse) {
+  animation: none;
+}

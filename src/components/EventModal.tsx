@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { EVENT_BY_ID } from '../data/events'
-import { applyEventChoice } from '../engine/events'
+import { applyEventChoice, emergencyLevy } from '../engine/events'
 import type { GameState } from '../engine/types'
 import { describeEventEffects } from '../ui/format'
 import { Modal } from './Modal'
@@ -20,9 +20,10 @@ export function EventModal({ game, onChange, onOpenCodex }: EventModalProps) {
   const event = EVENT_BY_ID[eventId]
   if (!event) return null
   const selectedChoice = selectedChoiceId
-    ? event.choices.find((choice) => choice.id === selectedChoiceId) ?? null
+    ? (event.choices.find((choice) => choice.id === selectedChoiceId) ?? null)
     : null
 
+  const player = game.blocs[game.playerBloc]
   const choose = (choiceId: string) => {
     try {
       setError(null)
@@ -40,10 +41,19 @@ export function EventModal({ game, onChange, onOpenCodex }: EventModalProps) {
       tutorialId="event-modal"
     >
       <p className="event-modal__body">{event.body}</p>
+      <p className="crisis-pools">
+        Industry {player.industry} · Research {player.research} · Political {player.political} ·
+        Stability {player.stability}% · {game.clock.doomsday} min to midnight
+      </p>
       {selectedChoice ? (
         <section className="event-resolution" role="status" aria-live="polite">
           <p className="section-kicker">Outcome / {selectedChoice.label}</p>
           <p className="event-resolution__text">{selectedChoice.resultText}</p>
+          <p className="crisis-pools">
+            {describeEventEffects(selectedChoice.effects).join(' · ')}
+            {emergencyLevy(game, selectedChoice.effects) > 0 &&
+              ` · Shortfall levy −${emergencyLevy(game, selectedChoice.effects)} stability`}
+          </p>
           <div className="event-resolution__actions">
             <button
               type="button"
@@ -68,31 +78,29 @@ export function EventModal({ game, onChange, onOpenCodex }: EventModalProps) {
         <div className="event-modal__choices">
           {event.choices.map((choice, index) => {
             const effects = describeEventEffects(choice.effects)
+            const levy = emergencyLevy(game, choice.effects)
+            if (levy) effects.push('Shortfall levy −' + levy + ' stability')
             return (
-          <button
-            key={choice.id}
-            type="button"
-            className="event-choice"
-            data-cue="event-choice"
-            onClick={() => setSelectedChoiceId(choice.id)}
-            autoFocus={index === 0}
-          >
-            <span className="event-choice__label">{choice.label}</span>
-            <span className="event-choice__description">{choice.description}</span>
-            {effects.length > 0 ? (
-              <span className="event-choice__effects">{effects.join(' · ')}</span>
-            ) : null}
-          </button>
+              <button
+                key={choice.id}
+                type="button"
+                className="event-choice"
+                data-cue="event-choice"
+                onClick={() => setSelectedChoiceId(choice.id)}
+                autoFocus={index === 0}
+              >
+                <span className="event-choice__label">{choice.label}</span>
+                <span className="event-choice__description">{choice.description}</span>
+                {effects.length > 0 ? (
+                  <span className="event-choice__effects">{effects.join(' · ')}</span>
+                ) : null}
+              </button>
             )
           })}
         </div>
       )}
       {onOpenCodex ? (
-        <button
-          type="button"
-          className="archive-link"
-          onClick={() => onOpenCodex(event.codexId)}
-        >
+        <button type="button" className="archive-link" onClick={() => onOpenCodex(event.codexId)}>
           Open archive file
         </button>
       ) : null}

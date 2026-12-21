@@ -1,3 +1,4 @@
+import { DOCTRINES } from '../engine/field'
 import { useState } from 'react'
 import { PLAYABLE_BLOCS } from '../data/blocs'
 import { LAB_PRESETS, projectToSandbox } from '../data/lab'
@@ -383,7 +384,9 @@ export function GameSetup({
         <aside className="setup-brief">
           <div className={`bloc-art art-${selected.id}`} />
           <h2>{selected.name}</h2>
-          <p className="setup-brief__doctrine">{selected.doctrine}</p>
+          <p className="setup-brief__doctrine">
+            {selected.doctrine} {DOCTRINES[selectedBloc]}
+          </p>
           <p className="setup-brief__description">{selected.description}</p>
           <dl className="setup-brief__stats">
             {BLOC_STATS.map((stat) => (

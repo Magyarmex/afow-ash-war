@@ -29,7 +29,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'map',
     title: 'Read the map',
-    body: 'This is practice. Your saved campaign stays safe. Formations lists your three armies. Each colored territory belongs to a bloc. Grey regions are neutral.',
+    body: 'This is practice. Your saved campaign stays safe. Formations lists your three armies. Drag to pan, scroll or pinch to zoom. Locate centers your selection. Expand opens a paused table where Plan draws arrows.',
     targets: ['[data-tutorial="map"]'],
     completion: 'none',
     hint: '',
@@ -85,7 +85,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'turn',
     title: 'Run the clock',
-    body: 'Press +1 day to watch your formation advance, or Resume to let time run. Press P to pause. The first weekly report arrives on day 7.',
+    body: 'Press +1 day to watch your formation advance, or Resume to let time run. Press P to pause. Next report skips quiet days. Select a front and use Battle orders to intervene once.',
     targets: ['[data-tutorial="end-turn"]', '[data-tutorial="event-modal"]'],
     completion: 'turn',
     hint: 'Advance at least one day.',
