@@ -38,11 +38,11 @@ AFOW: The Ash War is an original, single-player browser strategy game set in an 
 - **Tests:** 132 Vitest tests across 23 files pass, including live campaign integration, operational movement/battle/capture, parallel research, design fielding, diplomacy and pacts, observer AI control, save round-trip, and M11 migration.
 - **Build and lint:** production build passes; lint reports 0 warnings and 0 errors.
 - **Content validation:** 4 blocs (3 playable), 48 regions, 36 technologies, 18 events, 61 codex entries, 8 codex sections, 13,169 codex words.
-- **Legacy headless campaign:** seed `AFOW-HEADLESS`, Atlantic Command, Alternate History, 30 turns, ending `peace-worth-keeping`; the legacy turn engine remains green.
-- **Live headless campaign:** seed `AFOW-HEADLESS`, 210 days, live operational clock, ending `peace-worth-keeping`. Exact final metrics are recorded in `STATUS.md`.
-- **Live AI batch:** 100 live operational campaigns complete with 0 failures; the legacy 100-campaign batch also completes with 0 failures.
+- **Legacy headless campaign:** seed `AFOW-HEADLESS`, Atlantic Command, Alternate History, 30 turns, ending `peace-worth-keeping`; state fingerprint `7dfea3ba`.
+- **Live headless campaign:** seed `AFOW-HEADLESS`, 210 days, ending `peace-worth-keeping`, military victory 44%, civilization survival 93%, Doomsday 32 minutes, escalation 45%, state fingerprint `e4c48689`.
+- **Live AI batch:** 100 live operational campaigns complete with 0 failures; the legacy 100-campaign batch also completes with 0 failures (98 peace, 2 fragile continuation).
 - **Browser QA:** direct move and attack orders, travel, battle start, capture, events, parallel research, design fielding, diplomacy offers and pacts, observer auto-run and auto-resolved events, save reload, the full guided tutorial, and desktop/mobile layouts were exercised on the dev server with no page errors and no horizontal overflow at 390×844.
-- **Production preview and CI:** the production build, CI run, and live bundle verification are recorded in `STATUS.md` after deployment.
+- **CI and live deployment:** PR #1 merged; CI run `50898078269` passed build, lint, tests, content validation, both headless runs, and both 100-campaign batches. The live page references `index-jZ0WLm2T.js` and `index-LJK2Gsl7.css`, matching the local production build; `LiveCampaignRoom-9j1rJJcV.js` and the M12 lazy chunks return HTTP 200. A fresh live session loaded the title, started a new operation, and opened the operational war room.
 
 ## Known limits
 

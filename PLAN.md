@@ -352,7 +352,7 @@ The game is done when:
 
 ## 12. Next step
 
-M0–M12 are complete and deployed: the repository is populated, the engine and content model are tested, the live war room supports direct operational orders, formations, battles, capture, parallel research, a campaign Design Bureau, and nation-level diplomacy. The strategic layer, collapse outcomes, all four modes, the 61-entry Field Archive, the fictional laboratory and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, the live tutorial, and the four-track CC0 background score are in place. The measured spend through M12 deployment verification is in `docs/cost-ledger.json`.
+M0–M12 are complete and deployed: the repository is populated, the engine and content model are tested, the live war room supports direct operational orders, formations, battles, capture, parallel research, a campaign Design Bureau, and nation-level diplomacy. The strategic layer, collapse outcomes, all four modes, the 61-entry Field Archive, the fictional laboratory and sandbox loadouts, the Field Manual, 35 audio cues, reduced motion, onboarding, the live tutorial, and the four-track CC0 background score are in place. The measured spend through M12 deployment verification is **53.54 MXN**; see `docs/cost-ledger.json`.
 
 The owner can resume the DSH goal for automatic continuation; no further goal-by-goal approval is required unless a stop condition or gate decision is reached.
 

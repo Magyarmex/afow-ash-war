@@ -338,8 +338,8 @@
       "id": "M12",
       "title": "The Living War",
       "cost_cap_mxn": 150,
-      "spent_mxn": 12.26,
-      "status": "in_progress",
+      "spent_mxn": 12.79,
+      "status": "done",
       "depends_on": ["M11"],
       "deliverables": [
         "a pausable operational clock, visible formations, direct movement and attack orders, battles, and region capture in the main campaign",

@@ -1,7 +1,7 @@
 # Status
 
-**Current milestone:** in_progress — M12 The Living War (implementation complete; CI and live verification pending)
-**Last completed:** M11 — Background music (done)
+**Current milestone:** done — M12 The Living War
+**Last completed:** M12 — The Living War (done)
 
 ## Done
 
@@ -24,7 +24,7 @@
 - M9 balance, QA, and release: a 300-campaign sample completed with 0 failures; the AI strategic-strike targeting bug was fixed and covered by a regression test; a full 30-turn browser human playthrough reached A Peace Worth Keeping (military 28%, civilization survival 80%, resilient); save compatibility covers older saves without a laboratory loadout; the deployed page measured about 541 ms DOMContentLoaded and 672 ms first contentful paint; release notes document features, QA evidence, performance, and known limits. 97 Vitest tests pass, build and lint pass with no warnings, validation passes, and the 100-campaign batch completes with 0 failures. CI run `50597938913` passed, including the batch; the live page matches the local M9 bundles and a fresh browser session opened the Field Manual and started a new campaign without console errors.
 - M10 red-team, sound, and tutorial: engine/content/UI audit fixes; AI one-order parity; allocation floor and research-start reserve; industrial-grant industry cost; regional pressure; Peace Battalion restraint; territory-capped military power; ending thresholds and strategic-defeat handling; stronger save validation; weighted events; 61-entry codex with The Hotline; 35 audio cues on by default; six-step guided tutorial; mobile fixed-modal transform fix; title/setup/dialog/map/lab UX fixes. 116 Vitest tests across 21 files pass; build and lint pass with no warnings; validation passes (61 codex entries, 13,169 words); the headless run ends at `peace-worth-keeping` with fingerprint `0a793e68`; the 300-campaign batch completes with 0 failures. Browser QA covered the full tutorial, order/research/allocation/end-turn/event flow, undo, unavailable-order reasons, dialog Escape and `?` guard, lab dirty-load/close, observer auto-run and pause, keyboard map arrows, mobile dossier scroll, and mobile ending modal with no page errors. CI run `50721544946` passed, including the 100-campaign batch; the live page references `index-B2hzBbUT.js` / `index-BnD-nOhp.css`, matching the local production build. A fresh live session loaded the title, started the guided tutorial, and opened the lazy-loaded research modal without console errors.
 - M11 background music: selected the CC0 **Dark Sci-Fi Audio Pack** by SRG774 and added four level-matched tracks — “Sector” (title/setup), “Pulse” (command room), “Urgent” (high escalation or nuclear winter), and “Transmission” (ending). Playback is scene-aware, fades between tracks, loops, and waits for a user gesture when autoplay is refused. The Field Manual has independent music and cue toggles/volumes; the header speaker mutes both. Credits are in-game and in `docs/CREDITS.md` / `public/audio/CREDITS.txt`. 118 Vitest tests pass; build, lint, validation, headless run, and batch pass. Browser QA on the dev server and production preview verified all four scene tracks, the music toggle, master mute, music-volume slider, and no page errors. CI run `50727045907` passed; the live page references `index-CWlhgOjf.js` / `index-D70jFE-3.css`, matching the local build. A fresh live session verified title and command music, the Field Manual credit, and the independent music toggle; all four audio assets return HTTP 200.
-- M12 The Living War: replaced the main campaign's hard End turn with a pausable day clock (210 days, 30 weekly cycles), nine named formations, direct move/attack orders, travel, battles, retreat, reinforcement, and capture; added parallel military/civil research, a campaign Design Bureau that fields a laboratory draft once, and nation diplomacy with envoys, non-aggression/ceasefire/trade/alliance offers, two-day responses, attack blocking, withdrawal, and renunciation; observer mode now runs the live AI for every bloc and auto-resolves events; save version 2 round-trips the new state and migrates M11 saves. The legacy turn loop remains for tests and tools. 132 Vitest tests across 23 files pass; build, lint, content validation, both headless runs, both 100-campaign batches, and desktop/mobile browser QA pass. The isolated spike engine/prototype was retired. CI and live deployment verification are pending.
+- M12 The Living War: replaced the main campaign's hard End turn with a pausable day clock (210 days, 30 weekly cycles), nine named formations, direct move/attack orders, travel, battles, retreat, reinforcement, and capture; added parallel military/civil research, a campaign Design Bureau that fields a laboratory draft once, and nation diplomacy with envoys, non-aggression/ceasefire/trade/alliance offers, two-day responses, attack blocking, withdrawal, and renunciation; observer mode now runs the live AI for every bloc and auto-resolves events; save version 2 round-trips the new state and migrates M11 saves. The legacy turn loop remains for tests and tools. 132 Vitest tests across 23 files pass; build, lint, content validation, both headless runs, both 100-campaign batches, and desktop/mobile browser QA pass. Legacy headless seed `AFOW-HEADLESS` ends at turn 30 with `peace-worth-keeping` (fingerprint `7dfea3ba`); live headless ends at day 210 with `peace-worth-keeping` (military 44%, survival 93%, Doomsday 32 minutes, fingerprint `e4c48689`); both 100-campaign batches report 0 failures. The isolated spike engine/prototype was retired. PR #1 merged; CI run `50898078269` passed build, lint, tests, validation, both headless runs, and both batches. The live page references `index-jZ0WLm2T.js` and `index-LJK2Gsl7.css`, matching the local build; `LiveCampaignRoom-9j1rJJcV.js` and the M12 lazy chunks return HTTP 200. A fresh live session loaded the title, started a new operation, and opened the operational war room.
 
 ## Measured cost
 
@@ -33,8 +33,8 @@
 | Budget total | 300.00 MXN |
 | Reserve | 50.00 MXN |
 | Milestone envelope | 250.00 MXN |
-| Measured spend so far | 53.01 MXN |
-| Remaining | 246.99 MXN |
+| Measured spend so far | 53.54 MXN |
+| Remaining | 246.46 MXN |
 | M2 spend | 8.44 MXN |
 | M3 spend | 1.92 MXN |
 | M4 spend | 1.00 MXN |
@@ -48,13 +48,14 @@
 | M11 implementation spend | 2.00 MXN |
 | M11 verify spend | 0.46 MXN |
 | M12 implementation spend | 12.26 MXN |
+| M12 verify spend | 0.53 MXN |
 | Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
-The 53.01 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2–M9 implementations, browser QA, and verification, the M10 red-team, sound, tutorial, QA, and deployment-verification pass, the M11 music implementation, browser-QA, and deployment-verification pass, and the M12 implementation through the current QA pass at the current DeepSeek rates. The M12 verification delta will be recorded after CI and live deployment. See [docs/cost-ledger.json](docs/cost-ledger.json).
+The 53.54 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2–M9 implementations, browser QA, and verification, the M10 red-team, sound, tutorial, QA, and deployment-verification pass, the M11 music implementation, browser-QA, and deployment-verification pass, and the M12 implementation, QA, and deployment verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-Run the M12 commit through CI, verify the deployed Pages bundle, record the final measured cost, and mark M12 done. Remaining roadmap gates G1, G2, and G3 require owner spot checks and the external GPT-6.3 Astra reviews; the owner can use the release notes, red-team report, credits, and CI/QA evidence as the review packet.
+M12 is done and live. Remaining roadmap gates G1, G2, and G3 require owner spot checks and the external GPT-6.3 Astra reviews; the owner can use the release notes, red-team report, credits, and CI/QA evidence as the review packet.
 
 ## Blockers
 
@@ -62,4 +63,4 @@ None.
 
 ## Harness note
 
-The DSH goal is continuing through M12. The work is documented so any DeepSeek agent can continue from `docs/AGENT_WORKFLOW.md`.
+The DSH goal for M12 is complete. The work is documented so any DeepSeek agent can continue from `docs/AGENT_WORKFLOW.md`.
