@@ -1,12 +1,12 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import type { GameState } from '../engine/types'
 import { blocName } from '../ui/format'
 import type { Preferences } from '../ui/preferences'
-import { BlocEmblems } from './BlocEmblems'
-import { CommandCenter } from './CommandCenter'
-import { FeatureStrip } from './FeatureStrip'
+import { Icon, Insignia } from './Icon'
 import { SoundToggle } from './SoundToggle'
-import { WarGlobe } from './WarGlobe'
+import { Modal } from './Modal'
+import { Settings } from './Settings'
+import { formatDoomsday } from '../ui/format'
 
 const CodexOverlay = lazy(() =>
   import('./CodexOverlay').then((module) => ({ default: module.CodexOverlay })),
@@ -37,101 +37,125 @@ export function TitleScreen({
   const [codexOpen, setCodexOpen] = useState(false)
   const [labOpen, setLabOpen] = useState(false)
 
+  const [settings, setSettings] = useState(false)
+  const [full, setFull] = useState(Boolean(document.fullscreenElement))
+  const [fullError, setFullError] = useState(false)
+  useEffect(() => {
+    const sync = () => setFull(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+  const minutes = savedGame?.clock.doomsday ?? 30
+  const actions = [
+    ...(savedGame
+      ? ([
+          {
+            name: savedGame.ending ? 'End report' : 'Continue operation',
+            icon: 'resume',
+            go: onContinue,
+            cue: 'confirm',
+          },
+        ] as const)
+      : []),
+    { name: 'New operation', icon: 'flag', go: onNewOperation, cue: 'confirm' },
+    { name: 'Guided tutorial', icon: 'guide', go: onStartTutorial, cue: 'tutorial-step' },
+    { name: 'Field archive', icon: 'archive', go: () => setCodexOpen(true), cue: 'archive' },
+    { name: 'Ashworks lab', icon: 'lab', go: () => setLabOpen(true), cue: 'archive' },
+    { name: 'Field manual', icon: 'book', go: onOpenHelp, cue: 'help' },
+  ] as const
+
   return (
-    <main className="title-screen">
-      <header className="title-bar">
-        <span className="title-bar__mark">AFOW / Strategic Command</span>
-        <span className="title-bar__tools">
-          <span className="title-bar__meta">Alternate 1983 / 11:30</span>
-          <SoundToggle preferences={preferences} onPreferencesChange={onPreferencesChange} />
-        </span>
-      </header>
-
-      <section className="title-screen__body">
-        <div className="title-block">
-          <BlocEmblems />
-
-          <p className="title-block__kicker">Alternate 1983 / Seven-month global conflict</p>
-
-          <h1 className="title-block__title" aria-label="AFOW: The Ash War">
-            <span className="title-block__title-top">AFOW:</span>
-            <span className="title-block__title-main">The Ash War</span>
-          </h1>
-
-          <p className="title-block__slogan">
-            <span>Win the war. Save the world.</span>
-          </p>
-
-          <p className="title-block__tagline">Victory is not survival.</p>
-
-          <p className="title-block__frame">
-            A turn-based geopolitical strategy game and interactive military encyclopedia.
-          </p>
-
-          <div className="title-block__actions">
-            {savedGame ? (
-              <button
-                type="button"
-                className="operation-button"
-                data-cue="confirm"
-                onClick={onContinue}
-              >
-                Continue Operation
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className={`operation-button${savedGame ? ' operation-button--secondary' : ''}`}
-              data-cue="confirm"
-              onClick={onNewOperation}
-            >
-              New Operation
-            </button>
-            <button
-              type="button"
-              className="operation-button operation-button--secondary"
-              data-cue="archive"
-              onClick={() => setCodexOpen(true)}
-            >
-              Field Archive
-            </button>
-            <button
-              type="button"
-              className="operation-button operation-button--secondary"
-              data-cue="archive"
-              onClick={() => setLabOpen(true)}
-            >
-              Ashworks Lab
-            </button>
-            <button
-              type="button"
-              className="operation-button operation-button--secondary"
-              data-cue="help"
-              onClick={onOpenHelp}
-            >
-              Field Manual
-            </button>
-          </div>
-          <button
-            type="button"
-            className="title-screen__tutorial"
-            data-cue="tutorial-step"
-            onClick={onStartTutorial}
-          >
-            First time? Take the guided tutorial →
-          </button>
-          <p className="title-screen__note" role="status" aria-live="polite">
-            {savedGame
-              ? `Saved operation: turn ${savedGame.turn} of ${savedGame.maxTurns}, ${blocName(savedGame.playerBloc)}. Stored in this browser.`
-              : 'No saved operation in this browser. Open a new command to begin.'}
-          </p>
+    <main className="cover">
+      <div className="embers" aria-hidden="true">
+        {Array.from({ length: 38 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: 32 + ((i * 23) % 68) + '%',
+              top: 68 + ((i * 13) % 36) + '%',
+              animationDelay: -i * 1.7 + 's',
+              animationDuration: 6 + (i % 7) + 's',
+            }}
+          />
+        ))}
+      </div>
+      <header className="cover-head">
+        <div className="wordmark">
+          <Insignia />
+          AFOW
         </div>
-
-        <WarGlobe />
-      </section>
-
-      <CommandCenter />
-      <FeatureStrip />
+        <div className="cover-tools">
+          {fullError && <small role="alert">Fullscreen unavailable</small>}
+          <SoundToggle
+            compact
+            preferences={preferences}
+            onPreferencesChange={onPreferencesChange}
+          />
+          <button title="Settings" aria-label="Settings" onClick={() => setSettings(true)}>
+            <Icon name="settings" />
+          </button>
+          {document.fullscreenEnabled && (
+            <button
+              title={full ? 'Exit fullscreen' : 'Fullscreen'}
+              aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
+              onClick={async () => {
+                try {
+                  if (full) await document.exitFullscreen()
+                  else await document.documentElement.requestFullscreen()
+                  setFullError(false)
+                } catch {
+                  setFullError(true)
+                }
+              }}
+            >
+              <Icon name={full ? 'shrink' : 'full'} />
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="cover-menu">
+        <p className="cover-era">Alternate 1983</p>
+        <h1 aria-label="AFOW: The Ash War">The Ash War</h1>
+        <p className="cover-tag">Win the war. Save the world.</p>
+        <nav aria-label="Main menu">
+          {actions.map(({ name, icon, go, cue }, i) => (
+            <button key={icon} data-cue={cue} onClick={go}>
+              <Icon name={icon} />
+              <span>
+                {name}
+                {icon === 'resume' && savedGame && (
+                  <small>
+                    {blocName(savedGame.playerBloc)} · Day {savedGame.operational.day}
+                  </small>
+                )}
+              </span>
+              <Icon name={i ? 'next' : 'arrow'} />
+            </button>
+          ))}
+        </nav>
+      </div>
+      <footer className="cover-foot">
+        <span>
+          AFOW <b>/</b> V1.4.0
+        </span>
+        <div className="doom">
+          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor">
+            <circle cx="24" cy="24" r="22" strokeWidth="1.5" />
+            <circle cx="24" cy="24" r="18" strokeDasharray="1.5 7.925" strokeWidth="4" />
+            <path d="M24 24V12" strokeWidth="2.5" transform={`rotate(${-minutes / 2} 24 24)`} />
+            <path d="M24 24V7" strokeWidth="2" transform={`rotate(${-minutes * 6} 24 24)`} />
+            <circle cx="24" cy="24" r="2" fill="currentColor" />
+          </svg>
+          <div>
+            Doomsday clock<strong>{formatDoomsday(minutes)}</strong>
+          </div>
+        </div>
+      </footer>
+      {settings && (
+        <Modal title="Settings" onClose={() => setSettings(false)} className="modal--allocation">
+          <Settings preferences={preferences} onPreferencesChange={onPreferencesChange} />
+        </Modal>
+      )}
       {codexOpen ? (
         <Suspense
           fallback={
