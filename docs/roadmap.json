@@ -333,6 +333,33 @@
         "music can be muted independently while cues remain available",
         "tests, lint, build, validation, CI, and live verification pass"
       ]
+    },
+    {
+      "id": "M12",
+      "title": "The Living War",
+      "cost_cap_mxn": 150,
+      "spent_mxn": 12.26,
+      "status": "in_progress",
+      "depends_on": ["M11"],
+      "deliverables": [
+        "a pausable operational clock, visible formations, direct movement and attack orders, battles, and region capture in the main campaign",
+        "weekly economy, research, events, strategic warfare, and AI strategic orders running underneath the operational clock",
+        "the hard End turn loop replaced by live time in the main war room",
+        "a civil and military research tree with parallel projects and a campaign design bureau",
+        "nation-level diplomacy with envoys, offers, alliances, and enemy negotiation",
+        "save/load and migration for clock, formations, battles, research slots, and diplomatic state",
+        "a redesigned war-room interface that keeps the 1983 archive / 2076 hardware visual language",
+        "tests, validation, headless and 100-campaign batch runs, desktop and mobile browser QA",
+        "documentation, roadmap, status, and measured cost ledger updates"
+      ],
+      "acceptance": [
+        "a full live campaign can be played from title to ending with pause, speed, direct unit orders, and visible battles",
+        "the research tree and design bureau can be used to open, advance, and complete projects",
+        "nation diplomacy can open, answer, and conclude offers and alliances",
+        "old M11 saves migrate without loss and new saves round-trip clock, formations, battles, research, and diplomacy",
+        "build, lint, tests, content validation, headless run, and 100-campaign batch pass",
+        "CI is green and the live site loads the deployed M12 build"
+      ]
     }
   ]
 }

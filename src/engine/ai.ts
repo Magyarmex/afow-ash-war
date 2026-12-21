@@ -5,6 +5,7 @@ import { autoStartResearch } from './research'
 import { applyEventChoice } from './events'
 import { AI_ORDERS_PER_TURN, resolveAiOrders } from './orders'
 import { endTurn } from './turn'
+import { tickOperationalDay } from './operational'
 
 /**
  * Run a complete AI-vs-AI campaign. Every bloc, including the nominal player,
@@ -65,4 +66,44 @@ export function advanceObserver(state: GameState): GameState {
     maxOrders: AI_ORDERS_PER_TURN,
   })
   return endTurn(next, { skipAiOrders: true })
+}
+
+/**
+ * Run a complete AI-vs-AI campaign on the live operational clock. Observer mode
+ * lets every bloc, including the nominal player, use the same AI policy.
+ */
+export function runLiveAiCampaign(
+  seed: string,
+  playerBloc: PlayableBlocId = 'atlantic',
+  maxDays = 210,
+): GameState {
+  let state = createGame({
+    seed,
+    playerBloc,
+    maxTurns: Math.ceil(maxDays / 7),
+    mode: 'observer',
+    live: true,
+  })
+  state.operational.paused = false
+  let guard = 0
+
+  while (state.phase !== 'ended' && guard < maxDays * 2 + 100) {
+    guard++
+    if (state.phase === 'event') {
+      const eventId = state.events.pending[0]
+      const event = eventId ? EVENT_BY_ID[eventId] : undefined
+      if (!event) throw new Error(`Pending event ${String(eventId)} is missing`)
+      state = applyEventChoice(state, event.id, event.choices[0]?.id ?? '')
+      state.operational.paused = false
+      continue
+    }
+    if (state.phase !== 'orders') break
+    state = tickOperationalDay(state)
+  }
+
+  if (state.phase !== 'ended') {
+    throw new Error(`Live AI campaign ${seed} did not reach an ending`)
+  }
+
+  return state
 }

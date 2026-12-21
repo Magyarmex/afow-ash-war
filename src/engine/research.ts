@@ -11,11 +11,18 @@ import { BLOC_BY_ID } from '../data/blocs'
 import { TECH_BY_ID, TECHS } from '../data/techs'
 import { clamp, cloneState, MAX_DOOMSDAY } from './state'
 
+export type ResearchSlot = 'military' | 'civil'
+
 const BRANCH_PRIORITY: Record<BlocId, TechBranch[]> = {
   atlantic: ['conventional', 'orbital', 'defense', 'strategic'],
   union: ['strategic', 'conventional', 'defense', 'orbital'],
   shanghai: ['orbital', 'conventional', 'defense', 'strategic'],
   neutral: ['defense', 'conventional', 'orbital', 'strategic'],
+}
+
+/** Defense research is the civil side of the tree; the other three branches are military. */
+export function researchSlotForTech(tech: TechDefinition): ResearchSlot {
+  return tech.branch === 'defense' ? 'civil' : 'military'
 }
 
 /** The research reserve needed to open a project. */
@@ -31,8 +38,37 @@ export function availableTechs(state: GameState, blocId: BlocId): TechDefinition
     (tech) =>
       !researched.has(tech.id) &&
       tech.id !== bloc.currentResearch &&
+      tech.id !== bloc.currentCivilResearch &&
       tech.prerequisites.every((prerequisite) => researched.has(prerequisite)),
-  ).sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id))
+  ).sort((a, b) => {
+    const slotDifference =
+      (researchSlotForTech(a) === 'military' ? 0 : 1) -
+      (researchSlotForTech(b) === 'military' ? 0 : 1)
+    return slotDifference || a.tier - b.tier || a.id.localeCompare(b.id)
+  })
+}
+
+function slotProject(bloc: GameState['blocs'][BlocId], slot: ResearchSlot): TechId | null {
+  return slot === 'civil' ? bloc.currentCivilResearch : bloc.currentResearch
+}
+
+function slotProgress(bloc: GameState['blocs'][BlocId], slot: ResearchSlot): number {
+  return slot === 'civil' ? bloc.civilResearchProgress : bloc.researchProgress
+}
+
+function setSlotProject(
+  bloc: GameState['blocs'][BlocId],
+  slot: ResearchSlot,
+  techId: TechId | null,
+  progress: number,
+): void {
+  if (slot === 'civil') {
+    bloc.currentCivilResearch = techId
+    bloc.civilResearchProgress = progress
+  } else {
+    bloc.currentResearch = techId
+    bloc.researchProgress = progress
+  }
 }
 
 export function canResearch(
@@ -42,9 +78,10 @@ export function canResearch(
 ): boolean {
   if (state.mode === 'observer' || state.phase !== 'orders') return false
   const bloc = state.blocs[blocId]
-  if (bloc.currentResearch !== null) return false
   const tech = TECH_BY_ID[techId]
   if (!tech) return false
+  const slot = researchSlotForTech(tech)
+  if (slotProject(bloc, slot) !== null) return false
   if (bloc.researched.includes(tech.id)) return false
   if (!tech.prerequisites.every((prerequisite) => bloc.researched.includes(prerequisite))) {
     return false
@@ -63,9 +100,12 @@ export function startResearch(state: GameState, techId: TechId): GameState {
   const tech = TECH_BY_ID[techId]
 
   if (!tech) throw new Error(`Unknown technology: ${techId}`)
+  const slot = researchSlotForTech(tech)
   if (bloc.researched.includes(techId)) throw new Error(`${tech.name} is already researched`)
-  if (bloc.currentResearch !== null) {
-    throw new Error(`Research already in progress: ${bloc.currentResearch}`)
+  if (slotProject(bloc, slot) !== null) {
+    throw new Error(
+      `${slot === 'civil' ? 'Civil' : 'Military'} research is already in progress: ${slotProject(bloc, slot)}`,
+    )
   }
   if (!tech.prerequisites.every((prerequisite) => bloc.researched.includes(prerequisite))) {
     throw new Error(`Missing prerequisites for ${tech.name}`)
@@ -78,8 +118,7 @@ export function startResearch(state: GameState, techId: TechId): GameState {
   }
 
   const next = cloneState(state)
-  next.blocs[next.playerBloc].currentResearch = techId
-  next.blocs[next.playerBloc].researchProgress = 0
+  setSlotProject(next.blocs[next.playerBloc], slot, techId, 0)
   next.blocs[next.playerBloc].research -= startupCost
   return next
 }
@@ -150,44 +189,61 @@ export function advanceResearch(
   blocId: BlocId,
   amount: number,
 ): ResearchAdvance {
+  return advanceResearchSlot(state, blocId, 'military', amount)
+}
+
+export function advanceCivilResearch(
+  state: GameState,
+  blocId: BlocId,
+  amount: number,
+): ResearchAdvance {
+  return advanceResearchSlot(state, blocId, 'civil', amount)
+}
+
+function advanceResearchSlot(
+  state: GameState,
+  blocId: BlocId,
+  slot: ResearchSlot,
+  amount: number,
+): ResearchAdvance {
   const next = cloneState(state)
   const bloc = next.blocs[blocId]
+  const projectId = slotProject(bloc, slot)
 
-  if (!bloc.currentResearch || amount <= 0) {
+  if (!projectId || amount <= 0) {
     return {
       state: next,
       result: {
         blocId,
         techId: null,
         completed: false,
-        progress: bloc.researchProgress,
+        progress: slotProgress(bloc, slot),
         spent: 0,
       },
     }
   }
 
-  const tech = TECH_BY_ID[bloc.currentResearch]
+  const tech = TECH_BY_ID[projectId]
   if (!tech) {
-    bloc.currentResearch = null
-    bloc.researchProgress = 0
+    setSlotProject(bloc, slot, null, 0)
     return {
       state: next,
       result: { blocId, techId: null, completed: false, progress: 0, spent: 0 },
     }
   }
 
-  const remaining = Math.max(0, tech.cost - bloc.researchProgress)
+  const progress = slotProgress(bloc, slot)
+  const remaining = Math.max(0, tech.cost - progress)
   const spent = Math.min(amount, remaining)
-  bloc.researchProgress += spent
+  setSlotProject(bloc, slot, projectId, progress + spent)
   let completed = false
 
-  if (bloc.researchProgress >= tech.cost) {
+  if (progress + spent >= tech.cost) {
     completed = true
     if (!bloc.researched.includes(tech.id)) {
       bloc.researched.push(tech.id)
     }
-    bloc.currentResearch = null
-    bloc.researchProgress = 0
+    setSlotProject(bloc, slot, null, 0)
     applyTechEffectInPlace(next, blocId, tech)
     next.log.push({
       turn: next.turn,
@@ -203,32 +259,35 @@ export function advanceResearch(
       blocId,
       techId: tech.id,
       completed,
-      progress: bloc.researchProgress,
+      progress: completed ? 0 : progress + spent,
       spent,
     },
   }
 }
 
 export function autoStartResearch(state: GameState, blocId: BlocId): GameState {
-  const bloc = state.blocs[blocId]
-  if (bloc.currentResearch !== null) return state
-
-  const available = availableTechs(state, blocId)
-  if (available.length === 0) return state
-
+  let next = state
   const priority = BRANCH_PRIORITY[blocId]
-  const sorted = [...available].sort((a, b) => {
-    const branchDifference = priority.indexOf(a.branch) - priority.indexOf(b.branch)
-    if (branchDifference !== 0) return branchDifference
-    if (a.tier !== b.tier) return a.tier - b.tier
-    return a.id.localeCompare(b.id)
-  })
-  const tech = sorted.find((candidate) => bloc.research >= researchStartupCost(candidate))
-  if (!tech) return state
 
-  const next = cloneState(state)
-  next.blocs[blocId].currentResearch = tech.id
-  next.blocs[blocId].researchProgress = 0
-  next.blocs[blocId].research -= researchStartupCost(tech)
+  for (const slot of ['military', 'civil'] as const) {
+    const bloc = next.blocs[blocId]
+    if (slotProject(bloc, slot) !== null) continue
+    const available = availableTechs(next, blocId).filter(
+      (candidate) => researchSlotForTech(candidate) === slot,
+    )
+    if (available.length === 0) continue
+    const sorted = [...available].sort((a, b) => {
+      const branchDifference = priority.indexOf(a.branch) - priority.indexOf(b.branch)
+      if (branchDifference !== 0) return branchDifference
+      if (a.tier !== b.tier) return a.tier - b.tier
+      return a.id.localeCompare(b.id)
+    })
+    const tech = sorted.find((candidate) => bloc.research >= researchStartupCost(candidate))
+    if (!tech) continue
+    next = cloneState(next)
+    setSlotProject(next.blocs[blocId], slot, tech.id, 0)
+    next.blocs[blocId].research -= researchStartupCost(tech)
+  }
+
   return next
 }

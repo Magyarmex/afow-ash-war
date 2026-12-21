@@ -15,6 +15,96 @@ export type CodexId = string
 export type GameMode = 'historical' | 'alternate' | 'sandbox' | 'observer'
 export type GamePhase = 'orders' | 'event' | 'ended'
 
+export type OperationalOrderKind = 'move' | 'attack' | 'defend'
+export type OperationalSpeed = 0.25 | 0.5 | 1 | 2 | 4
+
+export interface OperationalOrder {
+  kind: OperationalOrderKind
+  targetRegionId: RegionId
+  /** Remaining regions to traverse, starting with the next region. */
+  path: RegionId[]
+}
+
+export interface OperationalUnit {
+  id: string
+  name: string
+  shortName: string
+  bloc: PlayableBlocId
+  regionId: RegionId
+  strength: number
+  organization: number
+  supply: number
+  stance: 'balanced' | 'defensive' | 'aggressive'
+  order: OperationalOrder | null
+  daysToMove: number
+  engagedBattleId: string | null
+}
+
+export interface OperationalBattle {
+  id: string
+  regionId: RegionId
+  attackerBloc: PlayableBlocId
+  defenderBloc: BlocId
+  attackerUnits: string[]
+  defenderUnits: string[]
+  /** Attacker's hold on the region, 0–100. */
+  progress: number
+  days: number
+  lastDelta: number
+}
+
+export interface OperationalClock {
+  day: number
+  maxDays: number
+  paused: boolean
+  speed: OperationalSpeed
+}
+
+/** Minimal shape shared by the campaign and the Live War prototype map. */
+export interface OperationalMapState {
+  owners: Record<RegionId, BlocId>
+  units: Record<string, OperationalUnit>
+  battles: Record<string, OperationalBattle>
+  playerBloc: PlayableBlocId
+}
+
+export type DiplomaticOfferKind =
+  | 'non-aggression'
+  | 'ceasefire'
+  | 'trade'
+  | 'alliance'
+
+export type DiplomaticOfferStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn'
+
+export interface DiplomaticOffer {
+  id: string
+  from: PlayableBlocId
+  to: BlocId
+  kind: DiplomaticOfferKind
+  status: DiplomaticOfferStatus
+  createdDay: number
+  responseDay: number
+  note: string
+}
+
+export interface DiplomaticPact {
+  nonAggressionUntil: number
+  ceasefireUntil: number
+  tradeUntil: number
+  alliance: boolean
+}
+
+export interface DiplomacyState {
+  /** Player's relations with each bloc, 0–100. */
+  relations: Record<BlocId, number>
+  /** Envoys currently assigned to each bloc. */
+  envoys: Record<BlocId, number>
+  /** Envoys not currently assigned. */
+  envoyPool: number
+  offers: DiplomaticOffer[]
+  pacts: Record<BlocId, DiplomaticPact>
+}
+
 export type OrderType =
   | 'fortify'
   | 'industrial-grant'
@@ -164,6 +254,9 @@ export interface BlocState {
   researchBonus: number
   currentResearch: TechId | null
   researchProgress: number
+  /** Second, parallel research slot for civil projects. */
+  currentCivilResearch: TechId | null
+  civilResearchProgress: number
   researched: TechId[]
   allocation: EconomyAllocation
 }
@@ -317,6 +410,7 @@ export interface LogEntry {
     | 'order'
     | 'combat'
     | 'diplomacy'
+    | 'operational'
   bloc?: BlocId
   message: string
 }
@@ -370,6 +464,8 @@ export interface GameState {
   rngState: number
   turn: number
   maxTurns: number
+  /** New M12 campaigns run on the operational clock. Legacy/test saves can run the old turn loop. */
+  live: boolean
   phase: GamePhase
   mode: GameMode
   playerBloc: PlayableBlocId
@@ -387,6 +483,12 @@ export interface GameState {
   flags: Record<string, boolean>
   sandbox: SandboxOverrides | null
   labProject: string | null
+  operational: OperationalClock
+  units: Record<string, OperationalUnit>
+  battles: Record<string, OperationalBattle>
+  diplomacy: DiplomacyState
+  /** Laboratory design IDs that have been fielded in this campaign. */
+  fieldedDesigns: string[]
   /** Player orders issued in the current turn. Reset by endTurn. */
   ordersThisTurn: number
 }
@@ -398,6 +500,8 @@ export interface CreateGameOptions {
   maxTurns?: number
   sandbox?: SandboxOverrides
   labProject?: string
+  /** Start the campaign on the operational clock. */
+  live?: boolean
 }
 
 export interface SandboxOverrides {

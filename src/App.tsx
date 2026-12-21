@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { GameSetup } from './components/GameSetup'
 import { TitleScreen } from './components/TitleScreen'
-import { WarRoom } from './components/WarRoom'
 import { deleteSave, loadFromStorage, saveToStorage } from './engine/save'
 import { createGame } from './engine/state'
 import { isAudioCue, playCue, setMusicScene, unlockMusic, type MusicScene } from './ui/audio'
@@ -25,6 +24,11 @@ type Screen = 'title' | 'setup' | 'game'
 
 const HelpOverlay = lazy(() =>
   import('./components/HelpOverlay').then((module) => ({ default: module.HelpOverlay })),
+)
+const LiveCampaignRoom = lazy(() =>
+  import('./components/LiveCampaignRoom').then((module) => ({
+    default: module.LiveCampaignRoom,
+  })),
 )
 
 function loadSavedOperation(): GameState | null {
@@ -93,9 +97,9 @@ function App() {
     document.title =
       screen === 'title'
         ? 'AFOW: The Ash War'
-        : screen === 'setup'
-          ? 'New Operation — AFOW: The Ash War'
-          : 'War Room — AFOW: The Ash War'
+      : screen === 'setup'
+        ? 'New Operation — AFOW: The Ash War'
+        : 'The Living War — AFOW: The Ash War'
     const main = document.querySelector<HTMLElement>('main')
     if (main) {
       main.tabIndex = -1
@@ -201,9 +205,10 @@ function App() {
     maxTurns?: number
     sandbox?: SandboxOverrides
     labProject?: string
+    live?: boolean
   }) => {
     setTutorialRequested(false)
-    updateGame(createGame(options))
+    updateGame(createGame({ ...options, live: true }))
     setGameKey((current) => current + 1)
     setScreen('game')
   }
@@ -222,6 +227,7 @@ function App() {
         seed: 'AFOW-TUTORIAL',
         playerBloc: 'atlantic',
         mode: 'alternate',
+        live: true,
       }),
     )
     setTutorialRequested(true)
@@ -232,22 +238,30 @@ function App() {
   let content
   if (screen === 'game' && game) {
     content = (
-      <WarRoom
-        key={gameKey}
-        game={game}
-        onChange={updateGame}
-        onExit={() => {
-          setTutorialRequested(false)
-          setScreen('title')
-        }}
-        onNewOperation={() => setScreen('setup')}
-        onOpenHelp={() => setHelpOpen(true)}
-        saveError={saveError}
-        preferences={preferences}
-        onPreferencesChange={changePreferences}
-        startTutorial={tutorialRequested}
-        helpOpen={helpOpen}
-      />
+      <Suspense
+        fallback={
+          <div className="loading-overlay" role="status">
+            Opening the war room…
+          </div>
+        }
+      >
+        <LiveCampaignRoom
+          key={gameKey}
+          game={game}
+          onChange={updateGame}
+          onExit={() => {
+            setTutorialRequested(false)
+            setScreen('title')
+          }}
+          onNewOperation={() => setScreen('setup')}
+          onOpenHelp={() => setHelpOpen(true)}
+          saveError={saveError}
+          preferences={preferences}
+          onPreferencesChange={changePreferences}
+          startTutorial={tutorialRequested}
+          helpOpen={helpOpen}
+        />
+      </Suspense>
     )
   } else if (screen === 'setup') {
     content = (

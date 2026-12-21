@@ -17,8 +17,11 @@ export interface TutorialStep {
 
 export interface TutorialBaseline {
   turn: number
+  day: number
   ordersThisTurn: number
   researchId: string | null
+  researchSignature: string
+  orderSignature: string
   allocationKey: string
 }
 
@@ -26,7 +29,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'map',
     title: 'Read the map',
-    body: 'Each region has an owner, terrain, garrison, industry, and strategic value. Click a region on the map or in the region index. The map header and the Dossier tab show what you are looking at.',
+    body: 'Each region has an owner, terrain, garrison, industry, and strategic value. The map is now the war: formations, routes, and battles are visible. Select a formation, then choose a region.',
     targets: ['[data-tutorial="map"]'],
     completion: 'none',
     hint: 'The selected region begins on Northreach. Try another region from the index.',
@@ -34,15 +37,15 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'orders',
     title: 'Issue an order',
-    body: 'Orders resolve immediately. You can issue up to two per turn. Each order costs political capital; strategic strikes also consume warheads. Only legal orders are shown, and Show all orders reveals the rest with the reason they are unavailable.',
-    targets: ['[data-tutorial="orders"]', '[data-tutorial="orders-tab"]'],
+    body: 'Select a friendly formation, then click a region. A friendly region is a move; a rival region is an attack. The clock runs on its own, and Space pauses it. Regional orders such as fortify and industrial grant remain immediate.',
+    targets: ['[data-tutorial="orders"]', '[data-tutorial="map"]'],
     completion: 'order',
-    hint: 'Issue any legal order to continue. Changed your mind? Use Undo last order before ending the turn.',
+    hint: 'Issue a move or attack order to continue. An engaged formation cannot be given a new order.',
   },
   {
     id: 'research',
     title: 'Start a research project',
-    body: 'Research points accumulate every turn. A current project turns those points into permanent improvements to forces, industry, or survival. You can run one project at a time.',
+    body: 'Research points accumulate every week. Military and civil projects now run in parallel, each in its own slot. Completed technologies permanently improve forces, industry, or survival.',
     targets: ['[data-tutorial="research-modal"]', '[data-tutorial="research"]'],
     completion: 'research',
     hint: 'Open the bureau and start a project. Completed technologies are filed in the Field Archive.',
@@ -52,7 +55,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'economy',
     title: 'Set the industrial line',
-    body: 'Each turn, industrial capacity is split across conventional forces, strategic forces, infrastructure, civil defense, and research. The five shares must total 100 percent before the directive can be filed.',
+    body: 'Each week, industrial capacity is split across conventional forces, strategic forces, infrastructure, civil defense, and research. The five shares must total 100 percent before the directive can be filed.',
     targets: ['[data-tutorial="economy-modal"]', '[data-tutorial="economy"]'],
     completion: 'allocation',
     hint: 'Adjust a share, keep the total at 100 percent, and file the directive. The default line is a valid choice if you prefer to skip this step.',
@@ -61,13 +64,13 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     id: 'turn',
-    title: 'End the turn',
-    body: 'Ending the turn lets the AI blocs act, applies production and research, advances the clock, and may draw an event. Events pause the campaign until you choose a response and read the outcome.',
+    title: 'Run the clock',
+    body: 'Resuming the clock lets the AI blocs act, applies weekly production and research, and may draw an event. Events pause the campaign until you choose a response and read the outcome.',
     targets: ['[data-tutorial="end-turn"]', '[data-tutorial="event-modal"]'],
     completion: 'turn',
-    hint: 'End the turn. If an event appears, choose an option, read the outcome, and continue.',
+    hint: 'Resume the clock. If an event appears, choose an option, read the outcome, and continue.',
     action: 'end-turn',
-    actionLabel: 'End turn',
+    actionLabel: 'Resume clock',
   },
   {
     id: 'ending',
@@ -88,8 +91,15 @@ export function allocationKey(state: GameState): string {
 export function tutorialBaseline(state: GameState): TutorialBaseline {
   return {
     turn: state.turn,
+    day: state.operational.day,
     ordersThisTurn: state.ordersThisTurn,
     researchId: state.blocs[state.playerBloc].currentResearch,
+    researchSignature: `${state.blocs[state.playerBloc].currentResearch ?? ''}|${state.blocs[state.playerBloc].currentCivilResearch ?? ''}`,
+    orderSignature: Object.values(state.units)
+      .filter((unit) => unit.bloc === state.playerBloc && unit.order !== null)
+      .map((unit) => `${unit.id}:${unit.order?.kind}:${unit.order?.targetRegionId}`)
+      .sort()
+      .join(','),
     allocationKey: allocationKey(state),
   }
 }
@@ -102,15 +112,33 @@ export function tutorialStepComplete(
   const player = state.blocs[state.playerBloc]
   switch (step.completion) {
     case 'order':
+      if (state.live) {
+        return (
+          Object.values(state.units)
+            .filter((unit) => unit.bloc === state.playerBloc && unit.order !== null)
+            .map((unit) => `${unit.id}:${unit.order?.kind}:${unit.order?.targetRegionId}`)
+            .sort()
+            .join(',') !== baseline.orderSignature
+        )
+      }
       return (
         baseline.ordersThisTurn >= MAX_ORDERS_PER_TURN ||
         state.ordersThisTurn > baseline.ordersThisTurn
       )
     case 'research':
+      if (state.live) {
+        return (
+          `${player.currentResearch ?? ''}|${player.currentCivilResearch ?? ''}` !==
+          baseline.researchSignature
+        )
+      }
       return baseline.researchId !== null || player.currentResearch !== null
     case 'allocation':
       return allocationKey(state) !== baseline.allocationKey
     case 'turn':
+      if (state.live) {
+        return state.phase === 'ended' || state.operational.day > baseline.day
+      }
       return (
         state.phase === 'ended' ||
         (state.turn > baseline.turn && state.phase === 'orders')

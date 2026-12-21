@@ -3,6 +3,7 @@ import { TECHS, TECH_BY_ID } from '../data/techs'
 import {
   availableTechs,
   canResearch,
+  researchSlotForTech,
   researchStartupCost,
   startResearch,
 } from '../engine/research'
@@ -63,19 +64,43 @@ function effectEntries(tech: TechDefinition): string[] {
 export function ResearchModal({ game, onChange, onClose, onOpenCodex }: ResearchModalProps) {
   const [error, setError] = useState<string | null>(null)
   const bloc = game.blocs[game.playerBloc]
-  const currentTech = bloc.currentResearch ? TECH_BY_ID[bloc.currentResearch] : null
+  const currentProjects = [
+    {
+      slot: 'military' as const,
+      label: 'Military project',
+      tech: bloc.currentResearch ? TECH_BY_ID[bloc.currentResearch] : null,
+      progress: bloc.researchProgress,
+    },
+    {
+      slot: 'civil' as const,
+      label: 'Civil project',
+      tech: bloc.currentCivilResearch ? TECH_BY_ID[bloc.currentCivilResearch] : null,
+      progress: bloc.civilResearchProgress,
+    },
+  ]
+  const currentIds = new Set(
+    [bloc.currentResearch, bloc.currentCivilResearch].filter(
+      (techId): techId is string => techId !== null,
+    ),
+  )
   const available = availableTechs(game, game.playerBloc)
+  const militaryAvailable = available.filter(
+    (tech) => researchSlotForTech(tech) === 'military',
+  )
+  const civilAvailable = available.filter((tech) => researchSlotForTech(tech) === 'civil')
   const locked = TECHS.filter(
     (tech) =>
       !bloc.researched.includes(tech.id) &&
-      tech.id !== bloc.currentResearch &&
+      !currentIds.has(tech.id) &&
       !available.some((candidate) => candidate.id === tech.id),
   )
 
   useEffect(() => {
-    if (!currentTech) return
+    if (!currentProjects.some((project) => project.tech)) return
     document.querySelector<HTMLElement>('.modal--research .modal__close')?.focus()
-  }, [currentTech])
+    // Focus once when the modal opens with an active project.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const begin = (techId: string) => {
     try {
@@ -85,6 +110,56 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
       playCue('error')
       setError(caught instanceof Error ? caught.message : 'The project could not be started.')
     }
+  }
+
+  const renderTech = (tech: TechDefinition) => {
+    const affordable = canResearch(game, tech.id)
+    return (
+      <article key={tech.id} className="tech-card">
+        <div className="tech-card__header">
+          <span className="tech-card__branch">{tech.branch}</span>
+          <span className="tech-card__tier">Tier {tech.tier}</span>
+        </div>
+        <h3>{tech.name}</h3>
+        <p>{tech.description}</p>
+        <ul className="tech-card__effects">
+          {effectEntries(tech).map((entry) => (
+            <li key={entry}>{entry}</li>
+          ))}
+        </ul>
+        <div className="tech-card__footer">
+          <span className="tech-card__cost">
+            {researchStartupCost(tech)} reserve to open · {tech.cost} points
+          </span>
+          {onOpenCodex ? (
+            <button
+              type="button"
+              className="archive-link"
+              data-cue="archive"
+              onClick={() => onOpenCodex(tech.codexId)}
+              aria-label={`Archive: ${tech.name}`}
+            >
+              Archive
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="stamp-button"
+            data-cue="research-start"
+            onClick={() => begin(tech.id)}
+            disabled={!affordable}
+            title={
+              affordable
+                ? `Start ${tech.name}`
+                : `Requires ${researchStartupCost(tech)} research reserve and an open ${researchSlotForTech(tech)} slot`
+            }
+            aria-label={`Start project: ${tech.name}`}
+          >
+            Start project
+          </button>
+        </div>
+      </article>
+    )
   }
 
   return (
@@ -106,121 +181,108 @@ export function ResearchModal({ game, onChange, onClose, onOpenCodex }: Research
         </div>
       </div>
 
-      {currentTech ? (
-        <section className="research-current">
-          <p className="section-kicker">Current project</p>
-          <div className="tech-card tech-card--current">
-            <div className="tech-card__header">
-              <span className="tech-card__branch">{currentTech.branch}</span>
-              <span className="tech-card__tier">Tier {currentTech.tier}</span>
-            </div>
-            <h3>{currentTech.name}</h3>
-            <p>{currentTech.description}</p>
-            <div className="progress-bar progress-bar--research">
-              <span
-                style={{
-                  width: `${Math.min(100, (bloc.researchProgress / currentTech.cost) * 100)}%`,
-                }}
-              />
-            </div>
-            <p className="tech-card__progress">
-              {bloc.researchProgress} / {currentTech.cost} research points
-            </p>
-            {onOpenCodex ? (
-              <button
-                type="button"
-                className="archive-link"
-                data-cue="archive"
-                onClick={() => onOpenCodex(currentTech.codexId)}
+      <section className="research-current">
+        <p className="section-kicker">Parallel projects</p>
+        <div className="research-current-grid">
+          {currentProjects.map((project) => {
+            const tech = project.tech
+            return (
+              <div
+                key={project.slot}
+                className={
+                  tech ? 'tech-card tech-card--current' : 'tech-card tech-card--empty'
+                }
               >
-                Open archive file
-              </button>
-            ) : null}
-          </div>
-        </section>
-      ) : (
-        <section>
-          <p className="section-kicker">Available projects</p>
-          {available.length === 0 ? (
-            <p className="empty-note">
-              No projects are available. Complete prerequisites or finish the current project.
-            </p>
-          ) : (
-            <div className="tech-grid">
-              {available.map((tech) => {
-                const affordable = canResearch(game, tech.id)
-                return (
-                <article key={tech.id} className="tech-card">
+                <p className="section-kicker">{project.label}</p>
+                {tech ? (
+                  <>
                   <div className="tech-card__header">
                     <span className="tech-card__branch">{tech.branch}</span>
                     <span className="tech-card__tier">Tier {tech.tier}</span>
                   </div>
                   <h3>{tech.name}</h3>
                   <p>{tech.description}</p>
-                  <ul className="tech-card__effects">
-                    {effectEntries(tech).map((entry) => (
-                      <li key={entry}>{entry}</li>
-                    ))}
-                  </ul>
-                  <div className="tech-card__footer">
-                    <span className="tech-card__cost">
-                      {researchStartupCost(tech)} reserve to open · {tech.cost} points
-                    </span>
-                    {onOpenCodex ? (
-                      <button
-                        type="button"
-                        className="archive-link"
-                        data-cue="archive"
-                        onClick={() => onOpenCodex(tech.codexId)}
-                        aria-label={`Archive: ${tech.name}`}
-                      >
-                        Archive
-                      </button>
-                    ) : null}
+                  <div className="progress-bar progress-bar--research">
+                    <span
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          (project.progress / tech.cost) * 100,
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                  <p className="tech-card__progress">
+                    {project.progress} / {tech.cost} research points
+                  </p>
+                  {onOpenCodex ? (
                     <button
                       type="button"
-                      className="stamp-button"
-                      data-cue="research-start"
-                      onClick={() => begin(tech.id)}
-                      disabled={!affordable}
-                      title={
-                        affordable
-                          ? `Start ${tech.name}`
-                          : `Requires ${researchStartupCost(tech)} research reserve`
-                      }
-                      aria-label={`Start project: ${tech.name}`}
+                      className="archive-link"
+                      data-cue="archive"
+                      onClick={() => onOpenCodex(tech.codexId)}
                     >
-                      Start project
+                      Open archive file
                     </button>
-                  </div>
-                </article>
-                )
-              })}
+                  ) : null}
+                  </>
+                ) : (
+                  <p className="empty-note">No project in progress.</p>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section>
+        <p className="section-kicker">Available projects</p>
+        {available.length === 0 ? (
+          <p className="empty-note">
+            No projects are available. Complete prerequisites or finish a current project.
+          </p>
+        ) : (
+          <>
+            <div className="research-branch">
+              <h3>Military research</h3>
+              {militaryAvailable.length === 0 ? (
+                <p className="empty-note">No military project is available.</p>
+              ) : (
+                <div className="tech-grid">{militaryAvailable.map(renderTech)}</div>
+              )}
             </div>
-          )}
-          {locked.length > 0 ? (
-            <details className="tech-locked">
-              <summary>Locked projects ({locked.length})</summary>
-              <ul>
-                {locked.map((tech) => (
-                  <li key={tech.id}>
-                    <strong>{tech.name}</strong>
-                    <span>Tier {tech.tier}</span>
-                    <small>
-                      Requires:{' '}
-                      {tech.prerequisites.length > 0
-                        ? tech.prerequisites
-                            .map((id) => TECH_BY_ID[id]?.name ?? id)
-                            .join(', ')
-                        : 'no prerequisites'}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-        </section>
-      )}
+            <div className="research-branch">
+              <h3>Civil research</h3>
+              {civilAvailable.length === 0 ? (
+                <p className="empty-note">No civil project is available.</p>
+              ) : (
+                <div className="tech-grid">{civilAvailable.map(renderTech)}</div>
+              )}
+            </div>
+          </>
+        )}
+        {locked.length > 0 ? (
+          <details className="tech-locked">
+            <summary>Locked projects ({locked.length})</summary>
+            <ul>
+              {locked.map((tech) => (
+                <li key={tech.id}>
+                  <strong>{tech.name}</strong>
+                  <span>Tier {tech.tier}</span>
+                  <small>
+                    Requires:{' '}
+                    {tech.prerequisites.length > 0
+                      ? tech.prerequisites
+                          .map((id) => TECH_BY_ID[id]?.name ?? id)
+                          .join(', ')
+                      : 'no prerequisites'}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </section>
 
       {error ? (
         <p className="form-error" role="alert">

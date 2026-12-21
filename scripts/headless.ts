@@ -5,6 +5,7 @@ import {
   createGame,
   endTurn,
   hashSeed,
+  runLiveAiCampaign,
   startResearch,
 } from '../src/engine'
 import type { GameMode, GameState, PlayableBlocId } from '../src/engine'
@@ -74,12 +75,13 @@ try {
   const turns = Number.parseInt(arg('turns', '30'), 10)
   const bloc = arg('bloc', 'atlantic') as PlayableBlocId
   const mode = arg('mode', 'alternate') as GameMode
+  const live = process.argv.includes('--live')
 
   if (!Number.isInteger(turns) || turns < 1 || turns > 60) {
     throw new Error('--turns must be an integer between 1 and 60')
   }
 
-  const state = run(seed, turns, bloc, mode)
+  const state = live ? runLiveAiCampaign(seed, bloc, turns * 7) : run(seed, turns, bloc, mode)
   assertFiniteNumbers(state)
 
   if (state.phase !== 'ended' || !state.ending) {
@@ -92,9 +94,14 @@ try {
   console.log('AFOW headless simulation')
   console.log(`Seed: ${seed}`)
   console.log(`Bloc: ${bloc}`)
-  console.log(`Mode: ${mode}`)
+  console.log(`Mode: ${live ? 'observer (live operational clock)' : mode}`)
   console.log(`Turns requested: ${turns}`)
   console.log(`Final turn: ${state.turn}`)
+  if (live) {
+    console.log(`Final day: ${state.operational.day} / ${state.operational.maxDays}`)
+    console.log(`Active units: ${Object.values(state.units).filter((unit) => unit.strength > 0).length}`)
+    console.log(`Fielded designs: ${state.fieldedDesigns.length}`)
+  }
   console.log(`Phase: ${state.phase}`)
   console.log(`Ending: ${state.ending.title} (${state.ending.id})`)
   console.log(`Military victory: ${state.ending.militaryVictory}%`)

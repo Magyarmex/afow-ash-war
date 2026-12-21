@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M11 complete — release candidate live. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, a 61-entry Field Archive, the Ashworks Laboratory, 35 audio cues, a four-track CC0 background score, a six-step guided tutorial, the Field Manual with accessibility settings, and the M10 red-team pass.**
+**M0–M12 complete — The Living War is live. The game now runs on a pausable operational clock with named formations, direct move/attack orders, visible battles and capture, parallel military/civil research, a campaign Design Bureau, and nation-level diplomacy with envoys, offers, and pacts. The deterministic engine, 48-region map, strategic exchange and collapse, four modes, 61-entry Field Archive, fictional laboratory, 35 audio cues, four-track CC0 score, guided tutorial, and Field Manual remain.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
@@ -27,9 +27,11 @@ npm run build
 npm test
 npm run validate
 npm run simulate
+npm run simulate -- --live
+npm run batch -- 100 --live
 ```
 
-The production build is a static site; GitHub Pages serves it from the `dist` artifact. `npm run validate` checks the content graph, and `npm run simulate` runs a deterministic 30-turn headless campaign.
+The production build is a static site; GitHub Pages serves it from the `dist` artifact. `npm run validate` checks the content graph. `npm run simulate` runs the legacy deterministic 30-turn headless campaign; `npm run simulate -- --live` runs a full 210-day live operational campaign. `npm run batch -- 100 --live` runs a 100-campaign live AI batch.
 
 ## Documentation
 
