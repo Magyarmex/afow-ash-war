@@ -285,3 +285,35 @@
     height: 36px;
   }
 }
+.cover .soundtrack-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 0;
+}
+.soundtrack-link svg {
+  width: 24px;
+  color: var(--flare);
+  flex: none;
+}
+.cover .soundtrack-link:hover {
+  color: var(--flare);
+}
+@media (max-width: 720px) {
+  .cover-foot > span {
+    display: none;
+  }
+  .soundtrack-link {
+    max-width: 51%;
+    text-align: left;
+  }
+  .cover .doom {
+    gap: 7px;
+  }
+}

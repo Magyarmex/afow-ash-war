@@ -6,6 +6,25 @@ import type { GameEndingId, OrderType } from '../engine/types'
  * become the action.
  */
 export const AUDIO_CUE_NAMES = [
+  'pan',
+  'rotate',
+  'zoom',
+  'pencil',
+  'pin',
+  'contact',
+  'secured',
+  'retreat',
+  'supplies',
+  'speed',
+  'pause',
+  'day',
+  'objective',
+  'treaty',
+  'rejected',
+  'dispatch',
+  'industry',
+  'shelter',
+  'field',
   'click',
   'select',
   'slider',
@@ -75,19 +94,85 @@ const tone = (
   endFrequency?: number,
 ): ToneSpec => ({ frequency, endFrequency, duration, type, gain, delay })
 
-const noise = (
-  duration: number,
-  gain: number,
-  filterFrequency: number,
-  delay = 0,
-): NoiseSpec => ({ duration, gain, filterFrequency, delay })
+const noise = (duration: number, gain: number, filterFrequency: number, delay = 0): NoiseSpec => ({
+  duration,
+  gain,
+  filterFrequency,
+  delay,
+})
 
 const CUES: Record<AudioCue, CueSpec> = {
+  pan: { tones: [], noise: [noise(0.21, 0.085, 1100)] },
+  rotate: { tones: [tone(136, 0.13, 'triangle', 0.04, 0, 104)], noise: [noise(0.17, 0.07, 1800)] },
+  zoom: { tones: [tone(440, 0.078, 'sine', 0.036, 0, 740)] },
+  pencil: { tones: [], noise: [noise(0.29, 0.11, 3800), noise(0.1, 0.045, 6200, 0.09)] },
+  pin: { tones: [tone(560, 0.07, 'triangle', 0.07, 0, 190)], noise: [noise(0.06, 0.1, 1700)] },
+  contact: {
+    tones: [tone(108, 0.52, 'sine', 0.2, 0, 36), tone(78, 0.38, 'triangle', 0.09, 0.19, 36)],
+    noise: [noise(0.72, 0.55, 930), noise(0.27, 0.26, 1300, 0.24)],
+  },
+  secured: {
+    tones: [
+      tone(294, 0.33, 'triangle', 0.09),
+      tone(440, 0.4, 'triangle', 0.085, 0.11),
+      tone(587, 0.56, 'sine', 0.074, 0.24),
+    ],
+  },
+  retreat: {
+    tones: [tone(220, 0.4, 'triangle', 0.1, 0, 196), tone(147, 0.55, 'triangle', 0.085, 0.21, 110)],
+    noise: [noise(0.4, 0.17, 700)],
+  },
+  supplies: {
+    tones: [tone(147, 0.13, 'triangle', 0.08), tone(220, 0.18, 'triangle', 0.08, 0.09)],
+    noise: [noise(0.09, 0.2, 1100), noise(0.09, 0.21, 1300, 0.11)],
+  },
+  speed: { tones: [tone(392, 0.08, 'triangle', 0.06), tone(784, 0.09, 'triangle', 0.035, 0.04)] },
+  pause: { tones: [tone(392, 0.1, 'triangle', 0.055, 0, 262)], noise: [noise(0.07, 0.09, 2300)] },
+  day: { tones: [tone(155, 0.07, 'triangle', 0.04)], noise: [noise(0.1, 0.07, 2500)] },
+  objective: {
+    tones: [
+      tone(587, 0.18, 'sine', 0.065),
+      tone(880, 0.27, 'sine', 0.055, 0.08),
+      tone(1175, 0.39, 'sine', 0.04, 0.16),
+    ],
+  },
+  treaty: {
+    tones: [
+      tone(349, 0.33, 'sine', 0.073),
+      tone(523, 0.33, 'sine', 0.068, 0.09),
+      tone(698, 0.44, 'triangle', 0.06, 0.18),
+    ],
+  },
+  rejected: {
+    tones: [tone(293, 0.13, 'triangle', 0.073), tone(196, 0.23, 'triangle', 0.065, 0.13)],
+  },
+  dispatch: {
+    tones: [
+      tone(790, 0.05, 'sine', 0.04),
+      tone(790, 0.05, 'sine', 0.05, 0.09),
+      tone(620, 0.16, 'sine', 0.05, 0.18),
+    ],
+    noise: [noise(0.32, 0.07, 2600)],
+  },
+  industry: {
+    tones: [tone(110, 0.26, 'triangle', 0.1, 0, 73)],
+    noise: [noise(0.15, 0.21, 820), noise(0.13, 0.2, 890, 0.11)],
+  },
+  shelter: { tones: [tone(440, 0.19, 'sine', 0.055), tone(587, 0.29, 'sine', 0.06, 0.12)] },
+  field: {
+    tones: [
+      tone(98, 0.39, 'triangle', 0.11, 0, 196),
+      tone(294, 0.36, 'triangle', 0.065, 0.16),
+      tone(440, 0.49, 'sine', 0.058, 0.23),
+    ],
+  },
   click: { tones: [tone(720, 0.028, 'triangle', 0.028)] },
   select: { tones: [tone(520, 0.055, 'sine', 0.035, 0, 660)] },
   slider: { tones: [tone(620, 0.022, 'triangle', 0.022)] },
   toggle: { tones: [tone(440, 0.05, 'sine', 0.032), tone(660, 0.055, 'sine', 0.028, 0.045)] },
-  confirm: { tones: [tone(392, 0.07, 'triangle', 0.04), tone(523, 0.11, 'triangle', 0.035, 0.055)] },
+  confirm: {
+    tones: [tone(392, 0.07, 'triangle', 0.04), tone(523, 0.11, 'triangle', 0.035, 0.055)],
+  },
   back: { tones: [tone(330, 0.06, 'sine', 0.03, 0, 220)] },
   error: { tones: [tone(180, 0.1, 'sawtooth', 0.03), tone(135, 0.14, 'sawtooth', 0.025, 0.08)] },
   help: { tones: [tone(392, 0.07, 'sine', 0.03), tone(587, 0.1, 'sine', 0.028, 0.055)] },
@@ -146,7 +231,9 @@ const CUES: Record<AudioCue, CueSpec> = {
   'codex-open': { tones: [tone(392, 0.07, 'sine', 0.03), tone(587, 0.11, 'sine', 0.027, 0.06)] },
   'codex-page': { tones: [tone(494, 0.045, 'triangle', 0.028, 0, 587)] },
   'lab-save': { tones: [tone(392, 0.07, 'sine', 0.03), tone(523, 0.11, 'sine', 0.028, 0.06)] },
-  'lab-copy': { tones: [tone(523, 0.055, 'triangle', 0.028), tone(659, 0.09, 'triangle', 0.026, 0.05)] },
+  'lab-copy': {
+    tones: [tone(523, 0.055, 'triangle', 0.028), tone(659, 0.09, 'triangle', 0.026, 0.05)],
+  },
   'lab-delete': { tones: [tone(220, 0.1, 'sawtooth', 0.028, 0, 110)] },
   victory: {
     tones: [
@@ -222,6 +309,12 @@ export function orderCue(orderType: OrderType): AudioCue {
       return 'deploy'
     case 'diplomatic-overture':
       return 'diplomacy'
+    case 'industrial-grant':
+      return 'industry'
+    case 'civil-defense':
+      return 'shelter'
+    case 'garrison':
+      return 'supplies'
     case 'fortify':
       return 'fortify'
     default:
@@ -284,10 +377,7 @@ function playNoise(context: AudioContext, now: number, spec: NoiseSpec): void {
   filter.type = 'lowpass'
   filter.frequency.setValueAtTime(spec.filterFrequency, start)
   gain.gain.setValueAtTime(0.0001, start)
-  gain.gain.exponentialRampToValueAtTime(
-    Math.max(0.0001, spec.gain * audioVolume),
-    start + 0.008,
-  )
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, spec.gain * audioVolume), start + 0.008)
   gain.gain.exponentialRampToValueAtTime(0.0001, start + spec.duration)
   source.connect(filter)
   filter.connect(gain)
@@ -296,10 +386,18 @@ function playNoise(context: AudioContext, now: number, spec: NoiseSpec): void {
   source.stop(start + spec.duration + 0.02)
 }
 
+const lastPlayed = new Map<AudioCue, number>()
+let lastAction = -Infinity
 export function playCue(cue: AudioCue): void {
-  const context = getContext()
-  if (!context) return
   try {
+    const context = getContext()
+    if (!context || !audioVolume) return
+    const time = performance.now()
+    if (cue === 'click' && time - lastAction < 35) return
+    const interval = ['zoom', 'pan', 'rotate', 'slider'].includes(cue) ? 115 : 42
+    if (time - (lastPlayed.get(cue) ?? -Infinity) < interval) return
+    lastPlayed.set(cue, time)
+    lastAction = time
     if (context.state === 'suspended') void context.resume()
     const now = context.currentTime
     const cueSettings = CUES[cue]
@@ -310,21 +408,29 @@ export function playCue(cue: AudioCue): void {
   }
 }
 
-/**
- * Background score. The four tracks are a single CC0 pack by SRG774, chosen
- * for the archive's cold, retrofuturistic command-room tone. They are streamed
- * as HTML audio rather than decoded into the Web Audio context so the game does
- * not keep tens of megabytes of PCM in memory.
- */
-export const MUSIC_TRACK_IDS = ['sector', 'pulse', 'urgent', 'transmission'] as const
-
+// The instrumental cue for each scene alternates with a track from the archive.
+export const MUSIC_TRACK_IDS = [
+  'embers',
+  'meridian',
+  'contact',
+  'blackout',
+  'dawn',
+  'sector',
+  'pulse',
+  'urgent',
+  'transmission',
+] as const
 export type MusicTrackId = (typeof MUSIC_TRACK_IDS)[number]
-export type MusicScene = 'title' | 'command' | 'tension' | 'ending' | 'none'
-
-export const MUSIC_TRACKS: Record<
-  MusicTrackId,
-  { file: string; title: string; source: string; license: string }
-> = {
+export type MusicScene = 'title' | 'command' | 'battle' | 'tension' | 'ending' | 'none'
+function original(file: string, title: string) {
+  return { file: file + '.mp3', title, source: 'AFOW original score', license: 'AFOW' }
+}
+export const MUSIC_TRACKS = {
+  embers: original('embers', 'City of Embers'),
+  meridian: original('meridian', 'The Meridian Line'),
+  contact: original('contact', 'First Contact'),
+  blackout: original('blackout', 'Blackout Protocol'),
+  dawn: original('dawn', 'What Remains'),
   sector: {
     file: 'sector.mp3',
     title: 'Sector',
@@ -352,171 +458,129 @@ export const MUSIC_TRACKS: Record<
 }
 
 export const MUSIC_SCENE_TRACKS: Record<Exclude<MusicScene, 'none'>, MusicTrackId> = {
+  title: 'embers',
+  command: 'meridian',
+  battle: 'contact',
+  tension: 'blackout',
+  ending: 'dawn',
+}
+const archive: Record<Exclude<MusicScene, 'none'>, MusicTrackId> = {
   title: 'sector',
   command: 'pulse',
+  battle: 'urgent',
   tension: 'urgent',
   ending: 'transmission',
 }
-
 export function musicTrackForScene(scene: MusicScene): MusicTrackId | null {
-  if (scene === 'none') return null
-  return MUSIC_SCENE_TRACKS[scene]
+  return scene === 'none' ? null : MUSIC_SCENE_TRACKS[scene]
 }
 
 let musicEnabled = false
 let musicVolume = 0.4
-let musicScene: MusicScene = 'none'
-let musicTrack: MusicTrackId | null = null
-let musicAudio: HTMLAudioElement | null = null
-let musicFadeTimer: number | null = null
-let musicGeneration = 0
-
-function clampVolume(volume: number): number {
-  return Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 0.4))
-}
-
-function ensureMusicAudio(): HTMLAudioElement | null {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null
-  if (!musicAudio) {
-    musicAudio = new Audio()
-    musicAudio.loop = true
-    musicAudio.preload = 'auto'
-    musicAudio.dataset.afowMusic = 'true'
-    musicAudio.style.display = 'none'
-    musicAudio.setAttribute('aria-hidden', 'true')
-    document.body.appendChild(musicAudio)
-  }
-  return musicAudio
-}
-
-function clearMusicFade(): void {
-  if (musicFadeTimer !== null) {
-    window.clearInterval(musicFadeTimer)
-    musicFadeTimer = null
+let scene: MusicScene = 'none'
+let selected: MusicTrackId | null = null
+let current: MusicTrackId | null = null
+let unlocked = false
+let timer: number | undefined
+const players = new Map<MusicTrackId, HTMLAudioElement>()
+const listeners = new Set<() => void>()
+export const subscribeMusic = (fn: () => void) => {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
   }
 }
+export const playingTrack = () => (musicEnabled ? current : null)
+export const chosenTrack = () => selected
+const notify = () => listeners.forEach((fn) => fn())
 
-function fadeMusic(
-  audio: HTMLAudioElement,
-  target: number,
-  duration: number,
-  done?: () => void,
-): void {
-  clearMusicFade()
-  const start = audio.volume
-  const started = performance.now()
-  const step = () => {
-    const progress = Math.min(1, (performance.now() - started) / Math.max(1, duration))
-    audio.volume = Math.min(1, Math.max(0, start + (target - start) * progress))
-    if (progress >= 1) {
-      clearMusicFade()
-      done?.()
-    }
-  }
-  if (duration <= 0) {
-    audio.volume = target
-    done?.()
-    return
-  }
-  musicFadeTimer = window.setInterval(step, 40)
-  step()
-}
-
-function pauseMusic(): void {
-  musicGeneration++
-  if (!musicAudio) return
-  fadeMusic(musicAudio, 0, 400, () => musicAudio?.pause())
-}
-
-function stopMusic(): void {
-  musicGeneration++
-  clearMusicFade()
-  musicTrack = null
-  if (musicAudio) {
-    musicAudio.pause()
-    musicAudio.removeAttribute('src')
-    musicAudio.load()
-  }
-}
-
-function startMusic(scene: MusicScene): void {
-  const track = musicTrackForScene(scene)
-  if (!track) {
-    stopMusic()
-    return
-  }
-  const audio = ensureMusicAudio()
-  if (!audio) return
-
-  if (musicTrack === track) {
-    clearMusicFade()
-    audio.volume = musicVolume
-    if (audio.paused) {
-      void audio.play().catch(() => {
-        // The first gesture will retry. A refused play must never interrupt play.
-      })
-    }
-    return
-  }
-
-  const generation = ++musicGeneration
-  const begin = () => {
-    if (generation !== musicGeneration) return
-    musicTrack = track
-    audio.src = `${import.meta.env.BASE_URL}audio/${MUSIC_TRACKS[track].file}`
-    audio.loop = true
+// Reuse each stream so returning to a scene resumes its musical phrase.
+function playTrack(track: MusicTrackId) {
+  if (!musicEnabled || !unlocked || typeof Audio === 'undefined') return
+  let audio = players.get(track)
+  if (!audio) {
+    audio = new Audio()
+    audio.dataset.afowMusic = track
+    audio.hidden = true
     audio.volume = 0
-    void audio
-      .play()
-      .then(() => {
-        if (generation !== musicGeneration) return
-        fadeMusic(audio, musicVolume, 1200)
-      })
-      .catch(() => {
-        // Autoplay is often refused until a gesture. unlockMusic() retries.
-      })
+    audio.src = `${import.meta.env.BASE_URL}audio/${MUSIC_TRACKS[track].file}`
+    document.body.appendChild(audio)
+    players.set(track, audio)
+    audio.onended = () => {
+      if (current !== track || scene === 'none' || !musicEnabled) return
+      playTrack(
+        selected ??
+          (track === MUSIC_SCENE_TRACKS[scene] ? archive[scene] : MUSIC_SCENE_TRACKS[scene]),
+      )
+    }
   }
-
-  if (!audio.paused && audio.src) {
-    fadeMusic(audio, 0, 500, () => {
-      if (generation !== musicGeneration) return
-      audio.pause()
-      begin()
-    })
-  } else {
-    begin()
-  }
+  current = track
+  notify()
+  const target = audio
+  if (target.ended) target.currentTime = 0
+  void target.play().catch(() => {
+    if (current === track && target.paused) {
+      unlocked = false
+      current = null
+      notify()
+    }
+  })
+  window.clearInterval(timer)
+  const started = performance.now()
+  const sources = [...players.values()].map((player) => ({ player, start: player.volume }))
+  timer = window.setInterval(() => {
+    const t = Math.min(1, (performance.now() - started) / 900)
+    for (const { player, start } of sources) {
+      player.volume = Math.max(
+        0,
+        Math.min(1, start * (1 - t) + (player === target ? musicVolume * t : 0)),
+      )
+      if (t === 1 && player !== target) player.pause()
+    }
+    if (t === 1) {
+      window.clearInterval(timer)
+      timer = undefined
+    }
+  }, 35)
 }
-
-export function setMusicEnabled(enabled: boolean): void {
-  if (musicEnabled === enabled) return
-  musicEnabled = enabled
-  if (!enabled) {
-    pauseMusic()
+function sync() {
+  const next = selected ?? musicTrackForScene(scene)
+  if (musicEnabled && next && scene !== 'none') {
+    playTrack(next)
     return
   }
-  if (musicScene !== 'none') startMusic(musicScene)
+  if (typeof window !== 'undefined') window.clearInterval(timer)
+  timer = undefined
+  for (const player of players.values()) {
+    player.pause()
+    player.volume = 0
+  }
+  current = null
+  notify()
 }
-
-export function setMusicVolume(volume: number): void {
-  musicVolume = clampVolume(volume)
-  if (musicEnabled && musicAudio && !musicAudio.paused && musicTrack) {
-    clearMusicFade()
-    musicAudio.volume = musicVolume
+export function chooseMusic(track: MusicTrackId | null) {
+  selected = track
+  sync()
+  notify()
+}
+export function setMusicEnabled(enabled: boolean) {
+  if (enabled !== musicEnabled) {
+    musicEnabled = enabled
+    sync()
   }
 }
-
-export function setMusicScene(scene: MusicScene): void {
-  if (scene === musicScene) return
-  musicScene = scene
-  if (scene === 'none') {
-    stopMusic()
-    return
-  }
-  if (musicEnabled) startMusic(scene)
+export function setMusicVolume(volume: number) {
+  musicVolume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0.4))
+  const player = current && players.get(current)
+  if (player && timer === undefined) player.volume = musicVolume
 }
-
-export function unlockMusic(): void {
-  if (!musicEnabled || musicScene === 'none') return
-  if (!musicAudio || musicAudio.paused || !musicTrack) startMusic(musicScene)
+export function setMusicScene(next: MusicScene) {
+  if (scene === next) return
+  scene = next
+  if (!selected || scene === 'none') sync()
+}
+export function unlockMusic() {
+  if (unlocked) return
+  unlocked = true
+  sync()
 }

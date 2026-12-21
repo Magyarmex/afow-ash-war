@@ -2,7 +2,17 @@
 
 ## Music
 
-The background score uses four tracks from the **Dark Sci-Fi Audio Pack** by **SRG774**:
+The five original instrumental tracks for the War Table edition are composed and synthesized by the project script [score.py](../scripts/score.py). The tracks share a D minor theme. Each has a different arrangement, tempo and scene. The renderer uses no external samples. To regenerate the MP3 files from the repository root, run `python scripts/score.py` with NumPy, SciPy and FFmpeg installed. These tools are optional for contributors. The browser plays the checked-in audio.
+
+| Scene | Title | File |
+|---|---|---|
+| Title and setup | City of Embers | `embers.mp3` |
+| Command | The Meridian Line | `meridian.mp3` |
+| Active player front | First Contact | `contact.mp3` |
+| High escalation or nuclear winter | Blackout Protocol | `blackout.mp3` |
+| Ending | What Remains | `dawn.mp3` |
+
+The rotating archive selection uses four tracks from the **Dark Sci-Fi Audio Pack** by **SRG774**:
 
 | Track | Use in AFOW | Source file | Local file |
 |---|---|---|---|
@@ -32,7 +42,7 @@ c436967776e1fd8471f99e394ee283a10c00bf6b9d8a40dd69e34013f87f2d5d  public/audio/u
 
 ## Synthesized sound cues
 
-The 35 short interface and event cues are original procedural Web Audio tones generated in `src/ui/audio.ts`. They are part of AFOW and do not use external samples.
+The 54 short interface and event cues are original procedural Web Audio tones generated in `src/ui/audio.ts`. They are part of AFOW and do not use external samples.
 
 ## Fonts and art
 

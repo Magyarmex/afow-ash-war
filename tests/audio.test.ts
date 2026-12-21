@@ -56,14 +56,17 @@ describe('audio cue coverage', () => {
   })
 
   it('maps every music scene to a declared track', () => {
-    for (const scene of ['title', 'command', 'tension', 'ending'] as const) {
+    for (const scene of ['title', 'command', 'battle', 'tension', 'ending'] as const) {
       const track = musicTrackForScene(scene)
       expect(track).not.toBeNull()
       expect(MUSIC_TRACK_IDS).toContain(track)
       expect(MUSIC_TRACKS[track!].file).toMatch(/\.mp3$/)
-      expect(MUSIC_TRACKS[track!].license).toBe('CC0 1.0')
+      expect(MUSIC_TRACKS[track!].license).toBe('AFOW')
     }
     expect(musicTrackForScene('none')).toBeNull()
-    expect(new Set(Object.values(MUSIC_SCENE_TRACKS)).size).toBe(4)
+    expect(new Set(Object.values(MUSIC_SCENE_TRACKS)).size).toBe(5)
+    for (const id of ['sector','pulse','urgent','transmission'] as const) {
+      expect(MUSIC_TRACKS[id].license).toBe('CC0 1.0')
+    }
   })
 })

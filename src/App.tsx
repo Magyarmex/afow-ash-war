@@ -12,12 +12,7 @@ import {
   updatePreferences,
   type Preferences,
 } from './ui/preferences'
-import type {
-  GameMode,
-  GameState,
-  PlayableBlocId,
-  SandboxOverrides,
-} from './engine/types'
+import type { GameMode, GameState, PlayableBlocId, SandboxOverrides } from './engine/types'
 import './App.css'
 import './styles/game.css'
 import './styles/edition.css'
@@ -76,18 +71,18 @@ function App() {
           ? 'ending'
           : game.flags['nuclear-winter'] || game.clock.escalation >= 75
             ? 'tension'
-            : 'command'
+            : Object.values(game.battles).some(
+                  (b) => b.attackerBloc === game.playerBloc || b.defenderBloc === game.playerBloc,
+                )
+              ? 'battle'
+              : 'command'
 
   useEffect(() => {
     setMusicScene(musicScene)
   }, [musicScene])
 
   useEffect(() => {
-    const unlock = () => {
-      unlockMusic()
-      window.removeEventListener('pointerdown', unlock)
-      window.removeEventListener('keydown', unlock)
-    }
+    const unlock = unlockMusic
     window.addEventListener('pointerdown', unlock)
     window.addEventListener('keydown', unlock)
     return () => {
@@ -100,9 +95,9 @@ function App() {
     document.title =
       screen === 'title'
         ? 'AFOW: The Ash War'
-      : screen === 'setup'
-        ? 'New Operation — AFOW: The Ash War'
-        : 'The Living War — AFOW: The Ash War'
+        : screen === 'setup'
+          ? 'New Operation — AFOW: The Ash War'
+          : 'War Table — AFOW: The Ash War'
     const main = document.querySelector<HTMLElement>('main')
     if (main) {
       main.tabIndex = -1

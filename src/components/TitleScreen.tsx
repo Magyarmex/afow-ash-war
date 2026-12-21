@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, useEffect } from 'react'
+import { playingTrack, subscribeMusic, MUSIC_TRACKS } from '../ui/audio'
+import { useSyncExternalStore, lazy, Suspense, useState, useEffect } from 'react'
 import type { GameState } from '../engine/types'
 import { blocName } from '../ui/format'
 import type { Preferences } from '../ui/preferences'
@@ -45,6 +46,7 @@ export function TitleScreen({
     document.addEventListener('fullscreenchange', sync)
     return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
+  const track = useSyncExternalStore(subscribeMusic, playingTrack)
   const minutes = savedGame?.clock.doomsday ?? 30
   const actions = [
     ...(savedGame
@@ -136,8 +138,19 @@ export function TitleScreen({
       </div>
       <footer className="cover-foot">
         <span>
-          AFOW <b>/</b> V1.4.0
+          AFOW <b>/</b> V1.5.0
         </span>
+        <button
+          className="soundtrack-link"
+          data-cue="select"
+          onClick={() => setSettings(true)}
+          aria-label="Open soundtrack player"
+        >
+          <svg viewBox="0 0 26 18" aria-hidden="true" stroke="currentColor" strokeWidth="2">
+            <path d="M2 6v6m4-9v12m4-15v18m4-13v8m4-10v12m4-8v4" />
+          </svg>
+          {track ? MUSIC_TRACKS[track].title : 'Soundtrack'}
+        </button>
         <div className="doom">
           <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor">
             <circle cx="24" cy="24" r="22" strokeWidth="1.5" />

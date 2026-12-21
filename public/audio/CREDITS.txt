@@ -1,6 +1,16 @@
 AFOW: The Ash War — music credits
 
-Music: "Sector", "Pulse", "Urgent", and "Transmission"
+Original AFOW score
+01 City of Embers
+02 The Meridian Line
+03 First Contact
+04 Blackout Protocol
+05 What Remains
+
+Composed and synthesized for AFOW using scripts/score.py.
+The five original compositions use no third-party samples.
+
+Archive music: "Sector", "Pulse", "Urgent", and "Transmission"
 by SRG774, from the Dark Sci-Fi Audio Pack.
 Source: https://opengameart.org/content/dark-sci-fi-audio-pack
 License: CC0 1.0 Universal (public domain dedication)

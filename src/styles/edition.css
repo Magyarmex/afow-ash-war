@@ -431,3 +431,25 @@ body:has(.modal-backdrop) {
       url('/ashfall.webp');
   }
 }
+.score-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  font: 500 13px var(--mono);
+  color: var(--amber);
+}
+.score-picker select {
+  padding: 9px;
+  background: #191c17;
+  color: var(--cream);
+  border: 1px solid #786853;
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+}
+.crisis-pools {
+  font: 500 12px/1.6 var(--mono);
+  color: var(--amber);
+  padding: 8px;
+  background: #2e281d;
+}

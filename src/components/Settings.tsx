@@ -1,3 +1,13 @@
+import { useSyncExternalStore } from 'react'
+import {
+  chosenTrack,
+  chooseMusic,
+  playingTrack,
+  subscribeMusic,
+  MUSIC_TRACKS,
+  MUSIC_TRACK_IDS,
+  type MusicTrackId,
+} from '../ui/audio'
 import type { Preferences } from '../ui/preferences'
 interface SettingsProps {
   preferences: Preferences
@@ -5,6 +15,8 @@ interface SettingsProps {
 }
 
 export function Settings({ preferences, onPreferencesChange }: SettingsProps) {
+  const track = useSyncExternalStore(subscribeMusic, playingTrack)
+  const choice = useSyncExternalStore(subscribeMusic, chosenTrack)
   const toggle = (key: 'reducedMotion' | 'sound' | 'music') => {
     onPreferencesChange({ [key]: !preferences[key] })
   }
@@ -70,15 +82,30 @@ export function Settings({ preferences, onPreferencesChange }: SettingsProps) {
           }
         />
       </label>
+      <label className="score-picker">
+        <span>Soundtrack · {track ? MUSIC_TRACKS[track].title : 'Muted'}</span>
+        <select
+          aria-label="Soundtrack"
+          value={choice ?? ''}
+          onChange={(e) => chooseMusic((e.target.value || null) as MusicTrackId | null)}
+        >
+          <option value="">Auto · follow the campaign</option>
+          {MUSIC_TRACK_IDS.map((id) => (
+            <option key={id} value={id}>
+              {MUSIC_TRACKS[id].title} ·{' '}
+              {MUSIC_TRACKS[id].license === 'AFOW' ? 'Original' : 'Archive'}
+            </option>
+          ))}
+        </select>
+      </label>
       <p>
-        Synthesized cues mark every action, order, event, and ending. Background music follows the
-        title, command room, high-tension, and ending scenes. The speaker button in any header mutes
-        both; use these controls to mute only the music. The reduced-motion setting also follows
-        your system preference until you change it.
+        Auto follows planning, battle, crisis and the final report. Choose a track to loop it for
+        this session. The speaker controls both music and effects.
       </p>
       <p className="help-credit">
-        Music: “Sector”, “Pulse”, “Urgent”, and “Transmission” by SRG774, from the Dark Sci-Fi Audio
-        Pack, released under CC0 1.0. Transcoded and level-matched for web delivery.{' '}
+        Five original AFOW compositions. The archive tracks are “Sector”, “Pulse”, “Urgent”, and
+        “Transmission” by SRG774, from the Dark Sci-Fi Audio Pack, released under CC0 1.0.
+        Transcoded and level-matched for web delivery.{' '}
         <a
           href="https://opengameart.org/content/dark-sci-fi-audio-pack"
           target="_blank"
