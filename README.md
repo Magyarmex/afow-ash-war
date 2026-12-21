@@ -8,9 +8,18 @@ A single-player browser strategy game and interactive military encyclopedia set 
 
 The visual language is a **1983 command archive looking at 2076–2096 technology**: paper dossiers, CRT terminals, analog instruments, and hard-sci-fi systems. The technology is not 1980s hardware. The archive is.
 
-## Status
+## Play the Command edition
 
-**M0–M12 complete — The Living War is live. The game now runs on a pausable operational clock with named formations, direct move/attack orders, visible battles and capture, parallel military/civil research, a campaign Design Bureau, and nation-level diplomacy with envoys, offers, and pacts. The deterministic engine, 48-region map, strategic exchange and collapse, four modes, 61-entry Field Archive, fictional laboratory, 35 audio cues, four-track CC0 score, guided tutorial, and Field Manual remain.**
+Choose **Guided tutorial** for an eight-step practice game. You can leave through **Menu** at any time. Practice never overwrites the campaign slot.
+
+1. Pick **New operation**, a scenario and a bloc. Sandbox supports a short campaign and custom starting reserves.
+2. Choose a formation and a destination. Compare travel time, combat power and the cost of capture. Confirm the order, then advance one day or press **P** to run the clock.
+3. Open **Objectives** to check your projected ending and find optional missions. Run military and civil research in parallel. Establish a pact to unlock a relief summit.
+4. Aim for 55% military power and at least eight regions. At 65% survival a lasting peace is still possible without military victory. Midnight ends the war for everyone.
+
+Campaigns autosave in this browser. Continuing opens the map paused. The live deployment record is in [STATUS.md](STATUS.md).
+
+## Project
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.
@@ -21,7 +30,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npm test

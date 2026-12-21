@@ -36,4 +36,6 @@ The 35 short interface and event cues are original procedural Web Audio tones ge
 
 ## Fonts and art
 
-Fonts and procedural visual assets retain their own licenses. See the repository's dependency and asset notes. All AFOW blocs, technologies, laboratory modules, events, and statistics are fictional game systems.
+The Command edition cover and faction illustrations (`ashfall.webp` and `blocs.webp`) are original AI-generated art created for AFOW with OpenAI image generation. The lettering, icons, print treatment and map controls are SVG, CSS and HTML.
+
+Barlow Condensed, IBM Plex Mono and Spectral are supplied via Fontsource under the SIL Open Font License 1.1. The build emits bundled dependency notices in `third-party-licenses.md`. The map uses Natural Earth geography via world-atlas, TopoJSON and D3. All AFOW blocs, technologies, laboratory modules, events, and statistics are fictional game systems.

@@ -467,6 +467,14 @@
       "cost_mxn": 0.53,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M12 implementation measurement (53.01 MXN) to the final verification measurement (53.54 MXN). CI run 50898078269 passed build, lint, tests, content validation, legacy and live headless runs, and legacy and live 100-campaign batches. The live page references index-jZ0WLm2T.js and index-LJK2Gsl7.css, matching the local production build; LiveCampaignRoom-9j1rJJcV.js and the M12 CSS/lazy chunks return HTTP 200. A fresh live session loaded the title, started a new operation, and opened the operational war room."
+    },
+    {
+      "id": "M13-command",
+      "milestone": "M13",
+      "description": "Command edition design, implementation and verification",
+      "provider": "Codex",
+      "cost_mxn": null,
+      "note": "The DSH meter has no session ID in this workspace. No paid service or external purchase was added. Totals reflect measured costs through M12 only."
     }
   ],
   "total_spent_mxn": 53.54,

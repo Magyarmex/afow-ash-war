@@ -230,6 +230,13 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 - Build, lint, tests, content validation, headless run, and 100-campaign batch pass.
 - CI is green and the live site loads the deployed M12 build.
 
+### M13 — Command edition
+
+- Bring the four modes, three commands, archive and laboratory together in a single player journey.
+- Teach movement, the two research tracks, design, diplomacy and production in practice. Preserve the existing campaign.
+- Link route forecasts, political costs and survival pressure to the engine rules. Let depleted forces recover and give a standing pact a humanitarian use.
+- Verify desktop and mobile journeys, both simulation batches, CI and the live build. No additional purchases.
+
 ## Gates
 
 | Gate | After | What must be true | Review |

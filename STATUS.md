@@ -1,7 +1,13 @@
 # Status
 
-**Current milestone:** done — M12 The Living War
+**Current milestone:** in_progress — M13 Command edition
 **Last completed:** M12 — The Living War (done)
+
+## M13 verification
+
+The Command edition integrates scenario selection, guided practice, planning, war room orders, optional missions, recovery, diplomacy and the end forecast. Local build, lint, 141 tests, content validation, both headless simulations and both 100-campaign batches passed. Both phone and desktop Chromium layouts reached an ending. See [release notes](RELEASE_NOTES.md) for the scope and limits.
+
+The DSH cost meter did not apply to the Codex session. The totals below cover M0–M12. No additional purchases were made.
 
 ## Done
 
@@ -49,18 +55,10 @@
 | M11 verify spend | 0.46 MXN |
 | M12 implementation spend | 12.26 MXN |
 | M12 verify spend | 0.53 MXN |
-| Current session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
+| Last metered session | `session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787` |
 
 The 53.54 MXN figure is the measured cost of the concept, planning, repo foundation, title screen, push, Pages setup, live verification, the visual-reference title-screen revision, the complete M1 engine/data implementation and verification, the M2–M9 implementations, browser QA, and verification, the M10 red-team, sound, tutorial, QA, and deployment-verification pass, the M11 music implementation, browser-QA, and deployment-verification pass, and the M12 implementation, QA, and deployment verification at the current DeepSeek rates. See [docs/cost-ledger.json](docs/cost-ledger.json).
 
 ## Next action
 
-M12 is done and live. Remaining roadmap gates G1, G2, and G3 require owner spot checks and the external GPT-6.3 Astra reviews; the owner can use the release notes, red-team report, credits, and CI/QA evidence as the review packet.
-
-## Blockers
-
-None.
-
-## Harness note
-
-The DSH goal for M12 is complete. The work is documented so any DeepSeek agent can continue from `docs/AGENT_WORKFLOW.md`.
+Verify M13 on Actions and compare the deployed Pages assets with the production build before marking the milestone complete. The existing G1–G3 owner review gates remain open.

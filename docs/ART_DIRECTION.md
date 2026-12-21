@@ -6,11 +6,15 @@ AFOW is a **1983 command archive looking at 2076–2096 hardware**. The player i
 
 The archive layer is paper, phosphor, ink, stamps, and analog instruments. The hardware layer is hard sci-fi: orbital platforms, fusion power, autonomous swarms, railguns, directed-energy defence, and advanced nuclear systems. The tension between the two is the visual identity.
 
+## Command edition
+
+The M13 cover uses a full-bleed print of a sentinel overlooking the burning capital. Preserve the dark area at the left for the title and playable menu. The ember orange action color, condensed type, bloc illustrations and ink surfaces carry through the operation briefing and map. Keep contested regions legible with counters and use text alongside faction colors. Earlier globe layouts below are historical references.
+
 ## Core principles
 
 1. **The interface is archival, not futuristic.** CRT glow, vector maps, paper dossiers, magnetic tape, dot-matrix printouts, rubber stamps, handwritten annotations.
 2. **The content is late-21st-century.** The schematics show 2076–2096 systems. Do not draw 1983 hardware and call it the future.
-3. **One memorable element per screen.** The globe on the title screen; the map table in the war room; the dossier card in the encyclopedia; the drafting table in the lab.
+3. **One memorable element per screen.** The illustrated sentinel on the title screen; the map table in the war room; the dossier card in the encyclopedia; the drafting table in the lab.
 4. **Muted surfaces, precise accents.** Most of the screen is ink, paper, and sage. Red is reserved for escalation, the Clock, and danger.
 5. **Information is structural.** Rules, stamps, file numbers, and map graticules must mean something. No decorative chrome.
 6. **No real flags or insignia.** Original bloc emblems, original system names, original art.

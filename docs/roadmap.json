@@ -1,15 +1,15 @@
 {
   "project": "AFOW: The Ash War",
-  "version": "1.2.0",
-  "updated": "2026-12-20",
+  "version": "1.4.0",
+  "updated": "2026-12-21",
   "budget": {
     "currency": "MXN",
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 40.75,
-    "remaining_mxn": 259.25,
-    "milestone_remaining_mxn": 209.25,
+    "spent_mxn": 53.54,
+    "remaining_mxn": 246.46,
+    "milestone_remaining_mxn": 196.46,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "complete",
+  "current_milestone": "M13",
   "gates": [
     {
       "id": "G0",
@@ -360,6 +360,16 @@
         "build, lint, tests, content validation, headless run, and 100-campaign batch pass",
         "CI is green and the live site loads the deployed M12 build"
       ]
+    },
+    {
+      "id": "M13",
+      "title": "Command edition",
+      "status": "in_progress",
+      "depends_on": ["M12"],
+      "cost_cap_mxn": 0,
+      "spent_mxn": null,
+      "deliverables": ["Illustrated menu and scenario briefing", "Safe map orders and campaign objectives", "Guided practice and live feedback"],
+      "acceptance": ["Desktop and mobile playthroughs", "Build, tests, validation, lint and campaign batches", "Green CI and live verification"]
     }
   ]
 }

@@ -1,4 +1,26 @@
-# AFOW: The Ash War — Release 1.3.0 “The Living War”
+# AFOW: The Ash War — 1.4.0 Command edition
+
+## From the briefing to the last day
+
+The previous build had a detailed simulation, but selecting a region could issue an order, practice competed with a real save and depleted armies could leave the late game empty. This update puts the player’s next decision on the map.
+
+- Choose a bloc from an illustrated briefing. Learn the controls in eight steps without touching a saved campaign.
+- Inspect regions on the map or by name. Preview paths, travel days, combat power and escalation before confirming. Review strategic consequences separately.
+- Check the outcome forecast and up to ten optional missions. Their rewards are automatic. Short scenarios leave out milestones that cannot be reached.
+- Run both research tracks, preview weekly production and field distinct designs. Compare diplomatic scores, assign envoys and use a pact to hold relief summits.
+- Reinforce damaged armies or rebuild lost ones on safe territory. Opponents now rest, rebuild and seek reachable fronts. Capturing a region raises escalation by one point, or two at strategic value five.
+
+## Verification and limits
+
+- Production build, lint, 141 tests in 24 files, content validation, both headless modes, and 100 campaigns per mode passed locally.
+- In the live AI batch, 91 campaigns ended in A Peace Worth Keeping and nine in The Cost of Victory. All reached day 210. Before the capture adjustment 71 reached midnight. These scripted runs use the first event choice and do not predict human win rates.
+- Chromium at 1366×768 and touch emulation at 390×844 covered the title tools, Sandbox, route confirmation, combat, research, offers, economy, practice, save recovery, a crisis choice and the ending. Further checks covered fielding, neutral accession, a summit and strike cancellation and confirmation.
+- One campaign slot per browser origin. Saves remain local. Older designs retain their IDs but cannot recover the module history that earlier versions never stored. New designs retain the modules and name at fielding.
+- These checks used Chromium. Physical devices, Firefox and Safari remain unverified. See [STATUS.md](STATUS.md) for deployment status.
+
+---
+
+## Previous release 1.3.0 “The Living War”
 
 **Release date:** 2026-12-21
 **Live site:** https://magyarmex.github.io/afow-ash-war/
