@@ -21,10 +21,13 @@ import type {
 import './App.css'
 import './styles/game.css'
 
-type Screen = 'title' | 'setup' | 'game'
+type Screen = 'title' | 'setup' | 'game' | 'live'
 
 const HelpOverlay = lazy(() =>
   import('./components/HelpOverlay').then((module) => ({ default: module.HelpOverlay })),
+)
+const LiveWarRoom = lazy(() =>
+  import('./components/LiveWarRoom').then((module) => ({ default: module.LiveWarRoom })),
 )
 
 function loadSavedOperation(): GameState | null {
@@ -41,7 +44,13 @@ function loadSavedOperation(): GameState | null {
 }
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('title')
+  const [screen, setScreen] = useState<Screen>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('live') === '1' ? 'live' : 'title'
+    } catch {
+      return 'title'
+    }
+  })
   const [game, setGame] = useState<GameState | null>(null)
   const [gameKey, setGameKey] = useState(0)
   const [savedGame, setSavedGame] = useState<GameState | null>(loadSavedOperation)
@@ -63,13 +72,15 @@ function App() {
   const musicScene: MusicScene =
     screen === 'title' || screen === 'setup'
       ? 'title'
-      : !game
-        ? 'none'
-        : game.phase === 'ended'
-          ? 'ending'
-          : game.flags['nuclear-winter'] || game.clock.escalation >= 75
-            ? 'tension'
-            : 'command'
+      : screen === 'live'
+        ? 'command'
+        : !game
+          ? 'none'
+          : game.phase === 'ended'
+            ? 'ending'
+            : game.flags['nuclear-winter'] || game.clock.escalation >= 75
+              ? 'tension'
+              : 'command'
 
   useEffect(() => {
     setMusicScene(musicScene)
@@ -95,7 +106,9 @@ function App() {
         ? 'AFOW: The Ash War'
         : screen === 'setup'
           ? 'New Operation — AFOW: The Ash War'
-          : 'War Room — AFOW: The Ash War'
+          : screen === 'live'
+            ? 'Live War Prototype — AFOW: The Ash War'
+            : 'War Room — AFOW: The Ash War'
     const main = document.querySelector<HTMLElement>('main')
     if (main) {
       main.tabIndex = -1
@@ -229,8 +242,35 @@ function App() {
     setScreen('game')
   }
 
+  const exitLiveWar = () => {
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('live')
+      window.history.replaceState({}, '', url)
+    } catch {
+      // The prototype can still return to the title when history is unavailable.
+    }
+    setScreen('title')
+  }
+
   let content
-  if (screen === 'game' && game) {
+  if (screen === 'live') {
+    content = (
+      <Suspense
+        fallback={
+          <div className="loading-overlay" role="status">
+            Opening Live War prototype…
+          </div>
+        }
+      >
+        <LiveWarRoom
+          onExit={exitLiveWar}
+          preferences={preferences}
+          onPreferencesChange={changePreferences}
+        />
+      </Suspense>
+    )
+  } else if (screen === 'game' && game) {
     content = (
       <WarRoom
         key={gameKey}
@@ -268,6 +308,7 @@ function App() {
         savedGame={savedGame}
         onOpenHelp={() => setHelpOpen(true)}
         onStartTutorial={startTutorial}
+        onOpenLiveWar={() => setScreen('live')}
         preferences={preferences}
         onPreferencesChange={changePreferences}
       />

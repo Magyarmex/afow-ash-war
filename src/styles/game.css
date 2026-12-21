@@ -3959,6 +3959,15 @@ html[data-reduced-motion='true'] .map-marker.is-selected .map-marker__pulse {
   text-decoration: underline;
 }
 
+.title-screen__prototype {
+  margin-top: 0.28rem;
+  color: var(--sage);
+}
+
+.title-screen__prototype:hover {
+  color: var(--amber);
+}
+
 .game-nav {
   flex-wrap: wrap;
 }
