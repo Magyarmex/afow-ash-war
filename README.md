@@ -10,7 +10,7 @@ The visual language is a **1983 command archive looking at 2076–2096 technolog
 
 ## Status
 
-**M0–M11 implemented — M11 background-music verification pending. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, a 61-entry Field Archive, the Ashworks Laboratory, 35 audio cues, a four-track background score, a six-step guided tutorial, the Field Manual with accessibility settings, and the M10 red-team pass.**
+**M0–M11 complete — release candidate live. The game includes the deterministic engine, playable map/command interface, conventional war/diplomacy/AI, strategic exchange/collapse, four campaign modes, a 61-entry Field Archive, the Ashworks Laboratory, 35 audio cues, a four-track CC0 background score, a six-step guided tutorial, the Field Manual with accessibility settings, and the M10 red-team pass.**
 
 - Repository scaffold: Vite + React + TypeScript.
 - Live: <https://magyarmex.github.io/afow-ash-war/>.

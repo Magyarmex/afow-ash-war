@@ -419,12 +419,28 @@
       "cost_mxn": 2.0,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M10-verify measurement (38.29 MXN) to the M11 implementation and QA measurement (40.29 MXN). M11 remains in_progress at recording; commit, push, CI, and live verification are pending."
+    },
+    {
+      "id": "M11-verify",
+      "milestone": "M11",
+      "date": "2026-12-20",
+      "description": "M11 verification: commit, push, GitHub Actions build/lint/test/content validation/headless run/100-campaign batch, live bundle and audio-asset check, and a fresh live session verifying title and command music, the Field Manual credit, and the independent music toggle",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 17548,
+      "output_tokens": 8851,
+      "cached_input_tokens": 6895744,
+      "total_tokens": 6922143,
+      "cost_mxn": 0.46,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M11 implementation measurement (40.29 MXN) to the final verification measurement (40.75 MXN). CI run 50727045907 passed; the live page references index-CWlhgOjf.js and index-D70jFE-3.css, matching the local production build. The four audio assets return HTTP 200 from GitHub Pages."
     }
   ],
-  "total_spent_mxn": 40.29,
-  "remaining_mxn": 259.71,
-  "milestone_envelope_spent_mxn": 40.29,
-  "milestone_envelope_remaining_mxn": 209.71,
+  "total_spent_mxn": 40.75,
+  "remaining_mxn": 259.25,
+  "milestone_envelope_spent_mxn": 40.75,
+  "milestone_envelope_remaining_mxn": 209.25,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

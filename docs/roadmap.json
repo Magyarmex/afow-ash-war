@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 40.29,
-    "remaining_mxn": 259.71,
-    "milestone_remaining_mxn": 209.71,
+    "spent_mxn": 40.75,
+    "remaining_mxn": 259.25,
+    "milestone_remaining_mxn": 209.25,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M11",
+  "current_milestone": "complete",
   "gates": [
     {
       "id": "G0",
@@ -314,8 +314,8 @@
       "id": "M11",
       "title": "Background music",
       "cost_cap_mxn": 10,
-      "spent_mxn": 2.0,
-      "status": "in_progress",
+      "spent_mxn": 2.46,
+      "status": "done",
       "depends_on": ["M10"],
       "deliverables": [
         "royalty-free music with a clear license, author, and source",

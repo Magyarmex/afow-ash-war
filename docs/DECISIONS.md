@@ -86,6 +86,7 @@ Later rows govern when they supersede an earlier row. In particular, M10's D-061
 | D-078 | M11 background score uses four tracks from the Dark Sci-Fi Audio Pack by SRG774 on OpenGameArt: “Sector” (title/setup), “Pulse” (command room), “Urgent” (high escalation or nuclear winter), and “Transmission” (ending). The pack is CC0 1.0; no attribution is required, but SRG774 is credited in-game and in the repository. | Gives the game a cohesive, clearly licensed, royalty-free score with no paid service or ambiguous license. |
 | D-079 | The four selected MP3s are transcoded to 96 kbps / 44.1 kHz and loudness-normalized to about −18 LUFS. Music is streamed through HTML audio with scene-aware fades and looping. Playback waits for a user gesture when autoplay is refused. | Keeps the score small enough for a static site and avoids decoding tens of megabytes of PCM into memory. |
 | D-080 | Preferences add independent `music` and `musicVolume` fields, defaulting to on at 40%. The Field Manual exposes music and cue controls separately; the header speaker mutes both cues and music. | Lets players keep interface cues while muting the score, or mute everything instantly. |
+| D-081 | M11 release evidence: 118 Vitest tests across 21 files; build, lint, validation, headless run, and 300-campaign batch pass. CI run `50727045907` passed; the live page references `index-CWlhgOjf.js` / `index-D70jFE-3.css` and serves all four music files. | Keeps the music milestone evidence auditable. |
 
 ## Open questions
 
