@@ -1,5 +1,7 @@
 # AFOW: The Ash War — 1.4.0 Command edition
 
+[Play on GitHub Pages](https://magyarmex.github.io/afow-ash-war/) · [Verified deployment](https://github.com/Magyarmex/afow-ash-war/actions/runs/50926314395)
+
 ## From the briefing to the last day
 
 The previous build had a detailed simulation, but selecting a region could issue an order, practice competed with a real save and depleted armies could leave the late game empty. This update puts the player’s next decision on the map.
@@ -15,6 +17,7 @@ The previous build had a detailed simulation, but selecting a region could issue
 - Production build, lint, 141 tests in 24 files, content validation, both headless modes, and 100 campaigns per mode passed locally.
 - In the live AI batch, 91 campaigns ended in A Peace Worth Keeping and nine in The Cost of Victory. All reached day 210. Before the capture adjustment 71 reached midnight. These scripted runs use the first event choice and do not predict human win rates.
 - Chromium at 1366×768 and touch emulation at 390×844 covered the title tools, Sandbox, route confirmation, combat, research, offers, economy, practice, save recovery, a crisis choice and the ending. Further checks covered fielding, neutral accession, a summit and strike cancellation and confirmation.
+- Full-length automated browser runs reached day 210 in Historical Campaign, Alternate History and Observer. The harness accelerated the day timer and chose the first option in each crisis. Both player modes resolved 17 decisions.
 - One campaign slot per browser origin. Saves remain local. Older designs retain their IDs but cannot recover the module history that earlier versions never stored. New designs retain the modules and name at fielding.
 - These checks used Chromium. Physical devices, Firefox and Safari remain unverified. See [STATUS.md](STATUS.md) for deployment status.
 

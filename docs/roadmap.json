@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M13",
+  "current_milestone": "complete",
   "gates": [
     {
       "id": "G0",
@@ -364,7 +364,7 @@
     {
       "id": "M13",
       "title": "Command edition",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": ["M12"],
       "cost_cap_mxn": 0,
       "spent_mxn": null,

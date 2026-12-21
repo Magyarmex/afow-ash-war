@@ -1,11 +1,13 @@
 # Status
 
-**Current milestone:** in_progress — M13 Command edition
-**Last completed:** M12 — The Living War (done)
+**Current milestone:** complete
+**Last completed:** M13 — Command edition 1.4.0
 
 ## M13 verification
 
 The Command edition integrates scenario selection, guided practice, planning, war room orders, optional missions, recovery, diplomacy and the end forecast. Local build, lint, 141 tests, content validation, both headless simulations and both 100-campaign batches passed. Both phone and desktop Chromium layouts reached an ending. See [release notes](RELEASE_NOTES.md) for the scope and limits.
+
+[Actions run 50926314395](https://github.com/Magyarmex/afow-ash-war/actions/runs/50926314395) built and deployed `6751ded`. The [public site](https://magyarmex.github.io/afow-ash-war/) serves `index-Bkgcn2aV.js` and `index-DpdrWfYo.css`. All 21 HTML, JS, CSS, SVG and WebP files matched the local production build byte for byte. A clean Chromium session issued an attack, reached day two and opened Objectives on Pages.
 
 The DSH cost meter did not apply to the Codex session. The totals below cover M0–M12. No additional purchases were made.
 
@@ -61,4 +63,4 @@ The 53.54 MXN figure is the measured cost of the concept, planning, repo foundat
 
 ## Next action
 
-Verify M13 on Actions and compare the deployed Pages assets with the production build before marking the milestone complete. The existing G1–G3 owner review gates remain open.
+M13 is live. The older G1–G3 owner review gates remain open. Future device QA should include physical touchscreens, Safari and Firefox.
