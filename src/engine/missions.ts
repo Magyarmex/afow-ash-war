@@ -40,7 +40,7 @@ export const MISSIONS: Mission[] = [
     task: 'Assign an envoy to another nation.',
     station: 'diplomacy',
     resource: 'research',
-    reward: 3,
+    reward: 6,
     complete: (g) => Object.values(g.diplomacy.envoys).some((n) => n > 0),
   },
   {

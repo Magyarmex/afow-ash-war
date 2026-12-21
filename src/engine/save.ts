@@ -180,6 +180,7 @@ function isOperationalBattle(value: unknown): value is OperationalBattle {
   }
   if (!Array.isArray(value.attackerUnits) || !value.attackerUnits.every(isString)) return false
   if (!Array.isArray(value.defenderUnits) || !value.defenderUnits.every(isString)) return false
+  if (value.commitment!==undefined && (!isString(value.commitment) || !['push','supply','evacuate'].includes(value.commitment)))return false
   if (!hasNumbers(value, ['progress', 'days', 'lastDelta'])) return false
   return (
     (value.progress as number) >= 0 &&

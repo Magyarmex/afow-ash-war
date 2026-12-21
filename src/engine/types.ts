@@ -41,6 +41,7 @@ export interface OperationalUnit {
 }
 
 export interface OperationalBattle {
+  commitment?: 'push' | 'supply' | 'evacuate'
   id: string
   regionId: RegionId
   attackerBloc: PlayableBlocId

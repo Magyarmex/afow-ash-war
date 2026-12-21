@@ -200,6 +200,15 @@ export function selectEvent(state: GameState): EventSelection {
   return { state: next, event }
 }
 
+/** Crisis orders always go through. Emergency levies cover missing reserves. */
+export function emergencyLevy(state:GameState,effects:EventEffects) {
+  if(!state.live)return 0
+  const player=state.blocs[state.playerBloc]
+  const missing=(['industry','research','political','conventional','strategic'] as const)
+    .reduce((total,key)=>total+Math.max(0,-(effects.bloc?.[key]??0)-player[key]),0)
+  return Math.ceil(missing/4)
+}
+
 export function applyEventChoice(
   state: GameState,
   eventId: string,
@@ -220,6 +229,8 @@ export function applyEventChoice(
   if (effects.bloc) {
     applyBlocDelta(next, next.playerBloc, effects.bloc)
   }
+  const levy=emergencyLevy(state,effects)
+  if(levy)applyBlocDelta(next,next.playerBloc,{stability:-levy})
   if (effects.global) {
     applyGlobalDelta(next, effects.global)
   }
@@ -238,7 +249,7 @@ export function applyEventChoice(
   next.log.push({
     turn: next.turn,
     kind: 'event',
-    message: `${event.title}: ${choice.label}.`,
+    message: `${event.title} · ${choice.label}.`+(levy?' Emergency levy cost '+levy+' stability.':''),
   })
   next.phase = 'orders'
 

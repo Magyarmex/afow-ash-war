@@ -141,7 +141,7 @@ export function describeEventEffects(effects: EventEffects): string[] {
       if (typeof value !== 'number' || value === 0) continue
       const label =
         key === 'doomsday'
-          ? 'Doomsday'
+          ? 'Minutes to midnight'
           : key === 'warExhaustion'
             ? 'War exhaustion'
             : key === 'peaceBattalion'
