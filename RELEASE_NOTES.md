@@ -1,4 +1,24 @@
-# AFOW: The Ash War — 1.4.0 Command edition
+# AFOW: The Ash War — 1.5.0 War Table
+
+## What changed after playing the public build
+
+In the 1.4 tutorial, finding the Levant required guessing at small dots or using the list. Zooming offered no way to drag across the front. After the first order, the army was locked in combat. The day-seven grid crisis asked only one industry for emergency repairs against a weekly income over 30. The four existing music tracks had no battle scene.
+
+- **Explore and plan.** A flat atlas supports drag, scroll, pinch, twist, keyboard and explicit controls. Labels stay upright. Map names, destination details and plotted routes make the front easier to read. Expand suspends time. Use Plan to draw up to 32 arrows, undo or clear them. Sketches disappear when leaving the campaign. Pan returns to region selection.
+- **Control the pace.** Next report advances through quiet days and stops on your next contact, battle result, arrival, diplomatic response or weekly report. Normal clock speeds and individual days remain available.
+- **Intervene once per battle.** Press an attack or counterattack at the cost of escalation. Restore the forces on that front or give ground to evacuate civilians. Each bloc has a different discount. The intervention is saved.
+- **Weigh real costs.** Seven revised crises put industry, stability, relief and readiness in competition. The new grid repair costs 24 industry. Shortfalls cost stability and appear before confirmation. An envoy now earns enough research to help open both project tracks in the first week.
+- **Listen.** Five original pieces, four archive tracks, 54 synthesized cues and a track selector. Auto follows the campaign and resumes the score as the front changes. A manually selected track loops for this session.
+
+## Verification
+
+Local production build, lint, all 150 tests in 25 files, content validation and both headless runs passed. Both 100-campaign AI batches finished without failures. The live batch reached day 210 in every run with eight military victories and 92 peaceful endings. AI runs use scripted crisis choices and do not exercise human battle orders.
+
+Chromium checks covered desktop and touch layouts, drawing and undo, rotation, pinch, camera controls, click selection, day skipping, battle commitments across reloads, all nine music streams, mute and Web Audio activity. The opening push took the Levant on day four. Accelerated Historical, Alternate and Observer runs reached day 210. Both Sandbox playthroughs reached their day-14 endings. The width checks covered 320–1920 pixels. Physical touchscreens, Safari and Firefox remain unverified.
+
+---
+
+## Previous release 1.4.0 Command edition
 
 [Play on GitHub Pages](https://magyarmex.github.io/afow-ash-war/) · [Verified deployment](https://github.com/Magyarmex/afow-ash-war/actions/runs/50926314395)
 

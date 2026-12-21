@@ -8,7 +8,17 @@ A single-player browser strategy game and interactive military encyclopedia set 
 
 The visual language is a **1983 command archive looking at 2076–2096 technology**: paper dossiers, CRT terminals, analog instruments, and hard-sci-fi systems. The technology is not 1980s hardware. The archive is.
 
-## Play the Command edition
+## Play the War Table edition
+
+[Play on GitHub Pages](https://magyarmex.github.io/afow-ash-war/)
+
+Choose **Expand** to pause and plan. Drag to pan, scroll or pinch to zoom, and Shift-drag or twist to rotate. **Plan** draws temporary arrows. Return to **Pan** to select a destination, then confirm the order. **Locate** finds the selected region and **Reset** returns to the world view.
+
+Use **Next report** while paused to reach the next decision. Pick one of your active fronts for **Battle orders**. Spend reserves to push, restore formations or evacuate civilians. Your bloc receives a discount on one option.
+
+Choose **Soundtrack** on the title screen for the five original tracks and four archive tracks. Auto follows the campaign. Music starts after interaction, and the speaker mutes both music and effects. See [credits](docs/CREDITS.md).
+
+### Getting started
 
 Choose **Guided tutorial** for an eight-step practice game. You can leave through **Menu** at any time. Practice never overwrites the campaign slot.
 

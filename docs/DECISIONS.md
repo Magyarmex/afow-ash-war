@@ -97,6 +97,10 @@ Later rows govern when they supersede an earlier row. In particular, M10's D-061
 | D-088 | Award optional missions through persisted flags. Store fielded module combinations and names with new designs. | Existing saves work and renamed copies cannot earn a second bonus. |
 | D-089 | The AI can rest and rebuild formations. Captures raise escalation by one, or two for value 5. A pact enables a relief summit each 30-day period. | Keep the late war active and give the player a visible way to avert collapse. |
 
+| D-090 | M14 uses a flat rotatable atlas. Annotations live on the map plane for the current session. Expansion suspends the clock and sketches never issue orders. | Players can explore while the strategic model stays deterministic. |
+| D-091 | Next report advances the existing day simulation and stops at contact, battle resolution, arrival, diplomatic response or the weekly boundary. Each player front supports one intervention. | Shorten idle time and give players choices after contact. |
+| D-092 | The score uses five original instrumental tracks alternating with four CC0 tracks. Music follows campaign state unless a track is pinned. | Vary longer sessions and preserve independent volume controls. |
+
 ## Open questions
 
 - M1 settled the region list, technology/event counts, indicator keys, save format, and provisional ending thresholds. M2–M4 can still tune the ending thresholds, AI policy, and event balance.

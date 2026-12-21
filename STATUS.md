@@ -1,7 +1,11 @@
 # Status
 
-**Current milestone:** complete
+**Current milestone:** M14 in progress
 **Last completed:** M13 — Command edition 1.4.0
+
+## M14 verification
+
+Playtested the live 1.4 opening, implemented the War Table and soundtrack, and ran the [release checks](RELEASE_NOTES.md). No DSH session ID was available. No extra purchases were made.
 
 ## M13 verification
 
@@ -63,4 +67,4 @@ The 53.54 MXN figure is the measured cost of the concept, planning, repo foundat
 
 ## Next action
 
-M13 is live. The older G1–G3 owner review gates remain open. Future device QA should include physical touchscreens, Safari and Firefox.
+Verify the M14 deployment on GitHub Pages. The older G1–G3 owner review gates remain open. Future device QA should include physical touchscreens, Safari and Firefox.

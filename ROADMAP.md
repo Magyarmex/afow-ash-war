@@ -237,6 +237,12 @@ G0 is passed: the repository is public, the documentation is in place, the poste
 - Link route forecasts, political costs and survival pressure to the engine rules. Let depleted forces recover and give a standing pact a humanitarian use.
 - Verify desktop and mobile journeys, both simulation batches, CI and the live build. No additional purchases.
 
+### M14 — War table and original score
+
+- Playtest the public game from a new player's perspective and document specific friction.
+- Add table navigation, planning arrows, front decisions, crisis tradeoffs and quick advance.
+- Compose original music, wire sound feedback, verify input, saves, playback, build, CI and deployment.
+
 ## Gates
 
 | Gate | After | What must be true | Review |

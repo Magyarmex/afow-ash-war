@@ -1,6 +1,6 @@
 {
   "project": "AFOW: The Ash War",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "updated": "2026-12-21",
   "budget": {
     "currency": "MXN",
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "complete",
+  "current_milestone": "M14",
   "gates": [
     {
       "id": "G0",
@@ -370,6 +370,16 @@
       "spent_mxn": null,
       "deliverables": ["Illustrated menu and scenario briefing", "Safe map orders and campaign objectives", "Guided practice and live feedback"],
       "acceptance": ["Desktop and mobile playthroughs", "Build, tests, validation, lint and campaign batches", "Green CI and live verification"]
+    },
+    {
+      "id": "M14",
+      "title": "War table and original score",
+      "status": "in_progress",
+      "depends_on": ["M13"],
+      "cost_cap_mxn": 0,
+      "spent_mxn": null,
+      "deliverables": ["Interactive planning surface", "Battle decisions and faster play", "Original soundtrack and gameplay cues"],
+      "acceptance": ["Live playtest", "Map input and sound checks", "Full test workflow and Pages verification"]
     }
   ]
 }

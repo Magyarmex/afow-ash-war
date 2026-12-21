@@ -475,6 +475,14 @@
       "provider": "Codex",
       "cost_mxn": null,
       "note": "The DSH meter has no session ID in this workspace. No paid service or external purchase was added. Totals reflect measured costs through M12 only."
+    },
+    {
+      "id": "M14-table",
+      "milestone": "M14",
+      "description": "Live playtest, tactical map, combat balance, soundtrack and QA",
+      "provider": "Codex",
+      "cost_mxn": null,
+      "note": "No DSH session ID. No paid purchases or services. Earlier measured totals remain unchanged."
     }
   ],
   "total_spent_mxn": 53.54,
