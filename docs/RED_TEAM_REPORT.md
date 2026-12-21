@@ -59,6 +59,7 @@ This report records what was found, what changed, and what remains. It is delibe
   - keyboard map arrows and roving focus;
   - mobile dossier scroll and mobile ending modal;
   - no page errors in the browser console.
+- **CI and live deployment:** GitHub Actions run `50721544946` passed the build, lint, 116 tests, content validation, headless run, and 100-campaign batch. The deployed page references `index-B2hzBbUT.js` / `index-BnD-nOhp.css`, matching the local production build; a fresh live browser session loaded the title, started the tutorial, and opened the research modal without console errors.
 
 ## Remaining limits and deliberate choices
 

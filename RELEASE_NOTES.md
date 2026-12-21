@@ -47,7 +47,7 @@ This release is the M10 red-team pass: a full audit of the engine, content, and 
 - **Browser QA:** the full six-step tutorial, order/research/allocation/end-turn/event flow, two-click end-turn confirmation, undo, unavailable-order reasons, dialog Escape and `?` guard, lab dirty-load/close flows, observer auto-run and pause under Help, keyboard map arrows, mobile dossier scroll, and mobile ending modal were exercised on the dev server and a production preview with no page errors.
 - **Production preview:** the title, tutorial, map, order panel, and lazy-loaded research modal load from the production bundle.
 - **M9 human playthrough:** the prior full 30-turn Atlantic Command campaign on seed `M9-HUMAN` reached A Peace Worth Keeping (military 28%, civilization survival 80%, resilient). M10 browser QA additionally drove an observer campaign to its ending and completed the tutorial.
-- **CI and live verification:** pending for this release; the final status commit records the CI run and the deployed bundle identity.
+- **CI and live verification:** CI run `50721544946` passed, including build, lint, tests, content validation, headless run, and the 100-campaign batch. The live page references `index-B2hzBbUT.js` / `index-BnD-nOhp.css`, matching the local production build. A fresh live browser session loaded the title, started the guided tutorial, and opened the lazy-loaded research modal without console errors.
 
 ## Known limits
 

@@ -387,12 +387,28 @@
       "cost_mxn": 8.66,
       "source": "scripts/cost-report.mjs",
       "note": "Delta from the M9-verify recorded total (28.76 MXN) to the current session cumulative measurement (37.42 MXN). The net output-token delta is negative because the session log was compacted; the measured cost delta is authoritative. M10 remains in_progress at recording; commit, push, CI, and live verification are pending."
+    },
+    {
+      "id": "M10-verify",
+      "milestone": "M10",
+      "date": "2026-12-20",
+      "description": "M10 verification: commit, push, GitHub Actions build/lint/test/content validation/headless run/100-campaign batch, live Pages bundle check, and a live smoke test of the title, guided tutorial, map, orders, and lazy-loaded research modal",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "DeepInfra",
+      "session_id": "session-1c3a07fc-e9dd-45ea-bcb1-0196e8a80787",
+      "input_tokens": 85362,
+      "output_tokens": 34572,
+      "cached_input_tokens": 9953408,
+      "total_tokens": 10073342,
+      "cost_mxn": 0.87,
+      "source": "scripts/cost-report.mjs",
+      "note": "Delta from the M10 implementation measurement (37.42 MXN) to the final verification measurement (38.29 MXN). CI run 50721544946 passed; the live page references index-B2hzBbUT.js and index-BnD-nOhp.css, matching the local production build."
     }
   ],
-  "total_spent_mxn": 37.42,
-  "remaining_mxn": 262.58,
-  "milestone_envelope_spent_mxn": 37.42,
-  "milestone_envelope_remaining_mxn": 212.58,
+  "total_spent_mxn": 38.29,
+  "remaining_mxn": 261.71,
+  "milestone_envelope_spent_mxn": 38.29,
+  "milestone_envelope_remaining_mxn": 211.71,
   "reserve_spent_mxn": 0,
   "reserve_remaining_mxn": 50
 }

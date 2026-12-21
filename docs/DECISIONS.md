@@ -82,7 +82,7 @@ Later rows govern when they supersede an earlier row. In particular, M10's D-061
 | D-074 | Interface fixes: title clock 11:30; Continue is primary when a save exists; new-operation replacement needs a second confirmation; all five title actions fit one row; dialogs trap focus and the topmost Escape; `?` is ignored while a dialog is open; the map uses roving focus and arrow keys; mobile selection scrolls the dossier. | Fixes the high/medium UI findings from the red-team pass. |
 | D-075 | The game-root and setup entrance animation no longer keeps a transform after completion. | A retained transform created a containing block for fixed modals and made them scroll with the mobile page. |
 | D-076 | The laboratory confirms close, delete, and loading a preset/saved project over an unsaved draft. | Prevents silent loss of an unsaved laboratory draft. |
-| D-077 | M10 release evidence: 116 Vitest tests across 21 files; build, lint, validation, headless run, and 300-campaign batch pass. The live-bundle and CI identity are recorded in `RELEASE_NOTES.md` after deployment. | Keeps the milestone evidence auditable and distinguishes local verification from deployed verification. |
+| D-077 | M10 release evidence: 116 Vitest tests across 21 files; build, lint, validation, headless run, and 300-campaign batch pass. CI run `50721544946` passed; the live page references `index-B2hzBbUT.js` / `index-BnD-nOhp.css`, matching the local build. | Keeps the milestone evidence auditable and distinguishes local verification from deployed verification. |
 
 ## Open questions
 

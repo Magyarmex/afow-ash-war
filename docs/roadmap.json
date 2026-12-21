@@ -7,9 +7,9 @@
     "total_mxn": 300,
     "milestone_envelope_mxn": 250,
     "reserve_mxn": 50,
-    "spent_mxn": 37.42,
-    "remaining_mxn": 262.58,
-    "milestone_remaining_mxn": 212.58,
+    "spent_mxn": 38.29,
+    "remaining_mxn": 261.71,
+    "milestone_remaining_mxn": 211.71,
     "reserve_remaining_mxn": 50
   },
   "pricing": {
@@ -26,7 +26,7 @@
     "prices_checked": "2026-12-19",
     "note": "DeepSeek prices are shown as 51% off the list prices. Confirm current billing before treating a figure as final."
   },
-  "current_milestone": "M10",
+  "current_milestone": "complete",
   "gates": [
     {
       "id": "G0",
@@ -286,8 +286,8 @@
       "id": "M10",
       "title": "Red-team, sound, and tutorial",
       "cost_cap_mxn": 25,
-      "spent_mxn": 8.66,
-      "status": "in_progress",
+      "spent_mxn": 9.53,
+      "status": "done",
       "depends_on": ["M9"],
       "deliverables": [
         "full engine, content, and interface red-team audit with fixes and regression tests",
