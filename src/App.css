@@ -317,3 +317,50 @@
     gap: 7px;
   }
 }
+.game-extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 3vw, 30px);
+  align-items: center;
+  font: 500 13px/1.5 var(--mono);
+}
+.extras-poster {
+  color: var(--amber);
+  text-align: center;
+}
+.extras-poster img {
+  width: 100%;
+  display: block;
+  margin-bottom: 8px;
+  border: 1px solid #846344;
+}
+.game-extras h3 {
+  text-transform: uppercase;
+  font: 600 25px var(--display);
+  margin: 0 0 10px;
+}
+.game-extras button {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  padding: 10px 8px;
+  font: inherit;
+  border: 1px solid #655444;
+  background: #171a17;
+  color: var(--cream);
+  margin-bottom: 5px;
+  text-align: left;
+  align-items: center;
+}
+.game-extras button span:last-child { margin-left: auto; color: var(--amber) }
+.game-extras button[aria-pressed=true], .game-extras button:hover {
+  background: #37291c;
+  border-color: var(--amber);
+}
+.extras-mix { display: flex; gap: 6px }
+.extras-mix button { justify-content: center }
+.game-extras .stamp-button { width: 100%; justify-content: center; text-decoration: none; margin-top: 7px }
+@media(max-width: 620px) {
+  .game-extras { grid-template-columns: 1fr }
+  .extras-poster img { width: min(160px, 45vw); margin: 0 auto 6px }
+}

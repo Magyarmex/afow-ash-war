@@ -378,7 +378,7 @@
       "depends_on": ["M13"],
       "cost_cap_mxn": 0,
       "spent_mxn": null,
-      "deliverables": ["Interactive planning surface", "Battle decisions and faster play", "Original soundtrack and gameplay cues"],
+      "deliverables": ["Interactive planning surface", "Battle decisions and faster play", "Original soundtrack and gameplay cues", "In-game promotional poster and album downloads"],
       "acceptance": ["Live playtest", "Map input and sound checks", "Full test workflow and Pages verification"]
     }
   ]

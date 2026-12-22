@@ -5,6 +5,8 @@
 
 ## M14 verification
 
+The title screen now links to Art & Music at `#extras`. Chromium at 390 and 1366 pixels verified direct entry, track playback, full-size poster, ZIP contents against the packaged file, and reopening from the menu on the local production build. All 150 tests, build, lint and content validation passed.
+
 Playtested the live 1.4 opening, implemented the War Table and soundtrack, and ran the [release checks](RELEASE_NOTES.md). No DSH session ID was available. No extra purchases were made.
 
 [Actions run 50929767659](https://github.com/Magyarmex/afow-ash-war/actions/runs/50929767659) built and deployed `6319856`. All 49 files in the rebuilt production output matched the public deployment, including the nine MP3s and updated credits. Chromium resumed a 1.4 day-two save in the Levant without changing stored data, committed a supply run and rotated a marked-up table. A second playthrough used the keyboard and map to preview and issue an attack, then committed a push and captured the region on day four. A touch-emulated phone verified the pinch and twist gestures, drawing, undo, music, master mute and saved battle orders.

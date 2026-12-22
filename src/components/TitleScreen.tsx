@@ -1,5 +1,5 @@
-import { playingTrack, subscribeMusic, MUSIC_TRACKS } from '../ui/audio'
-import { useSyncExternalStore, lazy, Suspense, useState, useEffect } from 'react'
+import { ArtAndMusic } from './ArtAndMusic'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import type { GameState } from '../engine/types'
 import { blocName } from '../ui/format'
 import type { Preferences } from '../ui/preferences'
@@ -46,7 +46,16 @@ export function TitleScreen({
     document.addEventListener('fullscreenchange', sync)
     return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
-  const track = useSyncExternalStore(subscribeMusic, playingTrack)
+  const [extras, setExtras] = useState(() => location.hash === '#extras')
+  useEffect(() => {
+    const sync = () => setExtras(location.hash === '#extras')
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  const toggleExtras = (open: boolean) => {
+    history.replaceState(history.state, '', location.pathname + location.search + (open ? '#extras' : ''))
+    setExtras(open)
+  }
   const minutes = savedGame?.clock.doomsday ?? 30
   const actions = [
     ...(savedGame
@@ -143,13 +152,12 @@ export function TitleScreen({
         <button
           className="soundtrack-link"
           data-cue="select"
-          onClick={() => setSettings(true)}
-          aria-label="Open soundtrack player"
+          onClick={() => toggleExtras(true)}
         >
           <svg viewBox="0 0 26 18" aria-hidden="true" stroke="currentColor" strokeWidth="2">
             <path d="M2 6v6m4-9v12m4-15v18m4-13v8m4-10v12m4-8v4" />
           </svg>
-          {track ? MUSIC_TRACKS[track].title : 'Soundtrack'}
+          Art &amp; Music
         </button>
         <div className="doom">
           <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor">
@@ -164,6 +172,13 @@ export function TitleScreen({
           </div>
         </div>
       </footer>
+      {extras && (
+        <ArtAndMusic
+          preferences={preferences}
+          onPreferencesChange={onPreferencesChange}
+          onClose={() => toggleExtras(false)}
+        />
+      )}
       {settings && (
         <Modal title="Settings" onClose={() => setSettings(false)} className="modal--allocation">
           <Settings preferences={preferences} onPreferencesChange={onPreferencesChange} />

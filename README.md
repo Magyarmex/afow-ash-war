@@ -16,7 +16,7 @@ Choose **Expand** to pause and plan. Drag to pan, scroll or pinch to zoom, and S
 
 Use **Next report** while paused to reach the next decision. Pick one of your active fronts for **Battle orders**. Spend reserves to push, restore formations or evacuate civilians. Your bloc receives a discount on one option.
 
-Choose **Soundtrack** on the title screen for the five original tracks and four archive tracks. Auto follows the campaign. Music starts after interaction, and the speaker mutes both music and effects. See [credits](docs/CREDITS.md).
+Choose [**Art & Music**](https://magyarmex.github.io/afow-ash-war/#extras) at the bottom of the title screen to view the [full poster](https://magyarmex.github.io/afow-ash-war/poster.png), play the five original tracks or [download the album](https://magyarmex.github.io/afow-ash-war/ost.zip). **Settings** also includes the four archive tracks. Auto follows the campaign. Music starts after interaction, and the speaker mutes both music and effects. See [credits](docs/CREDITS.md).
 
 ### Getting started
 
