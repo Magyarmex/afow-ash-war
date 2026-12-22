@@ -94,6 +94,9 @@ export function CodexOverlay({
   const selected =
     filtered.find((entry) => entry.id === selectedId) ?? filtered[0] ?? null
 
+  const paragraphs = selected?.body.split(/\n\n+/) ?? []
+  if (paragraphs[0] === selected?.summary) paragraphs.shift()
+
   const selectRelated = (entryId: string) => {
     if (!CODEX_BY_ID[entryId]) return
     setSection('all')
@@ -181,7 +184,7 @@ export function CodexOverlay({
             )}
           </nav>
 
-          <article className="codex__entry">
+          <article key={selected?.id} className="codex__entry">
             {selected ? (
               <>
                 <div className="codex__entry-head">
@@ -196,7 +199,7 @@ export function CodexOverlay({
                 </div>
                 <p className="codex__summary">{selected.summary}</p>
                 <div className="codex__body">
-                  {selected.body.split(/\n\n+/).map((paragraph, index) => (
+                  {paragraphs.map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>

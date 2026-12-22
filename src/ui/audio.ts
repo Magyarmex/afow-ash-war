@@ -457,22 +457,20 @@ export const MUSIC_TRACKS = {
   },
 }
 
-export const MUSIC_SCENE_TRACKS: Record<Exclude<MusicScene, 'none'>, MusicTrackId> = {
-  title: 'embers',
-  command: 'meridian',
-  battle: 'contact',
-  tension: 'blackout',
-  ending: 'dawn',
+type ScoredScene = Exclude<MusicScene, 'none'>
+const playlists: Record<ScoredScene, readonly MusicTrackId[]> = {
+  title: ['contact', 'embers', 'sector'],
+  command: ['meridian', 'pulse', 'contact'],
+  battle: ['contact', 'urgent'],
+  tension: ['blackout', 'urgent', 'contact'],
+  ending: ['dawn', 'transmission', 'contact'],
 }
-const archive: Record<Exclude<MusicScene, 'none'>, MusicTrackId> = {
-  title: 'sector',
-  command: 'pulse',
-  battle: 'urgent',
-  tension: 'urgent',
-  ending: 'transmission',
-}
-export function musicTrackForScene(scene: MusicScene): MusicTrackId | null {
-  return scene === 'none' ? null : MUSIC_SCENE_TRACKS[scene]
+
+export function musicTrackForScene(scene: MusicScene, after?: MusicTrackId): MusicTrackId | null {
+  if (scene === 'none') return null
+  const tracks = playlists[scene]
+  const index = after ? tracks.indexOf(after) + 1 : 0
+  return tracks[index % tracks.length]
 }
 
 let musicEnabled = false
@@ -508,10 +506,8 @@ function playTrack(track: MusicTrackId) {
     players.set(track, audio)
     audio.onended = () => {
       if (current !== track || scene === 'none' || !musicEnabled) return
-      playTrack(
-        selected ??
-          (track === MUSIC_SCENE_TRACKS[scene] ? archive[scene] : MUSIC_SCENE_TRACKS[scene]),
-      )
+      const next = selected ?? musicTrackForScene(scene, track)
+      if (next) playTrack(next)
     }
   }
   current = track
@@ -577,6 +573,7 @@ export function setMusicVolume(volume: number) {
 export function setMusicScene(next: MusicScene) {
   if (scene === next) return
   scene = next
+  if (scene === 'title') selected = null
   if (!selected || scene === 'none') sync()
 }
 export function unlockMusic() {

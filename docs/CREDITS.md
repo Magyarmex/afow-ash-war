@@ -6,9 +6,9 @@ The five original instrumental tracks for the War Table edition are composed and
 
 | Scene | Title | File |
 |---|---|---|
-| Title and setup | City of Embers | `embers.mp3` |
+| Title and setup rotation | City of Embers | `embers.mp3` |
 | Command | The Meridian Line | `meridian.mp3` |
-| Active player front | First Contact | `contact.mp3` |
+| Menu theme, active player front and all scene rotations | First Contact | `contact.mp3` |
 | High escalation or nuclear winter | Blackout Protocol | `blackout.mp3` |
 | Ending | What Remains | `dawn.mp3` |
 

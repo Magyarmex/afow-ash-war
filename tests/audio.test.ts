@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   AUDIO_CUE_NAMES,
-  MUSIC_SCENE_TRACKS,
+  type MusicTrackId,
   MUSIC_TRACKS,
   MUSIC_TRACK_IDS,
   endingCue,
@@ -64,7 +64,20 @@ describe('audio cue coverage', () => {
       expect(MUSIC_TRACKS[track!].license).toBe('AFOW')
     }
     expect(musicTrackForScene('none')).toBeNull()
-    expect(new Set(Object.values(MUSIC_SCENE_TRACKS)).size).toBe(5)
+    expect(musicTrackForScene('title')).toBe('contact')
+    const soundtrack = new Set<MusicTrackId>()
+    for (const scene of ['title', 'command', 'battle', 'tension', 'ending'] as const) {
+      const rotation = new Set<MusicTrackId>()
+      let track = musicTrackForScene(scene)
+      while (track && !rotation.has(track)) {
+        rotation.add(track)
+        soundtrack.add(track)
+        track = musicTrackForScene(scene, track)
+      }
+      expect(track).toBe(musicTrackForScene(scene))
+      expect(rotation.has('contact')).toBe(true)
+    }
+    expect(soundtrack).toEqual(new Set(MUSIC_TRACK_IDS))
     for (const id of ['sector','pulse','urgent','transmission'] as const) {
       expect(MUSIC_TRACKS[id].license).toBe('CC0 1.0')
     }
