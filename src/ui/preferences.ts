@@ -76,7 +76,7 @@ export function applyPreferences(preferences: Preferences): void {
   setAudioEnabled(preferences.sound)
   setAudioVolume(preferences.volume)
   setMusicVolume(preferences.musicVolume)
-  setMusicEnabled(preferences.sound && preferences.music)
+  setMusicEnabled(preferences.sound && preferences.music && preferences.musicVolume > 0)
 }
 
 export function updatePreferences(

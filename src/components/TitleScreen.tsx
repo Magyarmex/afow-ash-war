@@ -1,6 +1,7 @@
 import { ArtAndMusic } from './ArtAndMusic'
-import { lazy, Suspense, useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect, useSyncExternalStore } from 'react'
 import type { GameState } from '../engine/types'
+import { needsMusicGesture, subscribeMusic } from '../ui/audio'
 import { blocName } from '../ui/format'
 import type { Preferences } from '../ui/preferences'
 import { Icon, Insignia } from './Icon'
@@ -35,6 +36,7 @@ export function TitleScreen({
   preferences,
   onPreferencesChange,
 }: TitleScreenProps) {
+  const waitingForMusic = useSyncExternalStore(subscribeMusic, needsMusicGesture)
   const [codexOpen, setCodexOpen] = useState(false)
   const [labOpen, setLabOpen] = useState(false)
 
@@ -96,6 +98,9 @@ export function TitleScreen({
           AFOW
         </div>
         <div className="cover-tools">
+          {waitingForMusic && (
+            <span className="music-hint" role="status">Tap or press a key for music</span>
+          )}
           {fullError && <small role="alert">Fullscreen unavailable</small>}
           <SoundToggle
             compact

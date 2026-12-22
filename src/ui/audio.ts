@@ -478,7 +478,7 @@ let musicVolume = 0.4
 let scene: MusicScene = 'none'
 let selected: MusicTrackId | null = null
 let current: MusicTrackId | null = null
-let unlocked = false
+let autoplayBlocked = false
 let timer: number | undefined
 const players = new Map<MusicTrackId, HTMLAudioElement>()
 const listeners = new Set<() => void>()
@@ -490,11 +490,12 @@ export const subscribeMusic = (fn: () => void) => {
 }
 export const playingTrack = () => (musicEnabled ? current : null)
 export const chosenTrack = () => selected
+export const needsMusicGesture = () => musicEnabled && autoplayBlocked
 const notify = () => listeners.forEach((fn) => fn())
 
 // Reuse each stream so returning to a scene resumes its musical phrase.
 function playTrack(track: MusicTrackId) {
-  if (!musicEnabled || !unlocked || typeof Audio === 'undefined') return
+  if (!musicEnabled || typeof Audio === 'undefined') return
   let audio = players.get(track)
   if (!audio) {
     audio = new Audio()
@@ -510,20 +511,27 @@ function playTrack(track: MusicTrackId) {
       if (next) playTrack(next)
     }
   }
-  current = track
-  notify()
   const target = audio
+  window.clearInterval(timer)
+  timer = undefined
+  const sources = [...players.values()]
+    .filter((player) => player === target || !player.paused)
+    .map((player) => ({ player, start: player.volume }))
+  // Start audibly so the browser checks autoplay permission at play(), not mid-fade.
+  if (sources.length === 1) target.volume = musicVolume
   if (target.ended) target.currentTime = 0
-  void target.play().catch(() => {
+  current = track
+  autoplayBlocked = false
+  notify()
+  void target.play().catch((error) => {
     if (current === track && target.paused) {
-      unlocked = false
+      autoplayBlocked = error?.name === 'NotAllowedError'
       current = null
       notify()
     }
   })
-  window.clearInterval(timer)
+  if (sources.length === 1) return
   const started = performance.now()
-  const sources = [...players.values()].map((player) => ({ player, start: player.volume }))
   timer = window.setInterval(() => {
     const t = Math.min(1, (performance.now() - started) / 900)
     for (const { player, start } of sources) {
@@ -552,6 +560,7 @@ function sync() {
     player.volume = 0
   }
   current = null
+  autoplayBlocked = false
   notify()
 }
 export function chooseMusic(track: MusicTrackId | null) {
@@ -577,7 +586,7 @@ export function setMusicScene(next: MusicScene) {
   if (!selected || scene === 'none') sync()
 }
 export function unlockMusic() {
-  if (unlocked) return
-  unlocked = true
-  sync()
+  if (!musicEnabled || scene === 'none') return
+  if (!current) sync()
+  else if (players.get(current)?.paused) playTrack(current)
 }

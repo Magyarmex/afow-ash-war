@@ -46,7 +46,20 @@
   color: var(--flare);
 }
 .cover-tools {
+  position: relative;
   gap: 9px;
+}
+.music-hint {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  padding: 5px 8px;
+  white-space: nowrap;
+  color: var(--cream);
+  background: #15130fe0;
+  border-left: 2px solid var(--flare);
+  font: 500 11px/1.3 var(--mono);
+  pointer-events: none;
 }
 .cover .cover-tools button {
   display: grid;

@@ -82,12 +82,11 @@ function App() {
   }, [musicScene])
 
   useEffect(() => {
-    const unlock = unlockMusic
-    window.addEventListener('pointerdown', unlock)
-    window.addEventListener('keydown', unlock)
+    // Touch activation can arrive on release, after pointerdown.
+    const gestures = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+    for (const event of gestures) window.addEventListener(event, unlockMusic, true)
     return () => {
-      window.removeEventListener('pointerdown', unlock)
-      window.removeEventListener('keydown', unlock)
+      for (const event of gestures) window.removeEventListener(event, unlockMusic, true)
     }
   }, [])
 
